@@ -300,6 +300,13 @@ end
 -- A textured quad straight into the frame's ordering table, as
 -- renderRectPolyFT4 makes one but with its own size on screen.
 local function sprite(ctx, x, y, w, h, u, v, uw, vh, tpage, clut, z)
+  -- texture coordinates are bytes: a picture reaching the page's last
+  -- column (or row) would end at 256 = 0 and be drawn back across the page
+  -- (an icon at u 224 blinking to its second frame at 240: Sukamon). As
+  -- renderRectPolyFT4 does, it stops a texel short, a pixel smaller.
+  u, v = u & 0xFF, v & 0xFF
+  if u + uw >= 0x100 then w, uw = w - (w * (u + uw - 0xFF) + uw - 1) // uw, 0xFF - u end
+  if v + vh >= 0x100 then h, vh = h - (h * (v + vh - 0xFF) + vh - 1) // vh, 0xFF - v end
   local p = ctx:read32(GS_OUT_PACKET_P)
   local function xy(o, a, b) ctx:write16(p + o, a & 0xFFFF); ctx:write16(p + o + 2, b & 0xFFFF) end
   ctx:write32(p + 4, 0x2C808080)
