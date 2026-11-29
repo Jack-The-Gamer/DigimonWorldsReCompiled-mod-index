@@ -474,10 +474,17 @@ local function move(to)
   end
 end
 
+-- The states the window is up in (opening, open, closing): the game gets no
+-- buttons then. In any other (closed, waiting for the game, off) every
+-- button goes through; 0.1.0 also held them all back while the mod was off,
+-- which it was after a normal boot (no fast boot), leaving the game with no
+-- controls at all.
+local UP = { opening = true, open = true, closing_ask = true, closing = true }
+
 dwrc.on_input(function(b)
   local new = b & ~prev
   prev = b
-  if state == "closed" then
+  if not UP[state] then
     held_at_close = held_at_close & b
     return b & ~held_at_close
   end
@@ -525,6 +532,7 @@ end)
 -- ---------------------------------------------------------------------
 
 local ready = false
+local mismatches = 0 -- checks (every 30 frames) that found other code
 dwrc.on_frame(function(c)
   -- An O press the game didn't take within a few frames (loading, a movie,
   -- a battle's own loop): not now.
@@ -544,11 +552,17 @@ dwrc.on_frame(function(c)
       return
     end
   end
-  if c:read32(R.checks[1][1]) ~= R.checks[1][2] then return end -- the game isn't loaded yet
+  -- Every checked instruction must be there. Without fast boot the game's
+  -- executable arrives from the disc over several frames, so a mismatch may
+  -- only mean it isn't all loaded yet: keep looking (and say so once, after
+  -- ten seconds of it, in case it really is different code).
+  if c:read32(R.checks[1][1]) ~= R.checks[1][2] then return end -- the game isn't loading yet (the BIOS)
   for _, k in ipairs(R.checks) do
     if c:read32(k[1]) ~= k[2] then
-      state, R = "off", nil
-      dwrc.log(string.format("DW1 Digivolution Menu: unexpected code at %08X; the menu is off", k[1]))
+      mismatches = mismatches + 1
+      if mismatches == 20 then
+        dwrc.log(string.format("DW1 Digivolution Menu: unexpected code at %08X; the menu stays off until the game's own code is there", k[1]))
+      end
       return
     end
   end

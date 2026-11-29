@@ -1,7 +1,7 @@
 [mod]
 id = "dw1-digivolution-menu"
 name = "DW1 Digivolution Menu"
-version = "0.1.0"
+version = "0.1.1"
 author = "Jack-The-Gamer"
 description = "Press O in the field for a list of every Digimon your partner can be. Pick one and it digivolves into it. For testing and debugging."
 game = "dw1"
