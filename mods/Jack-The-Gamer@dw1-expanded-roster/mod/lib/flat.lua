@@ -7,8 +7,10 @@
 -- left (the Digimon's front, -z, on the left), filling the box from the feet
 -- up: white, a dark outline round them and between parts.
 --
--- A new Digimon's texture keeps that corner and CLUT 15 free (lib/convert.lua);
--- this draws the picture there from its model at rest (lib/convert.lua's
+-- A new Digimon's texture keeps that corner and CLUT 15 free (lib/convert.lua).
+-- One with a sprite (lib/sprites.lua, provided by Tortoiseshel on With the
+-- Will) takes its picture from it (M.from_sprite); otherwise this draws the
+-- picture there from its model at rest (lib/convert.lua's
 -- info.faces): the side view, 4 x 4 samples a pixel, a pixel filled when at
 -- least 4 of them are; outlined; lines where a part lies well in front of the
 -- one beside it. Frame 1 is frame 0 a pixel lower (a step), frame 2 leans
@@ -117,17 +119,9 @@ local function frame(faces, box, lean, drop)
   return out
 end
 
--- The four frames, written into the texture entry `tim` (0x4800 bytes) at
--- the corner, with CLUT 15; returns the new entry.
-function M.draw(tim, faces)
-  local box = { math.huge, -math.huge, math.huge, -math.huge }
-  for _, f in ipairs(faces) do
-    for _, p in ipairs(f.pts) do
-      box[1], box[2] = math.min(box[1], p[3]), math.max(box[2], p[3])
-      box[3], box[4] = math.min(box[3], p[2]), math.max(box[4], p[2])
-    end
-  end
-  local frames = { frame(faces, box, 0, 0), frame(faces, box, 0, 1), frame(faces, box, 2, 0), frame(faces, box, -2, 0) }
+-- The four frames (N x N values each), written into the texture entry `tim`
+-- (0x4800 bytes) at the corner, with CLUT 15; returns the new entry.
+local function write(tim, frames)
   local bytes = {}
   for i = 1, #tim do bytes[i] = tim:byte(i) end
   for f = 0, 3 do
@@ -143,6 +137,31 @@ function M.draw(tim, faces)
   local parts = {}
   for i = 1, #bytes, 4096 do parts[#parts + 1] = string.char(table.unpack(bytes, i, math.min(#bytes, i + 4095))) end
   return table.concat(parts)
+end
+
+-- The picture drawn from the model at rest.
+function M.draw(tim, faces)
+  local box = { math.huge, -math.huge, math.huge, -math.huge }
+  for _, f in ipairs(faces) do
+    for _, p in ipairs(f.pts) do
+      box[1], box[2] = math.min(box[1], p[3]), math.max(box[2], p[3])
+      box[3], box[4] = math.min(box[3], p[2]), math.max(box[4], p[2])
+    end
+  end
+  return write(tim, { frame(faces, box, 0, 0), frame(faces, box, 0, 1), frame(faces, box, 2, 0), frame(faces, box, -2, 0) })
+end
+
+-- The picture from a sprite (lib/sprites.lua: sprites provided by Tortoiseshel
+-- on With the Will): four frames of digits 0 (transparent), 1 (outline), 2
+-- (white), already in the game's frame order (walk, walk, attack, hit).
+function M.from_sprite(tim, s)
+  local frames = {}
+  for f = 1, 4 do
+    local px = {}
+    for i = 1, N * N do px[i] = tonumber(s[f]:sub(i, i)) end
+    frames[f] = px
+  end
+  return write(tim, frames)
 end
 
 -- A Digimon World Digimon's own picture and CLUT 15, from its texture entry

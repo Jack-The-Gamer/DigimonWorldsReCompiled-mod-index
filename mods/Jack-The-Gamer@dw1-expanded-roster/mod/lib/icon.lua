@@ -1,4 +1,6 @@
--- A Digivolution Chart icon for a new Digimon, drawn while the mod loads
+-- A Digivolution Chart icon for a new Digimon. Most come from their sprites
+-- (M.from_sprite; lib/sprites.lua, provided by Tortoiseshel on With the
+-- Will); one without a sprite has its icon drawn while the mod loads
 -- from the model it built (lib/convert.lua: the polygons at the rest pose,
 -- the texture and its CLUTs, all from the player's own disc), in the style
 -- of the game's icons: 16 x 16, a three-quarter view facing left, a dark
@@ -346,6 +348,27 @@ function M.render(faces, px, opts)
   end
   local clut = {}
   for i = 1, 16 do clut[i] = string.pack("<I2", colours[i]) end
+  return table.concat(rows), table.concat(clut)
+end
+
+-- The icon from a sprite (lib/sprites.lua: sprites provided by Tortoiseshel
+-- on With the Will): its two idle frames, as hex digits, and its CLUT.
+-- Returns the same pixels and CLUT as M.render.
+function M.from_sprite(s)
+  local rows = {}
+  for y = 0, 15 do
+    local bytes = {}
+    for f = 1, 2 do
+      local fr = s[f]
+      for x = 1, 16, 2 do
+        local at = y * 16 + x
+        bytes[#bytes + 1] = tonumber(fr:sub(at, at), 16) | (tonumber(fr:sub(at + 1, at + 1), 16) << 4)
+      end
+    end
+    rows[#rows + 1] = string.char(table.unpack(bytes))
+  end
+  local clut = {}
+  for i = 1, 16 do clut[i] = string.pack("<I2", s.clut[i]) end
   return table.concat(rows), table.concat(clut)
 end
 

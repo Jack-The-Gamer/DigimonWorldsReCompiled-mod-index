@@ -36,6 +36,7 @@ local chart = require("lib.chart")
 local tree = require("lib.tree")
 local icon = require("lib.icon")
 local flat = require("lib.flat")
+local sprites = require("lib.sprites") -- chart icons and flattened pictures (sprites provided by Tortoiseshel on With the Will)
 local techniques = require("lib.techniques")
 local special = require("lib.special")
 local names = require("lib.names")
@@ -325,16 +326,25 @@ do
         npc_models[b.type] = { size = #npc, slots = mask }
         textures[b.type] = tim
         built[b.type] = b
-        local pixels, clut = icon.render(info.faces, info.texture, { head = b.icon_head or { 3, 4 }, head_scale = b.icon_head_scale, pivots = info.pivots, split = b.icon_split, split_factor = b.icon_split_factor, no_white = b.icon_no_white, head_from_second = b.icon_head_from_second, width = info.texture_w })
+        -- its chart icon: its sprite's (lib/sprites.lua), else drawn from its model
+        local sprite = sprites[b.name]
+        local pixels, clut
+        if sprite then
+          pixels, clut = icon.from_sprite(sprite.icon)
+        else
+          pixels, clut = icon.render(info.faces, info.texture, { head = b.icon_head or { 3, 4 }, head_scale = b.icon_head_scale, pivots = info.pivots, split = b.icon_split, split_factor = b.icon_split_factor, no_white = b.icon_no_white, head_from_second = b.icon_head_from_second, width = info.texture_w })
+        end
         icons[b.type] = { pixels = pixels, clut = clut }
         dwrc.log(string.format("%s built from %s: %d vertices, %d polygons, %d bytes (%d on a map)%s (%.2f s; checksums %08X %08X)",
           b.name, src.info.title, info.verts, info.prims, #mmd, #npc, info.packed and string.format(", texture packed at %d%%", info.packed.scale * 5) or "",
           os.clock() - t1, fnv(mmd), fnv(tim)))
         -- its flattened picture (lib/flat.lua; after the checksum, which
         -- research/tools/dw1convert.py's texture matches): a Digimon World
-        -- Digimon's own, else drawn from its model
+        -- Digimon's own, else its Black and White sprite's, else drawn from its model
         if game == "dw1" then
           textures[b.type] = flat.copy(tim, alltim:sub(spec.type * TEXTURE_SIZE + 1, (spec.type + 1) * TEXTURE_SIZE))
+        elseif sprite and sprite.flat then
+          textures[b.type] = flat.from_sprite(tim, sprite.flat)
         else
           textures[b.type] = flat.draw(tim, info.faces)
         end

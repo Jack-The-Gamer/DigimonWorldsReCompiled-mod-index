@@ -63,7 +63,7 @@ PlatinumSukamon eats the poop it finds on the ground, as Sukamon and Numemon do.
 
 Long names (MasterTyrannomon, MetalTyrannomon, PlatinumSukamon) fit in full on the Digimon page, their letters set a little closer.
 
-Flattened in battle, a new Digimon turns into a flat paper cut-out of itself, as the game's own Digimon do (Digimon World's own NPCs keep their original pictures).
+Flattened in battle, a new Digimon turns into a flat paper cut-out of itself, as the game's own Digimon do: its black-and-white V-Pet sprite, walking, attacking and wincing (Digimon World's own NPCs keep their original pictures; the few without a black-and-white sprite get a cut-out drawn from their model).
 
 Each new Digimon knows the techniques of its specialties (the game's Water techniques are its Ice ones): 15 of them besides its finisher, split evenly between its specialties, its donor's own first. One with a single specialty (Veemon) knows all eight Battle techniques.
 
@@ -116,7 +116,7 @@ For now the new Digimon:
 - move with the animations of Digimon World's own Digimon (Agumon, Greymon, Tyrannomon, MetalGreymon, Gabumon, Leomon, Andromon, Kabuterimon, HerculesKabuterimon, Centarumon, Sukamon, Shellmon, Garurumon, Angemon, Ogremon, Frigimon, Betamon, MegaSeadramon, Giromon, Monzaemon, Etemon, Monochromon, Mamemon, Ninjamon, Unimon, Patamon), and play those motions for their techniques (their finishers have their own names and effects);
 - keep those Digimon's care habits and voices.
 
-Once raised, a new Digimon shows on the Digivolution Chart like the game's own. The save has no room to record that, so Re:Compiled keeps it with each save in a side file beside the memory card (the save itself stays the game's; copied to another card or emulator it loads, without that). The chart is rebuilt with room for the new Digimon and a Mega section, its panels reaching the window's edges so the icons stay as big as they can, and its detail page shows any number of evolutions and pre-evolutions.
+Once raised, a new Digimon shows on the Digivolution Chart like the game's own, as its colour V-Pet sprite (Taomon, Goburimon, Chrysalimon, Infermon, AncientGreymon, Pharaohmon, KingSukamon and Imperialdramon, which have none, get an icon drawn from their model). The save has no room to record that, so Re:Compiled keeps it with each save in a side file beside the memory card (the save itself stays the game's; copied to another card or emulator it loads, without that). The chart is rebuilt with room for the new Digimon and a Mega section, on two pages so every icon shows at the game's full size: Fresh to Champion, then Ultimate and Mega. An arrow at the edge points to the other page; the cursor crosses over when it moves past the last column, and L1 / R1 turn the page. Its detail page shows any number of evolutions and pre-evolutions.
 
 With **DW1 Wild Digimon Randomizer**, the new Digimon can also turn up as wild Digimon. On a map each one loads as a lighter copy with only what a wild Digimon uses (its walking and battle motions and all of its techniques), about two thirds the size of the full Digimon, so it fits beside the area's other Digimon, and with the randomizer's random techniques it can fight with any of them. Expanded Roster keeps its own data out of the memory wild Digimon load into, so they have as much room as without it. In File City's Arena, a new Digimon in a tournament (your partner, or an opponent the randomizer brings into a grade cup) shows in the bracket with its own picture.
 
@@ -125,3 +125,7 @@ With **DW1 Wild Digimon Randomizer**, the new Digimon can also turn up as wild D
 Checked on Digimon World (USA): loading a save, the field, the menus and battles play exactly as without the mod; all seventy-four new Digimon evolve, show on the Digimon page and use their finishers in battle; a full virus bar and a Rookie with nothing to become each give the rarer Digimon about a quarter of the time; a Koromon at weight 25 with Offense highest becomes Guilmon; a Tanemon with Offense highest at weight 20 becomes Tentomon; a MegaKabuterimon with HerculesKabuterimon's stats and a MetalGreymon with Machinedramon's become them by themselves; every new Digimon can evolve on.
 
 On Digimon World (Europe) the names are written in its style; the chart's stage labels are the game's own ("Traini", "Rookie", "Champi", "Ultima") with "Mega" beside them; Sukamon's hint is in English (his first line makes room for it), and in the other four languages he keeps his lines. Checked on the European disc: a new game from the title to the field, the Digimon page, the Digivolution Chart and its detail pages, evolutions into new Digimon, and a battle as WarGrowlmon, with Digimon World's own evolution choices matched exactly; File City's Arena bracket isn't checked there yet.
+
+## Credits
+
+Sprites provided by **Tortoiseshel** on With the Will.

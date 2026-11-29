@@ -9,8 +9,9 @@
 -- a layout worked out from the data: each stage keeps the game's own
 -- arrangement of its Digimon, new ones take the next free cell of their
 -- stage, and when the stages don't fit the panels' padding shrinks first,
--- then the boxes and sprites. The "Select / Cancel" line is gone and the
--- panels use the whole height.
+-- then they go on two pages (an arrow at the edge; the cursor crosses over,
+-- L1 / R1 turn the page), and only then do the boxes and sprites shrink.
+-- The "Select / Cancel" line is gone and the panels use the whole height.
 --
 -- renderEvoChartView (0x800BD940) is answered here once the page is set up
 -- (state 0 still runs the game's, which prepares the page's text), and the
@@ -85,6 +86,8 @@ local LEFT, RIGHT, UP, DOWN = 0x8000, 0x2000, 0x1000, 0x4000
 -- the extra room lets more fit at a bigger size (the user's idea, 2026-11-05).
 local X0, X1, Y0, Y1 = 16, 304, 36, 216
 local GAP = 3                        -- between panels
+local ARROW_W = 9                    -- on two pages: the strip at the edge for the arrow to the other page
+local L1, R1 = 0x4, 0x8              -- CHANGED_INPUT bits: turn the page
 local PANEL_COLORS = {               -- {light, dark, r, g, b} per stage, the game's
   { 0xaaa0c8, 0x5a3c8c, 0xa5, 0x5a, 0x73 }, -- Fresh
   { 0xa078a5, 0x46144b, 0x6e, 0x2d, 0x5a }, -- In-Training
@@ -221,45 +224,73 @@ local function build_layout(ctx, new_types)
     for st = 1, STAGES do
       if st <= 5 or #grids[st].items > 0 then shown[#shown + 1] = grids[st] end
     end
-    local widths, total = {}, 0
-    for st, g in ipairs(shown) do
+    for _, g in ipairs(shown) do
       local nc, nr = 1, 1
       for _, it in ipairs(g.items) do nc = math.max(nc, it.c + 1); nr = math.max(nr, it.r + 1) end
       if nr > rows then fits = false end
       g.cols, g.rows = nc, nr
-      widths[st] = (nc - 1) * hp + s + 2
-      total = total + widths[st]
+      g.width = (nc - 1) * hp + s + 2
     end
-    total = total + GAP * (#shown - 1)
-    local room = (X1 - X0) - total
-    if fits and room >= #shown * 2 * 3 then -- at least 3 pixels of padding a side
-      -- share the room out as padding, so the panels fill the width
-      local pad = room // (2 * #shown)
-      local x = X0
-      for st, g in ipairs(shown) do
-        local w = widths[st] + 2 * pad
-        if st == #shown then w = X1 - x end
+    -- the sections `gs` across x0..x1 (at least 3 pixels of padding a side):
+    -- the room shared out as padding, so the panels fill the width
+    local function place(gs, x0, x1)
+      local total = GAP * (#gs - 1)
+      for _, g in ipairs(gs) do total = total + g.width end
+      local room = (x1 - x0) - total
+      if room < #gs * 2 * 3 then return false end
+      local pad = room // (2 * #gs)
+      local x = x0
+      for k, g in ipairs(gs) do
+        local w = g.width + 2 * pad
+        if k == #gs then w = x1 - x end
         g.x, g.w = x, w
         -- spread a sparse stage the way the game does (Fresh, In-Training)
         local step = p * math.max(1, math.min(2, rows // math.max(1, g.rows)))
         if step > p and (g.rows - 1) * step + s + 2 > H - 4 then step = p end
-        local left = x + (w - widths[st]) // 2 + 1
+        local left = x + (w - g.width) // 2 + 1
         for _, it in ipairs(g.items) do
           it.x, it.y = left + it.c * hp, Y0 + 4 + it.r * step
         end
         x = x + w + GAP
       end
-      -- columns of cells for the cursor, left to right
-      local columns = {}
-      for _, g in ipairs(shown) do
-        for c = 0, g.cols - 1 do
-          local col = {}
-          for _, it in ipairs(g.items) do if it.c == c then col[#col + 1] = it end end
-          table.sort(col, function(a, b) return a.y < b.y end)
-          if #col > 0 then columns[#columns + 1] = col end
+      return true
+    end
+    -- one page; else two (the stages split where the wider page is
+    -- narrowest), each keeping a strip for the arrow to the other, before
+    -- the boxes get any smaller (the user's pick, 2026-11-28: a 16-pixel
+    -- sprite drawn at 11 loses 5 of its rows and columns)
+    local pages
+    if fits then
+      if place(shown, X0, X1) then
+        pages = { shown }
+      else
+        local best, bw
+        for k = 1, #shown - 1 do
+          local a, b = 0, 0
+          for i, g in ipairs(shown) do if i <= k then a = a + g.width else b = b + g.width end end
+          if not bw or math.max(a, b) < bw then best, bw = k, math.max(a, b) end
+        end
+        if best then
+          local one, two = {}, {}
+          for i, g in ipairs(shown) do if i <= best then one[#one + 1] = g else two[#two + 1] = g end end
+          if place(one, X0, X1 - ARROW_W) and place(two, X0 + ARROW_W, X1) then pages = { one, two } end
         end
       end
-      return { grids = shown, columns = columns, size = s, pitch = p }
+    end
+    if pages then
+      -- columns of cells for the cursor, left to right across the pages
+      local columns = {}
+      for pg, gs in ipairs(pages) do
+        for _, g in ipairs(gs) do
+          for c = 0, g.cols - 1 do
+            local col = { page = pg }
+            for _, it in ipairs(g.items) do if it.c == c then col[#col + 1] = it end end
+            table.sort(col, function(a, b) return a.y < b.y end)
+            if #col > 0 then columns[#columns + 1] = col end
+          end
+        end
+      end
+      return { pages = pages, columns = columns, size = s, pitch = p }
     end
   end
   error("the chart can't fit its Digimon")
@@ -283,11 +314,43 @@ local function sprite(ctx, x, y, w, h, u, v, uw, vh, tpage, clut, z)
   ctx:write32(GS_OUT_PACKET_P, p + 40)
 end
 
-local cur = { col = 1, row = 1 }
+local cur = { col = 1, row = 1, page = 1 } -- page: the one shown (the cursor's, or turned with L1/R1)
 
 local function selected(l)
   local col = l.columns[math.min(cur.col, #l.columns)]
   return col[math.min(cur.row, #col)]
+end
+
+-- The first (or last) column of page `pg`.
+local function page_column(l, pg, last)
+  local found
+  for i, col in ipairs(l.columns) do
+    if col.page == pg then
+      if not last then return i end
+      found = i
+    end
+  end
+  return found
+end
+
+-- L1 / R1: the page before / after (true when it turned).
+local function turn(l, input)
+  local to = cur.page + ((input & R1 ~= 0) and 1 or (input & L1 ~= 0) and -1 or 0)
+  if to == cur.page or to < 1 or to > #l.pages then return false end
+  cur.page = to
+  return true
+end
+
+-- The arrow to the other page: a chevron in the strip at the page's edge,
+-- pointing out (> on the right of page 1, < on the left of page 2).
+local function draw_arrow(call, right)
+  local mid = (Y0 + Y1) // 2 - 120
+  local x = right and (X1 - ARROW_W // 2 - 160) or (X0 + ARROW_W // 2 - 160)
+  local d = right and 2 or -2
+  for k = 0, 1 do
+    local tip = x + d + (right and -k or k)
+    call(DRAW_LINE_3P, k == 0 and 0xe6e6e6 or 0x3c3c3c, tip - d - d, mid - 5, tip, mid, tip - d - d, mid + 5, 5, 0)
+  end
 end
 
 local function draw(call, ctx, l)
@@ -311,14 +374,19 @@ local function draw(call, ctx, l)
     call(DRAW_SYNC, 0)
     dirty = false
   end
+  -- the chart without its cursor (tickPlayerMenu's chart block doesn't run
+  -- then): L1 / R1 turn the page
+  if state == 1 and turn(l, ctx:read32(CHANGED_INPUT)) then call(PLAY_SOUND, 0, 2) end
+  local grids = l.pages[math.min(cur.page, #l.pages)]
+  if #l.pages > 1 then draw_arrow(call, cur.page < #l.pages) end
   -- the cursor sprite (24x20 for a 16 box, from the chart texture)
-  if state >= 2 and state <= 4 and sel then
+  if state >= 2 and state <= 4 and sel and l.columns[cur.col].page == cur.page then
     sprite(ctx, sel.x - 0xa0 - math.floor(4 * k + 0.5), sel.y - 0x78 - math.floor(k + 0.5),
       math.floor(24 * k + 0.5), math.floor(20 * k + 0.5), 0, 0xe8, 0x18, 0x14, 0x18, 0x7dc7, 5)
   end
   local frames = ctx:read32(PLAYTIME_FRAMES)
   local raised = {}
-  for _, g in ipairs(l.grids) do
+  for _, g in ipairs(grids) do
     for _, it in ipairs(g.items) do
       local d = it.d
       if d.u then
@@ -331,12 +399,12 @@ local function draw(call, ctx, l)
       end
     end
   end
-  for _, g in ipairs(l.grids) do
+  for _, g in ipairs(grids) do
     for _, it in ipairs(g.items) do
       call(RENDER_BORDER_BOX, it.x - 1, it.y - 1, s + 2, s + 2, 0xbebebe, 0x3c3c3c, 0x87, 0x87, 0x87, 5)
     end
   end
-  for _, g in ipairs(l.grids) do
+  for _, g in ipairs(grids) do
     local c = PANEL_COLORS[g.stage]
     call(RENDER_BORDER_BOX, g.x, Y0, g.w, Y1 - Y0, c[1], c[2], c[3], c[4], c[5], 5)
   end
@@ -345,22 +413,30 @@ end
 -- --- the cursor and the detail page ----------------------------------------------
 local function move(call, ctx, l)
   local input = ctx:read32(CHANGED_INPUT)
+  -- the cursor starts on the page shown (turned with L1/R1 before it came up)
+  if l.columns[cur.col].page ~= cur.page then cur.col, cur.row = page_column(l, cur.page), 1 end
   local before = selected(l)
   local col = l.columns[cur.col]
   if input & UP ~= 0 then cur.row = math.max(1, cur.row - 1) end
   if input & DOWN ~= 0 then cur.row = math.min(#col, cur.row + 1) end
+  local to = cur.col
   if input & (LEFT | RIGHT) ~= 0 then
-    local to = math.max(1, math.min(#l.columns, cur.col + ((input & LEFT ~= 0) and -1 or 1)))
-    if to ~= cur.col then
-      -- the Digimon at the nearest height in the next column
-      local y, best, bd = before.y, 1, math.huge
-      for i, it in ipairs(l.columns[to]) do
-        local dd = math.abs(it.y - y)
-        if dd < bd then best, bd = i, dd end
-      end
-      cur.col, cur.row = to, best
-    end
+    -- the next column, across the pages
+    to = math.max(1, math.min(#l.columns, cur.col + ((input & LEFT ~= 0) and -1 or 1)))
+  elseif turn(l, input) then
+    -- the other page's nearest column: its first going on, its last going back
+    to = page_column(l, cur.page, input & L1 ~= 0)
   end
+  if to ~= cur.col then
+    -- the Digimon at the nearest height in that column
+    local y, best, bd = before.y, 1, math.huge
+    for i, it in ipairs(l.columns[to]) do
+      local dd = math.abs(it.y - y)
+      if dd < bd then best, bd = i, dd end
+    end
+    cur.col, cur.row = to, best
+  end
+  cur.page = l.columns[cur.col].page
   local now = selected(l)
   if now ~= before then call(PLAY_SOUND, 0, 2) end
   ctx:write16(CHART_SELECTED_DIGIMON, now.d.type)
