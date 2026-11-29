@@ -2362,6 +2362,30 @@ M.list = {
         [33] = { 22, "core" }, [34] = { 22, "follow" }, [35] = { 22, "core" }, [36] = { 22, "follow" }, -- back
       },
     },
+    -- With the option `new_cherrymon` (mod.toml, default on) off, Cherrymon
+    -- is Digimon World's own look everywhere: the raisable one is built from
+    -- the Misty Trees NPC (type 121, JURE.MMD: bone 1 without a mesh, the
+    -- trunk 2 on it with three parts 3-5, four branch arms of three bones
+    -- and four roots of two, all on bone 1) on the same
+    -- donor, and the NPC keeps its model (no `npc`). The sides, from the two
+    -- mappings above: arms 9-11 / 15-17 front / back +x, 6-8 / 12-14 -x;
+    -- roots 20 / 24 front / back +x, 18 / 22 -x.
+    -- That NPC's texture has no flattened picture (its corner is bark), so
+    -- it takes its sprite's (`own_flat`).
+    option_off = { option = "new_cherrymon", with = {
+      game = "dw1", npc = false, own_flat = false,
+      source = { ["SLUS-01032"] = { type = 121, file = "JURE.MMD" } },
+      mapping = {
+        [1] = { 2, "core" },                                                                        -- the body bone (no mesh; every part hangs on it)
+        [2] = { 2, "follow" }, [3] = { 2, "follow" }, [4] = { 2, "follow" }, [5] = { 2, "follow" }, -- trunk, its face and crown
+        [9] = { 5, "core" }, [10] = { 6, "core" }, [11] = { 6, "follow" },                          -- branch arms (+x)
+        [15] = { 5, "core" }, [16] = { 6, "core" }, [17] = { 6, "follow" },
+        [6] = { 8, "core" }, [7] = { 9, "core" }, [8] = { 9, "follow" },                            -- branch arms (-x)
+        [12] = { 8, "core" }, [13] = { 9, "core" }, [14] = { 9, "follow" },
+        [20] = { 10, "core" }, [21] = { 10, "follow" }, [18] = { 13, "core" }, [19] = { 13, "follow" }, -- roots, front
+        [24] = { 19, "core" }, [25] = { 19, "follow" }, [22] = { 23, "core" }, [23] = { 23, "follow" }, -- roots, back
+      },
+    } },
   },
   {
     type = 246, name = "Lillymon", file = "LILY", level = 5, height = 330, game = "dw2",

@@ -200,6 +200,18 @@ do
   end
 end
 
+-- `option_off = { option, with }`: while that mod option is off, the fields
+-- in `with` replace the backport's (Cherrymon's new_cherrymon: Digimon
+-- World's own model instead of Digimon World 2's; `npc = false` drops the
+-- NPC's model, `own_flat = false` keeps a DW1 source's own flat picture out).
+for _, b in ipairs(backports.list) do
+  local o = b.option_off
+  if o and dwrc.options[o.option] == false then
+    for k, v in pairs(o.with) do b[k] = v end
+    dwrc.log(string.format("%s: option %s is off", b.name, o.option))
+  end
+end
+
 do
   local alltim
   for _, b in ipairs(backports.list) do
@@ -340,8 +352,9 @@ do
           os.clock() - t1, fnv(mmd), fnv(tim)))
         -- its flattened picture (lib/flat.lua; after the checksum, which
         -- research/tools/dw1convert.py's texture matches): a Digimon World
-        -- Digimon's own, else its Black and White sprite's, else drawn from its model
-        if game == "dw1" then
+        -- Digimon's own (unless `own_flat = false`: its texture has none), else
+        -- its Black and White sprite's, else drawn from its model
+        if game == "dw1" and b.own_flat ~= false then
           textures[b.type] = flat.copy(tim, alltim:sub(spec.type * TEXTURE_SIZE + 1, (spec.type + 1) * TEXTURE_SIZE))
         elseif sprite and sprite.flat then
           textures[b.type] = flat.from_sprite(tim, sprite.flat)
