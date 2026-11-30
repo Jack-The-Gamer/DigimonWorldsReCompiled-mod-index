@@ -41,6 +41,13 @@ local techniques = require("lib.techniques")
 local special = require("lib.special")
 local names = require("lib.names")
 local arena = require("lib.arena")
+local items = require("lib.items")
+local script = require("lib.script")
+local fights = require("lib.fights")
+local fightlist = require("lib.fightlist")
+local veemon = require("lib.veemon")
+local cups = require("lib.cups")
+local pools = require("lib.pools")
 local R = require("lib.release")
 local text = require("lib.text")
 
@@ -88,10 +95,12 @@ end
 -- Changes to the code besides the moved references (lib/limits.lua):
 -- file -> { addr -> {expect, value} }, checked against the code below.
 local extra = {}
-limits.patch_code(function(file, addr, expect, value)
+local function patch_code(file, addr, expect, value)
   extra[file] = extra[file] or {}
   extra[file][addr] = { expect, value }
-end)
+end
+limits.patch_code(patch_code)
+items.patch_code(patch_code)
 
 local total = 0
 for _, f in ipairs(code_files) do
@@ -335,7 +344,7 @@ do
         for k in pairs(slots) do mask = mask | (1 << k) end
         local npc = convert.npc_model(mmd, slots)
         files.add_npc(b.file .. ".MMD", npc)
-        npc_models[b.type] = { size = #npc, slots = mask }
+        npc_models[b.type] = { size = #npc, slots = mask, data = npc }
         textures[b.type] = tim
         built[b.type] = b
         -- its chart icon: its sprite's (lib/sprites.lua), else drawn from its model
@@ -840,9 +849,57 @@ local function setup(ctx)
   ctx:write16(tables.entry("EVOLUTION_STATS_GAINS", CLONE) + 12, CLONE)
 end
 
-tables.install(dwrc.options.check_relocation, setup)
+-- Phoenixmon's and HerculesKabuterimon's own models are 96 KB, too much beside
+-- a map's other Digimon: their fights (lib/fights.lua) load a map copy, like
+-- the new Digimon's.
+for _, t in ipairs({ 59, 60 }) do
+  local name = bin.cstr(exe, exe_off(bin.u32(exe, exe_off(R.tables.PTR_DIGIMON_FILE_NAMES + 4 * t)))) .. ".MMD"
+  local slots = {}
+  for k = 0, 15 do
+    if exe:byte(exe_off(DIGIMON_DATA + t * P.size + P.moves + k) + 1) ~= 0xFF then slots[k] = true end
+  end
+  local npc = convert.npc_model(read_game_file(name), slots)
+  files.add_npc(name, npc)
+  npc_models[t] = { size = #npc, slots = 0xFFFF, data = npc }
+end
+
+-- The DV items (lib/items.lua).
+do
+  local n = items.prepare(built, function(t)
+    return chart.stage[t] or level_of[t] or (built[t] and built[t].level) or (t < 180 and exe:byte(exe_off(DIGIMON_DATA + t * P.size + P.level) + 1)) or 0
+  end)
+  dwrc.log(n .. " new DV items")
+end
+
+-- The Arena's cups (lib/cups.lua): who may enter, who fights.
+local arena_env
+do
+  local types = {}
+  local function add(t, name, specials, fights)
+    local out = {}
+    for _, s in ipairs(specials) do if s ~= 0xFF then out[#out + 1] = s end end
+    types[t] = { name = name, stage = items.stage(t), specials = out, fights = fights }
+  end
+  for t = 3, 61 do
+    local at = exe_off(DIGIMON_DATA + t * P.size + P.special)
+    add(t, game_name(t), { exe:byte(at + 1, at + 3) }, true)
+  end
+  for t, b in pairs(built) do
+    local from = b.specialties or { exe:byte(exe_off(DIGIMON_DATA + b.donor * P.size + P.special) + 1, exe_off(DIGIMON_DATA + b.donor * P.size + P.special) + 3) }
+    add(t, b.name, from, true)
+  end
+  arena_env = { types = types, items = items }
+  cups.prepare(arena_env)
+end
+
+tables.install(dwrc.options.check_relocation, function(ctx)
+  setup(ctx)
+  items.setup(ctx)
+  cups.setup(ctx)
+end)
 limits.install()
 files.install()
+items.install()
 -- Bracket pictures in File City's Arena (lib/arena.lua), from the chart
 -- icons, uploaded through the evolution scene's buffer (no evolution runs
 -- during a tournament).
@@ -956,5 +1013,64 @@ do
     else
       dwrc.disc.write(lba + first, data:sub(1, o) .. new .. data:sub(o + #new + 1))
     end
+  end
+end
+
+-- The optional fights (lib/fights.lua).
+do
+  local word = function(a) return bin.u32(exe, exe_off(a)) end
+  local ok, why = script.check(word)
+  if ok then ok, why = require("lib.battles").check(word) end
+  if not ok then
+    dwrc.log("the optional fights are left out: unexpected code at " .. why)
+  else
+    local by_name = {}
+    for t, b in pairs(built) do by_name[b.name] = t end
+    -- A fight's techniques and its NAME.FIT: the map copy with only their
+    -- motions (`moves`: those, {} for a visitor).
+    local function fit(f, moves)
+      local b, all = built[f.type], {}
+      local data = DIGIMON_DATA + (b and (b.techniques and b.techniques.from or b.donor) or f.type) * P.size
+      for k = 0, 15 do
+        all[k] = b and b.techniques and b.techniques.moves and (b.techniques.moves[k + 1] or 0xFF) or exe:byte(exe_off(data + P.moves + k) + 1)
+      end
+      f.moves = moves or fights.techniques(all, function(m) return string.unpack("<i2", exe, exe_off(R.tables.MOVE_DATA + 16 * m + 4) + 1) end)
+      for i = 1, 4 do f.moves[i] = f.moves[i] or 0xFF end
+      local slots = {}
+      for i = 1, 4 do if f.moves[i] ~= 0xFF then slots[f.moves[i] - 0x2E] = true end end
+      f.file = b and b.file or bin.cstr(exe, exe_off(bin.u32(exe, exe_off(R.tables.PTR_DIGIMON_FILE_NAMES + 4 * f.type))))
+      local slim = convert.npc_model(npc_models[f.type].data, slots)
+      f.size = #slim
+      files.add(f.file .. ".FIT", slim)
+    end
+    local list = {}
+    for _, f in ipairs(fightlist.list) do
+      f.type = by_name[f.name] or f.type
+      if f.type and f.type < 180 and chart.stage[f.type] ~= 6 then f.type = nil end -- (Phoenixmon, HerculesKabuterimon: Megas in this mod's tree)
+      if f.type then
+        local loot = {}
+        for _, l in ipairs(f.loot) do
+          local item = l[1] == "own" and items.item_for(f.type) or l[1]
+          if item ~= "own" then loot[#loot + 1] = { item, l[2], l[3] } end
+        end
+        f.loot = loot
+        fit(f)
+        list[#list + 1] = f
+      else
+        dwrc.log("no " .. f.name .. ": its fight is left out")
+      end
+    end
+    script.install()
+    local lba = game_file(R.script.file)
+    if built[183] then
+      local me = { type = 183 }
+      fit(me, {})
+      fights.visitors = veemon.prepare(me, list, lba)
+    end
+    fights.install(list, lba)
+    local cups_ok, cups_why = cups.check(function(_, a) return bin.u32(exe, exe_off(a)) end)
+    if cups_ok then cups.install(lba) else dwrc.log("the new cups are left out: unexpected code at " .. cups_why) end
+    pools.install(arena_env, cups.themes)
+    dwrc.log(#list .. " optional fights ready")
   end
 end

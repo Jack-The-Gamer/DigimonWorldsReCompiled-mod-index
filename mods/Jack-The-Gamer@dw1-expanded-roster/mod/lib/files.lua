@@ -36,6 +36,9 @@ local ADD_FILE_READ_REQUEST_LOOKUP = R.add_file_read_request_lookup -- the same,
 -- tail calls; Europe: real calls, three frames up)
 local NPC = R.npc_path
 local files = {}
+-- pick(ctx, name): another extension for a map load of NAME.MMD, or nil (an
+-- optional fight's copy with its own techniques only: lib/fights.lua)
+M.pick = nil
 
 local function find(ctx, path_addr)
   local path = ctx:read_bytes(path_addr, 64)
@@ -70,7 +73,8 @@ function M.install()
     path = path:sub(1, (path:find("\0", 1, true) or 33) - 1)
     local name = (path:match("([^\\]+)$") or path):upper()
     if name:sub(-4) == ".MMD" and files[name:sub(1, -5) .. ".NPC"] then
-      ctx:write_bytes(sp + NPC.path + #path - 4, ".NPC")
+      local ext = M.pick and M.pick(ctx, name:sub(1, -5)) or ".NPC"
+      ctx:write_bytes(sp + NPC.path + #path - 4, ext)
     end
     return false
   end)

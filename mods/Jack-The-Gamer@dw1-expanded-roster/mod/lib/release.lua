@@ -162,6 +162,74 @@ local US = {
     get_clut = 0x80092ABC, from_render = 0x8005D604, load_image = 0x800948A8, draw_sync = 0x800947B0,
   },
 
+  -- lib/cups.lua
+  cup = {
+    names = 0x801300E0, grades = 0x8013013C, jump_table = 0x800E6F50, jump_table_entry = 0x800E6F9C, write_pstat = 0x80106474,
+    -- DGET_REL.BIN, STD_REL.BIN: {address, the instruction there}
+    enabled = { 0x80080FEC, 0x27BDFFD0 },
+    eligible = { 0x8008121C, 0x27BDFFE8 },
+    fair = { 0x80080F7C, 0x27BDFFE8 },
+    std_main = { 0x800579D8, 0x27BDFFC8 }, std_base_stats = 0x800799B4, std_grades = 0x80079C24,
+    -- drawTextboxStrings, where a letter's width is added: its and its line's
+    -- registers; ACTIVE_INSTRUCTION, SCRIPT_PARAM_1
+    letters = { at = 0x80100DFC, word = 0x00161400, width = "s6", y = "s7", instruction = 0x80134FE8, param = 0x80134FF8 },
+    -- startTournament's setTrigger(15 + cup) for a win: the cup's register there, and where it goes on
+    won = { at = 0x800E6C8C, cup = "s2", skip = 0x800E6C98 },
+    words = {
+      { "SLUS_010.32", 0x800E6F50, 0x27BDFFE0 },
+      { "SLUS_010.32", 0x800E6F9C, 0x27BDFFE0 },
+      { "SLUS_010.32", 0x80106474, 0x8F82948C },
+      { "SLUS_010.32", 0x800E6C8C, 0x2242000F },
+    },
+  },
+  -- lib/items.lua: the item tables (moved), and its hooks
+  items = {
+    para = 0x801269DC, names = nil, descs = 0x801279DC, desc_size = 4, functions = 0x80127C88, evo_target = 0x80127C5C,
+    set_texture = 0x800E5DFC, handle_evo = 0x800C3860, will_refuse = 0x800A72B0, tamer_item = 0x8013D4D0, refused_fav_food = 0x44,
+    load_image = 0x800948A8, draw_sync = 0x800947B0,
+    give = { 0x800C5240, 0x27BDFFC0 }, money = 0x80134EB8, -- giveItem(item, amount)
+    -- the item bank: {address, the item's register, the base register, the instruction there}
+    bank = {
+      { 0x801075F0, "a0", "v1", 0x00831821 },
+      { 0x80108784, "s0", "v0", 0x02021821 },
+      { 0x80108850, "s0", "v0", 0x02021821 },
+      { 0x80108958, "s0", "v0", 0x02021821 },
+      { 0x80108A20, "s0", "v0", 0x02021021 },
+      { 0x80108A54, "s1", "v0", 0x02221821 },
+      { 0x80108B54, "s1", "v0", 0x02221821 },
+      { 0x80108C08, "s1", "v0", 0x02221021 },
+      { 0x80108C40, "s2", "v0", 0x02421821 },
+    },
+    bank_list = { at = 0x801074AC, word = 0x90870000, item = "a2", pointer = "a0" }, -- the list's loop, top
+    patches = {
+      { "SLUS_010.32", 0x80107574, 0x2CC10080, 0x2CC100FF }, -- itemKeeperFillItemList: j < 128
+      { "SLUS_010.32", 0x80107430, 0x2CA10080, 0x2CA100D0 }, -- shopFillMeritItemList: item < 128 (tables.ITEMS now)
+      { "SLUS_010.32", 0x8010BFD4, 0x24050100, 0x24050200 }, -- its list's buffer
+      { "SLUS_010.32", 0x80105A30, 0x24072000, 0x24070800 }, -- initializeScripts: the offset table's bytes (892 used), lib/tables.lua
+    },
+    words = {
+      { "SLUS_010.32", 0x800E5DFC, 0x27BDFFD8 },
+      { "SLUS_010.32", 0x800C3860, 0x27BDFFE8 },
+      { "SLUS_010.32", 0x800A72B0, 0x27BDFFD8 },
+    },
+  },
+  -- lib/script.lua: new scripts; `words` the code its hooks expect
+  script = {
+    file = "DG.SCN", get_script_section = 0x8010629C, call_script_section = 0x80105B14, set_digimon = 0x800B6118, map_digimon_loaded = 0x800B6108,
+    offset_table = 0x801B7ED8, maphead_ptr = 0x80134FAC, map_ptr = 0x80134FB4, active_map_script = 0x80134FC2,
+    current_script = 0x80134FC0, current_screen = 0x80134FFE, buffer = 0x4000,
+    words = { [0x8010629C] = 0x24830002, [0x80105B14] = 0x27BDFFE0, [0x800B6118] = 0x27BDFFD0, [0x800B611C] = 0xAFBF002C, [0x800B6108] = 0x03E00008 },
+  },
+  entity_table = 0x8012F344, npc_models = 0x80137140, freep = 0x80115A24,
+  map_digimon_table = 0x8013CB50, npc_entities = 0x80155828, day = 0x80134F04, year = 0x80134F02, hour = 0x80134EBC,
+
+  -- lib/battles.lua
+  battle = {
+    start_battle = 0x800ABA50, battle_over = 0x80104624, gametime = 0x80134E20,
+    deinitialize_fishing = 0x800E4EB4, check_fishing_map = 0x800E4EE4, fishing_data_ptr = 0x80134E6C,
+    words = { [0x800ABA50] = 0x27BDFFE0, [0x80104618] = 0x0C02AE94, [0x80104624] = 0x00108403, [0x800E4EB4] = 0x27BDFFE8, [0x800E4EE4] = 0x27BDFFD0 },
+  },
+
   -- Sukamon's hint in File City: section 6 of script 162 in each language's script file
   sukamon_hint = { { file = "DG.SCN", at = 0x740C6 } },
 }
@@ -336,6 +404,69 @@ local EU = {
     -- where it is first used (sra t9, s1, 6)
     render_tile = 0x8005E8F0, render_words = { [0x8005E8B0] = 0x305100FF, [0x8005E8F0] = 0x0011C983, [0x8005E958] = 0x0C025541 },
     get_clut = 0x80095504, from_render = 0x8005E960, load_image = 0x80094550, draw_sync = 0x80094458,
+  },
+
+  -- lib/cups.lua
+  cup = {
+    names = 0x80134804, grades = 0x80134860, jump_table = 0x80102BC0, jump_table_entry = 0x80102C24, write_pstat = 0x800EE25C,
+    -- DGET_REL.BIN, STD_REL.BIN: {address, the instruction there}
+    enabled = { 0x80081208, 0x27BDFFD0 },
+    eligible = { 0x80081524, 0x27BDFFD8 },
+    fair = { 0x8008114C, 0x27BDFFD8 },
+    std_main = { 0x80057C70, 0x27BDFFD0 }, std_base_stats = 0x8008384C, std_grades = 0x80083ABC,
+    -- startTournament's setTrigger(15 + cup) for a win: the cup's register there, and where it goes on
+    won = { at = 0x8010286C, cup = "v0", skip = 0x8010287C },
+    words = {
+      { "SLES_029.14", 0x80102BC0, 0x27BDFFE0 },
+      { "SLES_029.14", 0x80102C24, 0x27BDFFE0 },
+      { "SLES_029.14", 0x800EE25C, 0x27BDFFF8 },
+      { "SLES_029.14", 0x8010286C, 0x2042000F },
+    },
+  },
+  -- lib/items.lua: the item tables (moved), and its hooks
+  items = {
+    para = 0x80130458, names = 0x80130A58, descs = 0x80130C58, desc_size = 8, functions = 0x80131104, evo_target = 0x801310D8,
+    set_texture = 0x80101604, handle_evo = 0x800CB464, will_refuse = 0x800A84F4, tamer_item = 0x80144B48, refused_fav_food = 0x44,
+    load_image = 0x80094550, draw_sync = 0x80094458,
+    give = { 0x800CD06C, 0x27BDFFB0 }, money = 0x8013C08C, -- giveItem(item, amount)
+    -- the item bank: {address, the item's register, the base register, the instruction there}
+    bank = {
+      { 0x80081454, "s1", "v0", 0x00511021 },
+      { 0x80082A78, "s0", "v0", 0x00501821 },
+      { 0x80082B94, "s0", "v0", 0x00501821 },
+      { 0x80082CFC, "s0", "v0", 0x00501821 },
+      { 0x80082E08, "s0", "v0", 0x00501021 },
+      { 0x80082E50, "s0", "v0", 0x00501821 },
+      { 0x80082FAC, "s1", "v0", 0x00511821 },
+      { 0x800830A0, "s1", "v0", 0x00511021 },
+      { 0x800830F0, "s1", "v0", 0x00511821 },
+    },
+    bank_list = { at = 0x8008128C, word = 0x8FA30018, item = "s2", stack = 24 }, -- the list's loop, top
+    patches = {
+      { "SHOP_REL.BIN", 0x800813AC, 0x2E410080, 0x2E4100FF }, -- itemKeeperFillItemList: j < 128
+      { "SHOP_REL.BIN", 0x800811B8, 0x2E410080, 0x2E4100D0 }, -- shopFillMeritItemList: item < 128 (tables.ITEMS now)
+      { "SHOP_REL.BIN", 0x80087224, 0x24050100, 0x24050200 }, -- its list's buffer
+      { "SLES_029.14", 0x800ED604, 0x24072000, 0x24070800 }, -- initializeScripts: the offset table's bytes (892 used), lib/tables.lua
+    },
+    words = {
+      { "SLES_029.14", 0x80101604, 0x27BDFFD0 },
+      { "SLES_029.14", 0x800CB464, 0x27BDFFE0 },
+      { "SLES_029.14", 0x800A84F4, 0x27BDFFD0 },
+    },
+  },
+  script = {
+    file = "DG0.SCN", get_script_section = 0x800EDFD8, call_script_section = 0x800ED714, set_digimon = 0x800BA5F0, map_digimon_loaded = 0x800BA4E4,
+    offset_table = 0x80158BF4, maphead_ptr = 0x8013BF30, map_ptr = 0x8013BF38, active_map_script = 0x8013BF16,
+    current_script = 0x8013BF18, current_screen = 0x8013BF62, buffer = 0x4000,
+    words = { [0x800EDFD8] = 0x27BDFFF8, [0x800ED714] = 0x27BDFFE0, [0x800BA5F0] = 0x27BDFFE0, [0x800BA5F4] = 0xAFBF0018, [0x800BA4E4] = 0x03E00008 },
+  },
+  entity_table = 0x8013A4AC, npc_models = 0x8013E134, freep = 0x8011B968,
+  map_digimon_table = 0x80144118, npc_entities = 0x8016C878, day = 0x8013C0D4, year = 0x8013C0D2, hour = 0x8013C08A,
+
+  battle = {
+    start_battle = 0x800AD904, battle_over = 0x800EBD94, gametime = 0x8013BEEA,
+    deinitialize_fishing = 0x801002FC, check_fishing_map = 0x80100330, fishing_data_ptr = 0x8013BFFC,
+    words = { [0x800AD904] = 0x27BDFFE0, [0x800EBD88] = 0x0C02B641, [0x800EBD94] = 0x00129403, [0x801002FC] = 0x27BDFFE8, [0x80100330] = 0x27BDFFD0 },
   },
 
   -- one script file per language: English, French, German, Italian, Spanish

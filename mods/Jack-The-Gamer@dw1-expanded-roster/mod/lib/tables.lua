@@ -51,6 +51,19 @@ local DEFS = {
   { "MOVE_NAMES",             T.MOVE_NAMES,             122, 4,    0xF9, nil, true },
   { "MOVE_DATA",              T.MOVE_DATA,              122, 0x10, 0xF9, nil, true },
 }
+-- by item, not by type: room for ITEMS (lib/items.lua); Europe keeps the names
+-- in a table of their own and two pointers a description
+M.ITEMS = 128 + M.CAPACITY - 180
+do
+  local I = R.items
+  DEFS[#DEFS + 1] = { "ITEM_PARA", I.para, 128, I.names and 12 or 32, M.ITEMS, nil, true }
+  DEFS[#DEFS + 1] = { "ITEM_DESCS", I.descs, 128, I.desc_size, M.ITEMS, nil, true }
+  DEFS[#DEFS + 1] = { "ITEM_FUNCTIONS", I.functions, 128, 4, M.ITEMS, nil, true }
+  if I.names then DEFS[#DEFS + 1] = { "ITEM_NAMES", I.names, 128, 4, M.ITEMS, nil, true } end
+end
+-- by cup (lib/cups.lua): names and the schedule's letters, char *
+DEFS[#DEFS + 1] = { "TOURNAMENT_NAMES", R.cup.names, 23, 4, 64, nil, true }
+DEFS[#DEFS + 1] = { "TOURNAMENT_GRADES", R.cup.grades, 23, 4, 64, nil, true }
 -- Europe: the names are a table of their own (char *, full-width Shift-JIS)
 if T.DIGIMON_NAMES then DEFS[#DEFS + 1] = { "DIGIMON_NAMES", T.DIGIMON_NAMES, 180, 4, M.CAPACITY } end
 
@@ -98,15 +111,26 @@ local extra = {
   { "TEXT", 16 }, { "EVL_SCRATCH", M.EVL_SCRATCH_SIZE }, { "BORROW", 12 * M.BORROW_SLOTS },
   { "RAISED", M.CAPACITY - 180 },
 }
+-- the DV items' names and descriptions, their pictures' cells, and their
+-- counts in the item bank (lib/items.lua; kept with each save)
+M.ITEM_TEXT_SIZE = R.items.names and 0x1800 or 0xA00
+extra[#extra + 1] = { "ITEM_TEXT", M.ITEM_TEXT_SIZE }
+extra[#extra + 1] = { "ITEM_CELLS", 32 }
+M.CUP_TEXT_SIZE = R.names and 0x400 or 0x200 -- the new cups' names and letters
+extra[#extra + 1] = { "CUP_TEXT", M.CUP_TEXT_SIZE }
+extra[#extra + 1] = { "BANK", 128 }
 -- Europe: the new Digimon's names (full-width Shift-JIS, 2 bytes a letter;
 -- DIGIMON_NAMES points here), NAME_BYTES each.
 M.NAME_BYTES = 44
 if T.DIGIMON_NAMES then extra[#extra + 1] = { "NAMES", M.NAME_BYTES * (M.CAPACITY - 180) } end
 
 -- Placing them, biggest first, each in the first free place it fits (8-byte
--- aligned): the stack's reserve, then the old tables (adjacent ones joined),
--- then the bottom of the heap.
-local free = { { M.HEAP_END, M.STACK_TOP - M.STACK_KEEP } }
+-- aligned): the stack's reserve, then the script offset table's unused end
+-- (initializeScripts reads 2 KiB of it instead of 8: lib/items.lua's patch;
+-- lib/script.lua has the rest of those), then the old tables (adjacent ones
+-- joined), then the bottom of the heap.
+local free = { { M.HEAP_END, M.STACK_TOP - M.STACK_KEEP }, { R.script.offset_table + 0x800, R.script.offset_table + 0x2000 } }
+local FIRST_OLD = #free + 1
 do
   local olds = {}
   for _, t in ipairs(M.list) do
@@ -115,7 +139,7 @@ do
   table.sort(olds, function(a, b) return a[1] < b[1] end)
   for _, r in ipairs(olds) do
     local last = free[#free]
-    if #free > 1 and last[2] == r[1] then last[2] = r[2] else free[#free + 1] = { r[1], r[2] } end
+    if #free >= FIRST_OLD and last[2] == r[1] then last[2] = r[2] else free[#free + 1] = { r[1], r[2] } end
   end
 end
 local items = {}

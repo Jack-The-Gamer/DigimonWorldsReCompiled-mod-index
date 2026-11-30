@@ -94,6 +94,30 @@ HerculesKabuterimon, Phoenixmon, **Machinedramon**, **Sakuyamon**, **MetalGaruru
 - **HerculesKabuterimon** comes from **MegaKabuterimon**, aiming for HP 7000, MP 4000, Offense 600, **Defense 700**, Speed 500, at most 5 care mistakes, weight 55 to 65, 50 battles and 45 techniques.
 - **Phoenixmon** comes from **Garudamon**, aiming for HP 6000, MP 7000, Offense and Defense 500, **Speed 700, Brains 700**, at most 3 care mistakes, weight 30 to 40, discipline 100 and 45 techniques.
 
+## Secret challengers
+
+Forty-two strong Digimon (every Mega and most of the new Ultimates) now wait at out-of-the-way spots of File Island. Each stands still at its own spot on three days of the year, ten days apart, and nothing happens until you talk to it: it asks, and only a **Yes** starts the battle. You can fight it as often as you like that day.
+
+- A win gives bits, and perhaps a **Digipine**, a **Deluxe Mushroom**, a **Digiseabass**, a **Chain Melon** or the challenger's own **digivolution item**.
+- There is no running away from these battles.
+- A challenger only comes when nothing else is going on at its spot: never while a recruit, a boss or another event is there. Some stand where the game had a boss of their kind, once that story is over (WaruMonzaemon in the Toy Mansion).
+- **Veemon** sits at a table in File City's restaurant once it's open, and has heard who is around today and on the days after.
+
+## Digivolution items
+
+Every Champion, Ultimate and Mega of the mod has a digivolution item with a picture of its own, for a partner one stage below. The game's unused **Moon Mirror** (WereGarurumon) and **Metal Banana** (MetalEtemon) are among them, and the Red Ruby (Phoenixmon) and Beetle Pearl (HerculesKabuterimon) now need an Ultimate. They come from the challengers, the Arena's cups, Drimogemon's treasure hunt, both curling games and (the Champions') the merit shop. The item bank keeps them.
+
+Numemon and Sukamon, the only raisable Champions the game gave none, have theirs too: the **Sewer Slime** and the **Pink Swirl**, cheap in the merit shop and found in the treasure hunt.
+
+Keep the mod on while a save has any of them: without it, the game doesn't know these items.
+
+## The Arena
+
+- The new Digimon can enter the game's own cups: the grade cups for their stage, the Version 0 Cup, and the theme cups that suit them, the Insect Cup included. The theme cups' prize can now be a new Digimon's item.
+- **Grade M**: Megas only, for winners of Grade S.
+- Seven **Mega cups** (Dragon, Beast, Holy, Dark, Machine, Deep Sea, Jungle), for Ultimates and Megas of one kind, also after Grade S.
+- The same seven as **Ultimate cups**, for Champions and Ultimates of one kind, after Grade A.
+
 ## The revised Digivolution tree
 
 Every Digimon in the mod evolves along a revised tree, not the game's own. Some changes:
@@ -125,6 +149,8 @@ With **DW1 Wild Digimon Randomizer**, the new Digimon can also turn up as wild D
 Checked on Digimon World (USA): loading a save, the field, the menus and battles play exactly as without the mod; all seventy-four new Digimon evolve, show on the Digimon page and use their finishers in battle; a full virus bar and a Rookie with nothing to become each give the rarer Digimon about a quarter of the time; a Koromon at weight 25 with Offense highest becomes Guilmon; a Tanemon with Offense highest at weight 20 becomes Tentomon; a MegaKabuterimon with HerculesKabuterimon's stats and a MetalGreymon with Machinedramon's become them by themselves; every new Digimon can evolve on.
 
 On Digimon World (Europe) the names are written in its style; the chart's stage labels are the game's own ("Traini", "Rookie", "Champi", "Ultima") with "Mega" beside them; Sukamon's hint is in English (his first line makes room for it), and in the other four languages he keeps his lines. Checked on the European disc: a new game from the title to the field, the Digimon page, the Digivolution Chart and its detail pages, evolutions into new Digimon, and a battle as WarGrowlmon, with Digimon World's own evolution choices matched exactly; File City's Arena bracket isn't checked there yet.
+
+The challengers, the items and the cups were checked on both discs: all forty-two challengers stand at their spots once the story is over, and each was talked to, fought and beaten (and Dragon Eye Lake's fishing works again after the two battles there); Veemon, the items in the menu and fed to a partner, the merit shop, the treasure hunt, the Arena's prizes, and Grade M played to its prize (the Mega Dragon Cup too, on the American disc with Wild Randomizer). Not played yet: the other cups' matches, the Insect Cup's registration, the curling games' prizes, and the item bank's new items through a memory card save.
 
 ## Credits
 
