@@ -95,7 +95,8 @@
 -- type limit) and rewrites the game's code to use them, so the tables are
 -- read through the game's own instructions: DIGIMON_DATA (lui/addiu at
 -- 0x800AA374/8), PTR_DIGIMON_FILE_NAMES (0x800A2120/8), MOVE_DATA
--- (0x800BC3F0/8) and the NPC model limit (slti at 0x800A1F98). Its new
+-- (0x800BC3F0/8) and the NPC model limit (slti at 0x800A1F98; Europe's
+-- places: see "Releases"). Its new
 -- Digimon join the pool (option). Its files aren't in FILE_OFFSET_TABLE: it
 -- loads a smaller copy of each new Digimon's model on a map (NAME.NPC: only
 -- the animations a wild Digimon plays, its finisher and up to three other
@@ -114,9 +115,19 @@
 -- real calls (each with its own frame) rather than jumps, so a map
 -- script's load is told by both return addresses; loadMMD keeps the path at
 -- sp+44 and the type in s2; startTournament passes sp+56. Its DigimonPara
--- has no name (32 bytes; names are full-width Shift-JIS strings behind
--- DIGIMON_NAMES), and DW1 Expanded Roster is USA-only, so its Digimon never
--- join there.
+-- has no name (32 bytes): names are full-width Shift-JIS strings behind
+-- DIGIMON_NAMES, a table of its own that DW1 Expanded Roster (0.26.0 and up
+-- run on Europe) moves like the others, its new Digimon's names included, so
+-- there are four tables to read through the game's instructions there:
+-- DIGIMON_DATA (renderDigimon), PTR_DIGIMON_FILE_NAMES and the NPC model
+-- limit (loadMMD; its slti compares s2), MOVE_DATA (renderDigimonMovesView)
+-- and DIGIMON_NAMES (renderDigimonStatsView). Expanded Roster's own hooks
+-- there are at 0x800A18B8 (loadMMD's path, the instruction before this
+-- mod's), 0x800A2E10 (lookupFileTable) and 0x80091074 (InitHeap3). Types up
+-- to 255 pass: loadNPCModel and startTournament take them as unsigned bytes,
+-- loadMMD and scriptSetDigimon compare whole numbers, and the stadium, which
+-- draws the names here (bracket and introductions), reads them through
+-- DIGIMON_NAMES too.
 
 local RELEASES = {
   ["SLUS-01032"] = {
@@ -137,7 +148,7 @@ local RELEASES = {
       names = { 0x800A2120, 0x800A2128, 0x8011D19C },  -- PTR_DIGIMON_FILE_NAMES
       moves = { 0x800BC3F0, 0x800BC3F8, 0x8012623C },
     },
-    limit_slti = 0x800A1F98, roster = true,
+    limit_slti = { 0x800A1F98, 0x2A21 },  -- loadMMD: slti at, s1, 180
     init_heap3 = 0x80090F24,
     -- loadMMD's NPC branch: `sb v0, 49(sp)`, `jal lookupFileSize`, `addiu a0, sp, 40`
     path_built = 0x800A2190, path_words = { [0x800A218C] = 0xA3A20031, [0x800A2190] = 0x0C028CB3, [0x800A2194] = 0x27A40028 },
@@ -146,6 +157,7 @@ local RELEASES = {
     from_script = function(ctx, sp) return ctx:read32(sp + 36) == 0x80106A04 end,
     lookup_file_table = 0x800A31F8, lookup_words = { 0x27BDFFD8, 0xAFBF0020 }, lookup_frame = 40,
     pool_read = 0x800E6980, pool_word = 0x24540002,  -- addiu s4, v0, 2
+    std_done = { 0x800E6C1C, 0x00028400 },  -- sll s0, v0, 16: STD_tournamentMain's result
     call_std = 0x800E6C14, call_std_words = { [0x800E6C14] = 0x0C015E76, [0x800E6C18] = 0x27A4003C },  -- jal STD_tournamentMain; addiu a0, sp, 60
     std_arg = 60,
     partner_type = 0x801557A8,  -- PARTNER_ENTITY: Entity.type (s32) first
@@ -161,8 +173,13 @@ local RELEASES = {
     npc_models = 0x8013E134, map_entries = 0x801328E0, freep = 0x8011B968, file_offset_table = 0x80125F44,
     original_types = 0x8013AA8C,
     para = { size = 0x20, bones = 0, level = 9, special = 10, moves = 15 },
-    names_table = 0x8013A1DC,  -- DIGIMON_NAMES: char *[180]
-    refs = { data = { [3] = 0x80138B5C }, names = { [3] = 0x80123110 }, moves = { [3] = 0x8012FCB8 } },
+    refs = {
+      data = { 0x8009FE64, 0x8009FE68, 0x80138B5C },
+      names = { 0x800A1844, 0x800A1848, 0x80123110 },
+      moves = { 0x800C2308, 0x800C230C, 0x8012FCB8 },
+      shown = { 0x800C14AC, 0x800C14B0, 0x8013A1DC },  -- DIGIMON_NAMES: char * per type
+    },
+    limit_slti = { 0x800A1640, 0x2A41 },  -- loadMMD: slti at, s2, 180
     init_heap3 = 0x80091074,
     -- `sb v0, 53(sp)`, `addiu a0, sp, 44`, `jal lookupFileSize`
     path_built = 0x800A18BC, path_words = { [0x800A18B4] = 0xA3A20035, [0x800A18B8] = 0x27A4002C, [0x800A18BC] = 0x0C028BC1 },
@@ -172,6 +189,7 @@ local RELEASES = {
     from_script = function(ctx, sp) return ctx:read32(sp + 36) == 0x8009FD54 and ctx:read32(sp + 88 + 16) == 0x800BA508 end,
     lookup_file_table = 0x800A2E10, lookup_words = { 0x27BDFFE0, 0xAFBF001C }, lookup_frame = 32,
     pool_read = 0x80102440, pool_word = 0x24520002,  -- addiu s2, v0, 2
+    std_done = { 0x801027D4, 0x00021400 },  -- sll v0, v0, 16: STD_tournamentMain's result
     call_std = 0x801027CC, call_std_words = { [0x801027C8] = 0x27A40038, [0x801027CC] = 0x0C015F1C },  -- addiu a0, sp, 56; jal STD_tournamentMain
     std_arg = 56,
     partner_type = 0x8016C7F8,
@@ -198,7 +216,7 @@ local FILE_OFFSET_TABLE = R.file_offset_table
 local VANILLA_ORIGINAL_TYPES = R.original_types
 
 local REFS = R.refs
-local LIMIT_SLTI, VANILLA_TYPES = R.limit_slti, 180
+local LIMIT_SLTI, LIMIT_SLTI_HIGH, VANILLA_TYPES = R.limit_slti[1], R.limit_slti[2], 180
 
 local PARA = R.para
 local MAX_MODEL = 0x18800       -- the partner model buffer: no Digimon's model is bigger
@@ -209,7 +227,7 @@ local WILD, CHOSEN, LIST_SIGN = 0x4000, 0x8000, 0x5A
 local CHAIN_SIGN, CHAIN_LOAD, CHAIN_UNLOAD = 0x5B, 1, 2
 
 local EVERY_VISIT = dwrc.options.reroll ~= "Fixed"
-local WITH_ROSTER = R.roster and dwrc.options.expanded_roster ~= false  -- Expanded Roster is USA-only
+local WITH_ROSTER = dwrc.options.expanded_roster ~= false
 local RANDOM_TECHNIQUES = dwrc.options.techniques ~= "Matched"
 local ARENA = dwrc.options.arena ~= false
 
@@ -279,7 +297,6 @@ local function block(bytes) return ((bytes + 7) & ~7) + 8 end  -- one malloc3 wi
 -- `lui r, hi` + `addiu r, r, lo` -> the address, or the game's own when the
 -- words aren't that.
 local function ref(ctx, r)
-  if not r[1] then return r[3] end
   local lui, add = ctx:read32(r[1]), ctx:read32(r[2])
   if (lui >> 26) ~= 0x0F or (add >> 26) ~= 0x09 or ((lui >> 16) & 31) ~= ((add >> 21) & 31) then return r[3] end
   return ((lui & 0xFFFF) << 16) + sext16(add & 0xFFFF)
@@ -465,46 +482,65 @@ local function read_file_sizes(ctx)
 end
 
 -- Europe's names are full-width Shift-JIS (Ｂｅｔａｍｏｎ, padded with
--- full-width spaces): letters, digits and spaces back to ASCII.
+-- full-width spaces): letters, digits, spaces and hyphens (J-Mojyamon) back
+-- to ASCII.
 local function ascii(s)
   return (s:gsub("[\x81\x82].", function(c)
     local a, b = c:byte(1, 2)
     if a == 0x81 and b == 0x40 then return " " end
+    if a == 0x81 and b == 0x7C then return "-" end
     if a == 0x82 and b >= 0x4F and b <= 0x58 then return string.char(b - 0x4F + 48) end
     if a == 0x82 and b >= 0x60 and b <= 0x79 then return string.char(b - 0x60 + 65) end
     if a == 0x82 and b >= 0x81 and b <= 0x9A then return string.char(b - 0x81 + 97) end
   end):gsub(" +$", ""))
 end
 
-local function digimon_name(ctx, raw, o, t)
+-- shown: DIGIMON_NAMES (Europe)
+local function digimon_name(ctx, raw, o, t, shown)
   if PARA.name then return raw:sub(o + PARA.name + 1, o + PARA.name + 20):match("^[^%z]*") end
-  return ascii(cstring(ctx, ctx:read32(R.names_table + 4 * t), 40))
+  return ascii(cstring(ctx, ctx:read32(shown + 4 * t), 44))
 end
 
--- Every Digimon type: name, level, specialties, techniques, bones, model
+-- Stages: DIGIMON_DATA's level (3 Rookie, 4 Champion, 5 Ultimate) makes
+-- these Digimon a stage lower than they are everywhere else (the Digimon
+-- Reference Book's levels), Meteormon two. Wild Digimon and Arena opponents
+-- are matched by these. The same numbers on every release.
+local STAGES = {
+  [67] = 4, [69] = 4, [94] = 4, [101] = 4, [102] = 4,  -- Yanmamon, Flarerizamon, Icemon, Darkrizamon, SandYanmamon
+  [63] = 5, [88] = 5, [104] = 5, [113] = 5,            -- Panjyamon, Vermilimon, BlueMeramon, Meteormon
+}
+
+-- Every Digimon type: name, level (the game's) and stage, specialties, techniques, bones, model
 -- size, and group (one Digimon under several numbers: the game's partner
 -- copies, Expanded Roster's raisable versions of the enemies).
 local function read_types(ctx)
   if not file_sizes then read_file_sizes(ctx) end
   local data, names, moves = ref(ctx, REFS.data), ref(ctx, REFS.names), ref(ctx, REFS.moves)
+  local shown_names = REFS.shown and ref(ctx, REFS.shown)
   local limit = VANILLA_TYPES
-  local slti = LIMIT_SLTI and ctx:read32(LIMIT_SLTI) or 0
-  if WITH_ROSTER and (slti >> 16) == 0x2A21 then limit = math.max(VANILLA_TYPES, math.min(slti & 0xFFFF, 400)) end
+  local slti = ctx:read32(LIMIT_SLTI)
+  if (slti >> 16) == LIMIT_SLTI_HIGH then limit = math.max(VANILLA_TYPES, math.min(slti & 0xFFFF, 400)) end
 
   local raw = ctx:read_bytes(data, limit * PARA.size)
   local types, by_name = {}, {}
   for t = 0, limit - 1 do
     local o = t * PARA.size
-    local spec, techs, any = {}, {}, false
+    local spec, kinds, techs, any = {}, {}, {}, false
     for i = 0, 2 do
       local s = raw:byte(o + PARA.special + 1 + i)
       if s ~= 0xFF then spec[s] = true end
     end
+    -- own: this type's specialties; spec (below): the Digimon's. One with a
+    -- single specialty also has the kinds of its regular techniques (the
+    -- enemy Goburimon: Battle, with Fire and Ice techniques).
+    local single = next(spec) ~= nil and next(spec, next(spec)) == nil
     for k = 0, 15 do
       local m = raw:byte(o + PARA.moves + 1 + k)
       if m ~= 0xFF then
-        techs[#techs + 1] = { k = k, tech = m, kind = ctx:read8(moves + 16 * m + 9) }
+        local kind = ctx:read8(moves + 16 * m + 9)
+        techs[#techs + 1] = { k = k, tech = m, kind = kind }
         if m ~= 0 then any = true end
+        if single and m < 0x3A and kind <= 6 then kinds[kind] = true end
       end
     end
     local name_at = ctx:read32(names + 4 * t)
@@ -521,7 +557,8 @@ local function read_types(ctx)
         size = MAX_MODEL
       end
     end
-    if not any then techs = {} end  -- the town Digimon have zeros
+    if not any then techs, kinds = {}, {} end  -- the town Digimon have zeros
+    for s in pairs(kinds) do spec[s] = true end
     -- able to walk and fight (see "Models' animations")
     local a, ready = anims[file .. ".MMD"], true
     if a then
@@ -537,7 +574,7 @@ local function read_types(ctx)
       techs = usable
     end
     types[t] = {
-      t = t, name = digimon_name(ctx, raw, o, t), level = raw:byte(o + PARA.level + 1), spec = spec,
+      t = t, name = digimon_name(ctx, raw, o, t, shown_names), level = raw:byte(o + PARA.level + 1), stage = STAGES[t] or raw:byte(o + PARA.level + 1), own = spec,
       techs = techs, ready = ready, bones = string.unpack("<i4", raw, o + PARA.bones + 1), size = size, arena = arena,
       light = t < VANILLA_TYPES and light[file .. ".MMD"] and light[file .. ".MMD"].size or nil,
     }
@@ -552,7 +589,19 @@ local function read_types(ctx)
     if g == t and not by_name[types[t].name] then by_name[types[t].name] = t end
   end
   for t = VANILLA_TYPES, limit - 1 do types[t].group = by_name[types[t].name] or t end
-  return types, limit
+  -- Specialties: a Digimon has the ones the game shows for it, whichever of
+  -- its types is on the map. Expanded Roster's raisable version's (its
+  -- Goburimon is Battle and Fire, the enemy's entry only Battle), else the
+  -- Digimon's own (the partner copy of Garurumon has Air where Garurumon has
+  -- Fire).
+  local shown = {}
+  for t = 0, limit - 1 do
+    local g = types[t].group
+    if t == g then shown[g] = shown[g] or types[t].own
+    elseif t >= VANILLA_TYPES then shown[g] = types[t].own end
+  end
+  for t = 0, limit - 1 do types[t].spec = shown[types[t].group] end
+  return types, WITH_ROSTER and limit or VANILLA_TYPES
 end
 
 -- Choosing --------------------------------------------------------------------------
@@ -563,13 +612,16 @@ local function count(set)
   return n
 end
 
--- The same level, and at least two shared specialties (all of them when the
--- wild Digimon has fewer than two).
-local function fits(orig, cand)
-  if not cand.ready or cand.level ~= orig.level or cand.name == "" or not cand.size or cand.size == 0 or #cand.techs == 0 then return false end
+-- The same stage, and at least two shared specialties (the one it has when
+-- the wild Digimon has only one, with techniques of no other kind, both as
+-- shown and in the game's own entry).
+local function fits(orig, cand, spec)
+  spec = spec or cand.spec
+  if not cand.ready or cand.stage ~= orig.stage or cand.name == "" or not cand.size or cand.size == 0 or #cand.techs == 0 then return false end
   if cand.bones < 1 or cand.bones > 64 then return false end
-  local need, shared = math.min(2, count(orig.spec)), 0
-  for s in pairs(orig.spec) do if cand.spec[s] then shared = shared + 1 end end
+  local want = (count(orig.spec) >= 2 or count(orig.own) < 2) and orig.spec or orig.own
+  local need, shared = math.min(2, count(want)), 0
+  for s in pairs(want) do if spec[s] then shared = shared + 1 end end
   return need > 0 and shared >= need
 end
 
@@ -579,15 +631,17 @@ local function wild_size(c) return c.light or c.size end
 -- The replacements for `orig`: one type per Digimon (group), the smallest
 -- model among the types that are that Digimon under its own name; the
 -- game's own before Expanded Roster's (its Gotsumon, Goburimon... are the
--- game's models on a partner's skeleton).
+-- game's models on a partner's skeleton) unless the game's entry lacks the
+-- shared specialties (the enemy Tentomon is Earth only, with Earth techniques).
 local function candidates(types, limit, orig)
   local best = {}
   for t = 0, limit - 1 do
     local c = types[t]
     if c.group ~= orig.group and fits(orig, c) and c.name == types[c.group].name then
       local b = best[c.group]
-      local own, b_own = c.t < VANILLA_TYPES, b and b.t < VANILLA_TYPES
-      if not b or (own and not b_own) or (own == b_own and wild_size(c) < wild_size(b)) then best[c.group] = c end
+      local function rank(x) return x.t >= VANILLA_TYPES and 2 or fits(orig, x, x.own) and 1 or 3 end
+      local r, b_r = rank(c), b and rank(b)
+      if not b or r < b_r or (r == b_r and wild_size(c) < wild_size(b)) then best[c.group] = c end
     end
   end
   local list = {}
@@ -1068,6 +1122,12 @@ end
 -- Digimon; a stage with none of them sharing two takes any of that stage
 -- from the pool), all different and none the partner's own. The pool is
 -- used whole: being recruited is no longer needed.
+--
+-- The stadium reads DIGIMON_DATA's level for an opponent's stats (x1, x2,
+-- x2.5) and for who wins the matches the player doesn't see, so for the
+-- length of STD_tournamentMain the types in STAGES have their stage there
+-- (not the partner's own type, whose dodging it also sets), and the game's
+-- level again when it returns (the instruction after the call's delay slot).
 
 local POOL_READ = R.pool_read
 local POOL_WORD = R.pool_word
@@ -1081,6 +1141,17 @@ local tournaments = 0
 
 local std_call = words_match(CALL_STD_WORDS)
 
+-- Every STAGES type's level in DIGIMON_DATA: its stage, or the game's again.
+local function set_levels(ctx, raised, except)
+  local data = ref(ctx, REFS.data)
+  for t, stage in pairs(STAGES) do
+    local at, game = data + t * PARA.size + PARA.level, stage - (t == 113 and 2 or 1)  -- Meteormon 3 -> 5, the rest one up
+    local from, to = game, stage
+    if not raised then from, to = stage, game end
+    if t ~= except and ctx:read8(at) == from then ctx:write8(at, to) end
+  end
+end
+
 local function arena_pick(types, limit, orig, cup, pool, used, nonce)
   local tiers = { {}, {} }  -- sharing specialties, then any of the stage
   for t = 0, limit - 1 do
@@ -1092,7 +1163,7 @@ local function arena_pick(types, limit, orig, cup, pool, used, nonce)
     else allowed = WITH_ROSTER and cup <= LAST_GRADE_CUP and c.arena and c.group == t end
     if allowed and t ~= orig.t and not used[t] and c.name ~= "" then
       if fits(orig, c) then tiers[1][#tiers[1] + 1] = c
-      elseif c.ready and c.level == orig.level and #c.techs > 0 then tiers[2][#tiers[2] + 1] = c end
+      elseif c.ready and c.stage == orig.stage and #c.techs > 0 then tiers[2][#tiers[2] + 1] = c end
     end
   end
   for _, list in ipairs(tiers) do
@@ -1143,6 +1214,11 @@ if ARENA then
     end
     dwrc.log(string.format("DW1 Wild Randomizer: Arena cup %d: %s", cup, table.concat(names, ", ")))
     cup_pool = nil
+    set_levels(ctx, true, ctx:read32(PARTNER_TYPE))
+    return false
+  end)
+  dwrc.on_exec(R.std_done[1], function(ctx)
+    if ctx:read32(R.std_done[1]) == R.std_done[2] and std_call(ctx) then set_levels(ctx, false) end
     return false
   end)
 end
