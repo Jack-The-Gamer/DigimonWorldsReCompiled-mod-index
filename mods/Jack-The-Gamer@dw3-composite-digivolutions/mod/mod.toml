@@ -1,0 +1,17 @@
+[mod]
+id = "dw3-composite-digivolutions"
+name = "DW3 Composite Digivolutions"
+version = "0.1.0"
+author = "Jack-The-Gamer"
+description = "Deltamon, Kimeramon and Machinedramon become digivolutions every partner can learn: ExVeemon with a high Dark tolerance leads to Deltamon, Deltamon to Kimeramon, Kimeramon to Machinedramon."
+game = "dw3"
+serials = ["SLES-03936", "SLUS-01436"]
+script = "main.lua"
+categories = ["CONTENT", "GAMEPLAY"]
+tags = ["digivolution", "deltamon", "kimeramon", "machinedramon"]
+license = "MIT"
+# Data kept with each save (dwrc.save_ram) arrived in Re:Compiled 1.10.
+engine = ">=1.10"
+github = "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index"
+homepage = "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw3-composite-digivolutions"
+experimental = true
