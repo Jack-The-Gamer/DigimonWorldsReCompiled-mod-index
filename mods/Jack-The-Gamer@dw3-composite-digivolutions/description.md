@@ -11,8 +11,18 @@ Deltamon, Kimeramon and Machinedramon, until now only enemies, become digivoluti
 As with the game's own digivolutions, you learn them in the report after a battle. Dark tolerance is the partner's own, without equipment, and its gym training counts.
 
 - **Their own battle models**, read from your disc, at a size that fits a partner. They attack with the animations and effects they have as enemies.
-- **Stats from the enemies.** Deltamon is strong against Fire, Kimeramon against Thunder and Dark, Machinedramon against Ice, Machine and Dark.
-- **Techniques.** Deltamon learns Fire techniques and Triplex Force, Kimeramon Dark and Thunder techniques and Heat Viper, Machinedramon Machine techniques and Infinity Cannon.
+- **Stats.** Deltamon is a slow, bulky magic attacker that is strong against Fire. Kimeramon and Machinedramon share out their stats as the enemies do; Kimeramon is strong against Thunder and Dark, Machinedramon against Ice, Machine and Dark.
+- **Techniques**, learnt as their levels rise:
+
+| Deltamon | Kimeramon | Machinedramon |
+|---|---|---|
+| Flame Lance (fire magic) | Speed Up (raises speed) | Mechanical Bash (machine melee) |
+| Ice Shower (ice magic) | Giga Freeze (ice magic) | Double Guard (raises defense) |
+| Slow Down (lowers the foe's speed) | Night Claw (dark melee, new) | Armor Off (lowers the foe's defense) |
+| Dark Fear (dark magic) | Mega Heal (heals) | Lightning Bolt (thunder magic) |
+| Magic Missile (machine magic) | | |
+| **Triplex Force** (magic without an element, 3 hits) | **Heat Viper** (fire magic) | **Infinity Cannon** (machine magic, 2 hits) |
+
 - **In the Digimon Lab** they are in a partner's list, and on the Digivolve Chart beside ExVeemon's line, with their card pictures as icons.
 
 Their levels and techniques are kept with each save, in a side file next to the memory card; the save itself stays the game's. Start from a save rather than from a save state made before the mod was switched on.

@@ -156,7 +156,7 @@ function M.add(f)
     local ef = bin.u32(i, 8)
     return archive.read(archive.read(disc.read_file(ef >> 16))[(ef & 0xFFFF) + 1])
   end
-  list[(effects & 0xFFFF) + 1] = archive.build(scripts.partner(scripts_of(einfo), scripts_of(tinfo), place, f.magic))
+  list[(effects & 0xFFFF) + 1] = archive.build(scripts.partner(scripts_of(einfo), scripts_of(tinfo), place, f))
 
   local n = disc.add_file(archive.build(list))
   local i = string.pack("<I4I4I4I4", (n << 16) | (model & 0xFFFF), (n << 16) | (motions & 0xFFFF), (n << 16) | (effects & 0xFFFF), face)

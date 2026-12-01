@@ -1,7 +1,7 @@
 [mod]
 id = "dw3-composite-digivolutions"
 name = "DW3 Composite Digivolutions"
-version = "0.1.1"
+version = "0.2.0"
 author = "Jack-The-Gamer"
 description = "Deltamon, Kimeramon and Machinedramon become digivolutions every partner can learn: ExVeemon with a high Dark tolerance leads to Deltamon, Deltamon to Kimeramon, Kimeramon to Machinedramon."
 game = "dw3"

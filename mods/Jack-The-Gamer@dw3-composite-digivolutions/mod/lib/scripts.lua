@@ -123,13 +123,14 @@ local function join(...)
   return out
 end
 
--- The end of an attack with `n` hits of the technique's own effect.
-local function hits(n, gap)
+-- The end of an attack with `n` hits of sprite effect `effect` (the
+-- technique's own unless given).
+local function hits(n, gap, effect)
   local out = { { 5, 0, 0, 5 }, { 2, 2, 0 }, { 11, 10 } }
   for k = 1, n do
     out[#out + 1] = { 3, 0, 2, 0, 0, 32767 }
     out[#out + 1] = { 10, k == n and 99 or 98, 0 }
-    out[#out + 1] = { 3, 0, 9999, 0, 0, 32767 }
+    out[#out + 1] = { 3, 0, effect or 9999, 0, 0, 32767 }
     out[#out + 1] = { 1, k == n and 0 or 5 }
     out[#out + 1] = { 11, k == n and 100 or gap }
   end
@@ -165,9 +166,11 @@ end
 
 -- A partner's scripts (index from 1: script + 1; false = absent) from the
 -- enemy's and a partner's of the game (`template`), which lends the ones
--- that don't depend on the model. `magic`: { effect, stage } of the enemy's
--- magic technique, when it has one.
-function M.partner(enemy, template, place, magic)
+-- that don't depend on the model. `f`, the form: magic is { effect, stage } of
+-- the enemy's magic technique, when it has one; hit_effect the enemy's hit, for
+-- a signature with more hits than the enemy's attack.
+function M.partner(enemy, template, place, f)
+  local magic = f.magic
   local out = {}
   for i = 1, math.max(#enemy, #template) do out[i] = false end
   for s = 0, 4 do out[s + 1] = enemy[s + 1] end
@@ -188,7 +191,8 @@ function M.partner(enemy, template, place, magic)
     put(9, OWN, CAST_LOADS, OWN_STAGE, CAST, hits(1))
     put(13, OWN, CAST_LOADS, OWN_STAGE, CAST, hits(3, 20))
   end
-  put(11, loads, OPEN_LOADS, OPEN, cast, impact, { { 10, 91, 0 }, { 4, 0, 0, 15, 15 }, { 11, 60 } })
+  local finish = f.hit_effect and hits(f.hits, 40, f.hit_effect) or impact
+  put(11, loads, OPEN_LOADS, OPEN, cast, finish, { { 10, 91, 0 }, { 4, 0, 0, 15, 15 }, { 11, 60 } })
   for _, s in ipairs({ 10, 14, 15, 16, 17 }) do out[s + 1] = assert(template[s + 1], "the template has no script " .. s) end
   return out
 end

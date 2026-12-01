@@ -182,6 +182,8 @@ function M.install()
     local f = forms.by_id(s32(id))
     if not f then return nil end
     if not has(ctx, p, f) then return -1 end
+    local skills = forms.current_skills(f, ctx:read_bytes(extra(p, f) + 8, 12), ctx:read8(extra(p, f) + 2))
+    if skills then ctx:write_bytes(extra(p, f) + 8, skills) end
     ctx:write_bytes(ctx:reg("a2"), ctx:read_bytes(extra(p, f), SIZE))
     return ENTRY_COUNT + f.slot
   end)
