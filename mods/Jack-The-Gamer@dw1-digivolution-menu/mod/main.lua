@@ -183,6 +183,8 @@ local DATA = 0x40
 local function chain(at, build)
   local calls, i, saved
   dwrc.on_exec(at, function(c)
+    -- (a reset or a loaded state in the middle of a call: it won't return)
+    if calls and c:reg("ra") ~= at then calls = nil end
     if not calls then
       local sp = (c:reg("sp") - FRAME) & ~7
       calls = build(c, sp + DATA)
@@ -542,6 +544,12 @@ dwrc.on_frame(function(c)
       want_open = nil
       dwrc.notify("Can't digivolve right now")
     end
+  end
+  -- The console was reset while the window was up: the game (and the box)
+  -- is gone, so the buttons are its own again.
+  if ready and state ~= "closed" and c:read32(R.checks[1][1]) ~= R.checks[1][2] then
+    state, choice, sounds = "closed", nil, {}
+    held_at_close = 0
   end
   if ready or state == "off" or c:frame() % 30 ~= 0 then return end
   if not R then
