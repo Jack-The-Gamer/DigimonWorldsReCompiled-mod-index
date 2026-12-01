@@ -1,5 +1,5 @@
 -- DW1 Expanded Stats: adds a tiredness meter, care mistakes and battles to
--- the Digimon's status screen.
+-- the Digimon's status screen, and lets boosts in battle go past 999.
 --
 -- Everything is drawn by the game's own status screen code, called from a
 -- hook at the start of its drawing part (RenderStatsMenu), so it looks like
@@ -18,6 +18,9 @@
 --   drawn here in the same style. They and the drop are copied into free
 --   rows of the menu text texture each frame the screen is shown; the game
 --   clears those rows before writing the status screen's words.
+--
+-- The boosts (option "boosts", on unless switched off) are described at
+-- BOOST_MAX below; they need nothing from the status screen.
 --
 -- Made for Digimon World (USA, SLUS-01032), (Europe, SLES-02914) and
 -- (Japan, SLPS-01797). The European and Japanese executables were built
@@ -47,6 +50,18 @@ local RELEASES = {
     ot_holder    = -0x6c5c,    -- gp-relative pointer; +4 holds the order table
     scratch      = 0x38,       -- RenderStatsMenu's palette copy (sp-relative), unused in the words part
     tired        = "Tired",
+    boost = {
+      add = 0x800c563c, -- addWithLimit(s16 *value, amount, limit)
+      add_checks = { { 0x800c563c, 0x84820000 }, { 0x800c5644, 0x00451020 }, { 0x800c5654, 0x00c2082a } },
+      returns = { [0x8005cf7c] = true, [0x80064734] = true, [0x8005c33c] = true }, -- battles, Arena, Vs.: where the boost's call comes back
+      disks = 0x800f0808,  -- handleBuffDisks, its three limits worked out
+      disk_checks = {
+        { 0x800f0748, 0x284103e8 }, { 0x800f079c, 0x286103e8 }, { 0x800f07f0, 0x28c103e8 },
+        { 0x800f0710, 0x8425d614 }, { 0x800f0808, 0x3c108015 }, { 0x800f0818, 0x261057e0 },
+      },
+      limits = { "v0", "v1", "a2" }, -- offense, defense, speed
+      initial = 0x8013d614, stats = 0x801557e0,
+    },
     checks = {
       { 0x800bb684, 0x3c048012 }, { 0x800bb678, 0x24020001 }, { 0x800bb664, 0x0c02fab4 },
       { 0x800bb884, 0x0c039511 }, { 0x800bc29c, 0x0c02f9cd }, { 0x800bc264, 0x0c02fa17 },
@@ -88,6 +103,18 @@ local RELEASES = {
     tired        = "\x82\x73\x82\x89\x82\x92\x82\x85\x82\x84", -- Ｔｉｒｅｄ
     -- The DIGI box ends at 304 here: both boxes 5 more pixels apart, so BATTLES ends in line with it.
     mistakes_box = 201, battles_box = 278,
+    boost = {
+      add = 0x800cd5cc,
+      add_checks = { { 0x800cd5cc, 0x27bdfff8 }, { 0x800cd5f0, 0x00621020 }, { 0x800cd600, 0x0222082a } },
+      returns = { [0x8005e864] = true, [0x800678b0] = true, [0x80068748] = true },
+      disks = 0x801170a4,
+      disk_checks = {
+        { 0x80116fdc, 0x2a4103e8 }, { 0x80117038, 0x284103e8 }, { 0x80117090, 0x284103e8 },
+        { 0x80116fa0, 0x84234bdc }, { 0x801170a4, 0x3c108017 }, { 0x801170a8, 0x2610c830 },
+      },
+      limits = { "s2", 44, 46 },
+      initial = 0x80144bdc, stats = 0x8016c830,
+    },
     checks = {
       { 0x800c12fc, 0x3c048013 }, { 0x800c12ec, 0x24020001 }, { 0x800c12d8, 0x0c031389 },
       { 0x800c154c, 0x0c04028d }, { 0x800c2194, 0x0c031293 }, { 0x800c2144, 0x0c0312de },
@@ -126,6 +153,18 @@ local RELEASES = {
     -- wider; the weight box is followed by a "G". The two boxes end in line
     -- with the DIGI box.
     mistakes_box = 182, battles_box = 258, box_w = 38,
+    boost = {
+      add = 0x800cee44,
+      add_checks = { { 0x800cee44, 0x27bdfff8 }, { 0x800cee68, 0x00621020 }, { 0x800cee78, 0x0222082a } },
+      returns = { [0x8005e964] = true, [0x80067d60] = true, [0x8006897c] = true },
+      disks = 0x801191fc,
+      disk_checks = {
+        { 0x80119134, 0x2a4103e8 }, { 0x80119190, 0x284103e8 }, { 0x801191e8, 0x284103e8 },
+        { 0x801190f8, 0x84237900 }, { 0x801191fc, 0x3c108017 }, { 0x80119200, 0x2610c8f0 },
+      },
+      limits = { "s2", 44, 46 },
+      initial = 0x80147900, stats = 0x8016c8f0,
+    },
     checks = {
       { 0x800c2770, 0x3c048013 }, { 0x800c2760, 0x24020001 }, { 0x800c274c, 0x0c031955 },
       { 0x800c29d8, 0x0c040e5a }, { 0x800c3650, 0x0c03185f }, { 0x800c3600, 0x0c0318aa },
@@ -399,6 +438,48 @@ local function install()
   end, link_upload)
 end
 
+-- ---------------------------------------------------------------------
+-- Boosts in battle. The game raises offense, defense and speed there through
+-- one function (BTL_/STD_/VS_buffStats, for the disks and the techniques that
+-- power a Digimon up), which adds with a limit of 999; that limit becomes
+-- BOOST_MAX, for every fighter. The six single-stat disks have a limit of
+-- their own as well: 30% over the stat the battle began with, and 999. The
+-- 30% stays, the 999 becomes BOOST_MAX, and a stat that is past the disk's
+-- limit already stays where it is (the game would lower it to the limit).
+-- The game puts the stats back when the battle ends, so nothing here lasts.
+-- Nothing is written into the code: both are hooks, so a save state holds
+-- no trace of it. 1998 is twice the game's 999: the chance to hit is worked out
+-- against speed in steps of 999 and reaches 0 not much further on.
+local STAT_MAX, BOOST_MAX = 999, 1998
+
+local function s16(v) v = v & 0xFFFF return v >= 0x8000 and v - 0x10000 or v end
+
+-- Why the boosts can't be lifted, or nil.
+local function boost_mismatch(c, B)
+  for _, list in ipairs({ B.add_checks, B.disk_checks }) do
+    for _, k in ipairs(list) do
+      if c:read32(k[1]) ~= k[2] then return k[1] end
+    end
+  end
+end
+
+local function install_boosts()
+  local B = R.boost
+  dwrc.on_exec(B.add, function(c)
+    if s16(c:reg("a2")) == STAT_MAX and B.returns[c:reg("ra")] then c:set_reg("a2", BOOST_MAX) end
+    return false
+  end)
+  dwrc.on_exec(B.disks, function(c)
+    for i, where in ipairs(B.limits) do
+      local first = c:read_s16(B.initial + 2 * (i - 1))
+      local limit = math.min(BOOST_MAX, first + first * 3 // 10)
+      limit = math.max(limit, c:read_s16(B.stats + 2 * (i - 1)))
+      if type(where) == "string" then c:set_reg(where, limit) else c:write16(c:reg("sp") + where, limit) end
+    end
+    return false
+  end)
+end
+
 local state = "waiting" -- waiting / on / off
 local mismatches = 0 -- checks (every 30 frames) that found something else
 -- Something isn't as expected. Without fast boot the executable arrives from
@@ -440,6 +521,14 @@ dwrc.on_frame(function(c)
   end
   ensure_moved(c)
   install()
+  if dwrc.options.boosts ~= false then
+    local at = boost_mismatch(c, R.boost)
+    if at then
+      dwrc.log(string.format("DW1 Expanded Stats: unexpected code at %08x; boosts in battle stop at 999 as usual", at))
+    else
+      install_boosts()
+    end
+  end
   state = "on"
   dwrc.log("DW1 Expanded Stats ready (" .. R.name .. ")")
 end)
