@@ -154,6 +154,8 @@ local function game_name(t)
   return bin.cstr(exe, exe_off(DIGIMON_DATA + t * P.size))
 end
 local built = {}                     -- the backports that were built (type -> entry)
+local MAP_POLYGONS = 782
+local skeletons = {}                 -- those with a skeleton of their own (`rig.parents`: type -> bones)
 local aliases = {}                   -- their changed motions (type -> convert's anim_alias)
 local npc_models = {}                -- their NAME.NPC: type -> {size, slots (bit k = technique slot k kept)}
 
@@ -265,13 +267,17 @@ do
             mapping = {}
             for i = 1, #skel do mapping[i] = { i, "core" } end
           end
-        elseif game == "dw2" then
-          m3 = dw2model.read(src.file(spec.model))
-          mats = dw2model.pose(m3, src.file(spec.anim), 0, 0)
-        else
-          m3 = dw3model.read(src.file(spec.file), spec.bones, spec.motions, spec.order)
-          mats = dw3model.pose(m3, m3.idle_frame)
         end
+        local function read_other() -- afresh for each build (convert writes to the polygons)
+          if game == "dw2" then
+            m3 = dw2model.read(src.file(spec.model))
+            mats = dw2model.pose(m3, src.file(spec.anim), 0, 0)
+          elseif game ~= "dw1" then
+            m3 = dw3model.read(src.file(spec.file), spec.bones, spec.motions, spec.order)
+            mats = dw3model.pose(m3, m3.idle_frame)
+          end
+        end
+        read_other()
         local entry = alltim:sub(b.donor * TEXTURE_SIZE + 1, (b.donor + 1) * TEXTURE_SIZE)
         -- a finisher playing another of the donor's motions (finisher.anim):
         -- technique slot k is animation 0x2E + k
@@ -341,7 +347,16 @@ do
         if b.keep then keep = {}; for _, k in ipairs(b.keep) do keep[k] = true end end
         -- `damp` ({donor bone = k}): those bones' motions damped (legs far longer
         -- than the donor's: Infermon, Armageddemon, GranKuwagamon)
-        local mmd, tim, info = convert.convert(mapping, m3, mats, skel, read_game_file(b.donor_file), entry, size, alias, keep, b.prune, b.damp)
+        local alive = {} -- the bones its effects start from keep their motions
+        local function starts_at(p) if type(p) == "table" and type(p[1]) == "number" then alive[p[1]] = true elseif type(p) == "table" then for _, q in pairs(p) do if type(q) == "table" then alive[q[1]] = true end end end end
+        for _, i in ipairs(backports.EFFECT_BONES[b.donor] or {}) do alive[i] = true end
+        starts_at(f and f.origin)
+        if b.techniques then starts_at(b.techniques.points); starts_at(b.techniques.fallback); starts_at(b.techniques.bones) end
+        local function build(most)
+          if most then read_other() end
+          return convert.convert(mapping, m3, mats, skel, read_game_file(b.donor_file), entry, size, alias, keep, b.prune, b.damp, b.rig, alive, most)
+        end
+        local mmd, tim, info = build()
         if #mmd > 0x18800 then error(string.format("its model is %d bytes, more than the partner's 100,352", #mmd)) end
         -- the evolution scene shatters it (lib/limits.lua: 6 bytes a vertex and a polygon)
         if 6 * (info.verts + info.prims) > tables.EVL_SCRATCH_SIZE then
@@ -351,11 +366,15 @@ do
         -- the smaller copy a map loads (a wild Digimon: lib/files.lua)
         local slots, mask = npc_techniques(b), 0
         for k in pairs(slots) do mask = mask | (1 << k) end
-        local npc = convert.npc_model(mmd, slots)
+        -- Wild Digimon come up to three at once, and a frame's drawing has 80 KB
+        -- (GS_WORK_BASES, ~23 bytes a polygon in battle, unchecked): those that
+        -- can be wild (no Megas) have at most MAP_POLYGONS on a map.
+        local npc = convert.npc_model(b.chart_stage ~= 6 and game ~= "dw1" and info.prims > MAP_POLYGONS and (build(MAP_POLYGONS)) or mmd, slots)
         files.add_npc(b.file .. ".MMD", npc)
         npc_models[b.type] = { size = #npc, slots = mask, data = npc }
         textures[b.type] = tim
         built[b.type] = b
+        if b.rig and b.rig.parents then skeletons[b.type] = convert.rigged(skel, b.rig) end
         aliases[b.type] = alias
         -- its chart icon: its sprite's (lib/sprites.lua), else drawn from its model
         local sprite = sprites[b.name]
@@ -761,6 +780,26 @@ local function write_evolution(ctx, t, b)
   end
 end
 
+-- The skeletons of their own ({s8 object, s8 parent}[boneCount]), in the file
+-- names of types there aren't (tables.STRINGS, 16 bytes each, from the last
+-- but one down). Also when a state made before a type had one is loaded
+-- (lib/states.lua): its model, when it is loaded next, is built for this one.
+local function write_skeletons(ctx)
+  local types, at = {}, tables.STRINGS + 16 * (tables.CAPACITY - 181)
+  for t in pairs(skeletons) do types[#types + 1] = t end
+  table.sort(types)
+  for _, t in ipairs(types) do
+    local sk, bytes = skeletons[t], {}
+    for i = 0, #sk do bytes[#bytes + 1] = string.pack("<i1i1", sk[i][1], sk[i][2]) end
+    local data = table.concat(bytes)
+    local size = (#data + 15) & ~15
+    at = at - size
+    if at < tables.STRINGS + 16 * (CLONE + 1 - 180) then dwrc.log("no room for type " .. t .. "'s skeleton"); return end
+    ctx:write_bytes(at, data .. string.rep("\0", size - #data))
+    ctx:write32(tables.entry("DIGIMON_SKELETONS", t), at)
+  end
+end
+
 local function setup(ctx)
   -- In type order: a backport may evolve from another one (Growlmon from
   -- Guilmon), and each one's entries start as a copy of its donor's.
@@ -829,6 +868,7 @@ local function setup(ctx)
       for i, v in ipairs(b.view) do ctx:write16(raise + 22 + 2 * (i - 1), v & 0xFFFF) end
     end
   end
+  write_skeletons(ctx)
   -- the game's Digimon that change (backports.changes: the Megas)
   for _, c in ipairs(changed) do
     write_evolution(ctx, c.type, c)
@@ -915,6 +955,14 @@ limits.install()
 files.install()
 items.install()
 states.is_item = function(item) return items.items[item] ~= nil end
+states.restore = write_skeletons
+do -- a type with a skeleton of its own still on its donor's
+  local at, theirs
+  for t in pairs(skeletons) do
+    at, theirs = tables.entry("DIGIMON_SKELETONS", t), bin.u32(exe, exe_off(DIGIMON_SKELETONS + 4 * built[t].donor))
+  end
+  if at then states.lacks = function(ctx) return ctx:read32(at) == theirs end end
+end
 states.install() -- after the others' on_save
 vram.prepare(read_game_file)
 -- Bracket pictures in File City's Arena (lib/arena.lua), from the chart

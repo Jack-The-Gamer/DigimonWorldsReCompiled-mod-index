@@ -36,6 +36,15 @@ M.DW2 = {
   ["SLPS-02844"] = { exe = "SLPS_028.44", lba = 0x316A8, sectors = 0x34FC4 },
 }
 
+-- The bones battle effects start from, by donor type (its entries in the
+-- effects' start lists, and CONDITION_FX_OFFSETS): their motions stay even
+-- where a model has no part on them (lib/convert.lua, lean_anims).
+M.EFFECT_BONES = {
+  [5] = { 1, 4, 5, 17, 25 }, [12] = { 1, 3, 4, 6, 9, 11, 12 }, [19] = { 3, 7, 10, 13, 16, 20 }, [20] = { 1, 3, 6, 9 },
+  [22] = { 4 }, [33] = { 2, 5 }, [36] = { 4, 7, 9 }, [40] = { 1, 3, 6, 7, 10 }, [42] = { 4, 9, 13, 18, 26 },
+  [47] = { 4, 9 }, [48] = { 3, 7, 10, 18 },
+}
+
 M.list = {
   {
     type = 180, name = "Guilmon", file = "GIRU", level = 3, height = 270,
@@ -1437,22 +1446,30 @@ M.list = {
     view = { -850, 660, 250 },
     icon_head = { 4, 5 },        -- head and jaw
     source = { ["SLES-03936"] = { file = 1606, bones = 54, motions = 0 }, ["SLUS-01436"] = { file = 1590, bones = 54, motions = 0 }, ["SLPS-03446"] = { file = 1590, bones = 54, motions = 0 } }, -- M382ARMG (enemy fighter 0x17E)
-    -- Monochromon as Infermon (rigid legs, thighs damped), the tail on its
-    -- tail (damped to 0.5: it is twice as long). 1004 polygons fit only
-    -- slimmed: the thin shins and the tail kept whole (`keep`; slimmed, the
-    -- shins vanished and the legs fell apart, then the tail went), the cuts
-    -- on thighs, feet and body, and Monochromon's motions no technique plays
-    -- dropped (`prune`)
+    -- Monochromon (rigid legs, their motions and the body's damped) with a
+    -- skeleton of its own (`rig.parents`): on Monochromon's the tail and the
+    -- rear legs hang from hips that turn apart from the body, and the front
+    -- and middle legs shared a thigh, which turns about one of their joints
+    -- only (the parts came off by up to 190 of its 520 height). Here they all
+    -- hang from the body (2): the front legs on the thighs (7 / 10) and their
+    -- girdle (6), the rear legs likewise (18 / 21, 17), each girdle's pivot
+    -- on the line through its hips, the middle legs on the shins (8 / 11, for
+    -- their motion), the tail straight on it. `rig.lean`: the keys of the
+    -- bones without a part and the bones' slides go, and all 1004 polygons
+    -- fit unslimmed beside Monochromon's motions (those no technique plays
+    -- dropped: `prune`). Slimmed, the thighs shrank off the body and the
+    -- teeth went.
     donor = 47, donor_file = "MONO.MMD",
-    damp = { [7] = 0.3, [10] = 0.3, [18] = 0.3, [21] = 0.3, [14] = 0.5, [15] = 0.5, [16] = 0.5 },
-    keep = { 5, 6, 7, 8, 10, 13, 16, 19, 22, 25 }, prune = true,
+    damp = { [2] = 0.4, [7] = 0.3, [8] = 0.3, [10] = 0.3, [11] = 0.3, [18] = 0.3, [21] = 0.3, [14] = 0.5, [15] = 0.5, [16] = 0.5 },
+    prune = true,
+    rig = { parents = { [8] = 2, [11] = 2, [14] = 2, [17] = 2 }, centre = { [6] = { 7, 10 }, [17] = { 18, 21 } }, lean = true },
     mapping = {
       [1] = { 2, "core" }, [2] = { 3, "core" }, [3] = { 4, "core" }, [4] = { 5, "core" },         -- body, neck, head, jaw
       [5] = { 14, "core" }, [6] = { 15, "core" }, [7] = { 16, "core" }, [8] = { 16, "follow" },   -- tail
       [15] = { 7, "core" }, [16] = { 7, "follow" }, [17] = { 7, "follow" },                       -- front leg (+x)
-      [12] = { 7, "core" }, [13] = { 7, "follow" }, [14] = { 7, "follow" },                       -- middle leg (+x)
       [24] = { 10, "core" }, [25] = { 10, "follow" }, [26] = { 10, "follow" },                    -- front leg (-x)
-      [18] = { 10, "core" }, [19] = { 10, "follow" }, [20] = { 10, "follow" },                    -- middle leg (-x)
+      [12] = { 8, "core" }, [13] = { 8, "follow" }, [14] = { 8, "follow" },                       -- middle leg (+x)
+      [18] = { 11, "core" }, [19] = { 11, "follow" }, [20] = { 11, "follow" },                    -- middle leg (-x)
       [9] = { 18, "core" }, [10] = { 18, "follow" }, [11] = { 18, "follow" },                     -- rear leg (+x)
       [21] = { 21, "core" }, [22] = { 21, "follow" }, [23] = { 21, "follow" },                    -- rear leg (-x)
     },
@@ -1714,13 +1731,19 @@ M.list = {
     icon_head = { 2 }, icon_head_scale = 1.0, -- the round body is its head
     source = { ["SLES-03936"] = { file = 507, bones = 24, motions = 0 }, ["SLUS-01436"] = { file = 492, bones = 24, motions = 0 }, ["SLPS-03446"] = { file = 492, bones = 24, motions = 0 } }, -- M217PDEV (enemy fighter 0xD9)
     -- Patamon: it flies on its ear-wings. The round body on Patamon's body
-    -- (on its head it nodded with Patamon's bob), wings on the ears' middle
-    -- bones, legs dangling on its hind legs
+    -- (on its head it nodded with Patamon's bob), the wings on the ears'
+    -- first bones (4 / 7) with the head they hang from (3) held still: on the
+    -- ears' middle bones they swung about the ears' roots, off the body by
+    -- up to 230 in techniques (as much as it is tall). Legs dangling on its
+    -- hind legs, the hips they hang from (16) lowered toward them: they turn
+    -- apart from the body, and the legs slid on it with every wingbeat.
     donor = 31, donor_file = "PATA.MMD",
+    damp = { [3] = 0 },
+    rig = { shift = { [16] = { 0, 20, 0 } } },
     mapping = {
       [1] = { 2, "core" }, [6] = { 2, "follow" }, [7] = { 2, "follow" },                            -- body, hair
-      [2] = { 5, "core" }, [4] = { 5, "follow" }, [3] = { 8, "core" }, [5] = { 8, "follow" },       -- wings, claws
-      [8] = { 17, "core" }, [9] = { 19, "core" }, [10] = { 20, "core" }, [11] = { 22, "core" },     -- legs
+      [2] = { 4, "core" }, [4] = { 4, "follow" }, [3] = { 7, "core" }, [5] = { 7, "follow" },       -- wings, claws
+      [8] = { 17, "core" }, [9] = { 18, "core" }, [10] = { 20, "core" }, [11] = { 21, "core" },     -- legs
     },
   },
   {

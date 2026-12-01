@@ -314,24 +314,34 @@ local function compact(o)
   return { verts = verts, normals = normals, prims = out }
 end
 
-local NORMAL_COS = 16541266 -- cos(10 degrees) * 4096 * 4096, rounded down
+-- cos(10, 14, 18, 22, 26 degrees) * 4096 * 4096, rounded down (the first as it always was)
+local NORMAL_COS = { 16541266, 16278860, 15956080, 15555563, 15079261 }
 
 -- The objects (0-based) slimmed until their TMD is at most `budget` bytes,
 -- and how many edges that took. Free first: normals within 10 degrees
--- shared, vertices at the same place shared, triangle pairs as quads. Then
+-- shared, vertices at the same place shared, triangle pairs as quads; then,
+-- for a model that still doesn't fit, normals within 14 to 26 degrees (its
+-- shading a little coarser, its shape whole). Then
 -- the shortest edge in the model collapses to its middle (an integer point),
 -- again and again: detail goes where the mesh is densest. Vertices marked
 -- in an object's `keep` (parts that must stay whole: Kyubimon's face,
--- Sakuyamon's staff) never move.
-local function simplify(objs, nobj, budget)
-  local work = {}
+-- Sakuyamon's staff) never move. `most`: at most this many polygons, too.
+local function simplify(objs, nobj, budget, most)
+  local work, sizes
+  local function total()
+    local n = 12 + 28 * nobj
+    for oi = 0, nobj - 1 do n = n + sizes[oi] end
+    return n
+  end
+  for _, normal_cos in ipairs(NORMAL_COS) do
+  work, sizes = {}, {}
   for oi = 0, nobj - 1 do
     local o = objs[oi]
     local reps, nmap = {}, {}
     for i, n in ipairs(o.normals) do
       local found
       for k, r in ipairs(reps) do
-        if r[1] * n[1] + r[2] * n[2] + r[3] * n[3] >= NORMAL_COS then
+        if r[1] * n[1] + r[2] * n[2] + r[3] * n[3] >= normal_cos then
           found = k - 1
           break
         end
@@ -355,15 +365,12 @@ local function simplify(objs, nobj, budget)
     end
     work[oi] = { verts = verts, normals = reps, prims = remap(o.prims, vmap, nmap), keep = keep }
   end
-  local sizes = {}
   for oi = 0, nobj - 1 do sizes[oi] = obj_bytes(compact(work[oi])) end
-  local function total()
-    local n = 12 + 28 * nobj
-    for oi = 0, nobj - 1 do n = n + sizes[oi] end
-    return n
+  if total() <= budget then break end
   end
-  local collapsed = 0
-  while total() > budget do
+  local collapsed, polys = 0, 0
+  for oi = 0, nobj - 1 do polys = polys + #compact(work[oi]).prims end
+  while total() > budget or (most and polys > most) do
     local bd, bo, blo, bhi
     for oi = 0, nobj - 1 do
       local V = work[oi].verts
@@ -390,7 +397,9 @@ local function simplify(objs, nobj, budget)
     local vmap, nmap = {}, {}
     for i = 0, #o.verts - 1 do vmap[i] = (i == bhi) and blo or i end
     for i = 0, #o.normals - 1 do nmap[i] = i end
+    polys = polys - #o.prims
     o.prims = remap(o.prims, vmap, nmap)
+    polys = polys + #o.prims
     sizes[bo] = obj_bytes(compact(o))
     collapsed = collapsed + 1
   end
@@ -705,6 +714,96 @@ local function damp_anim(d, off, stop, bones, damp, rest)
   end
   parts[#parts + 1] = d:sub(pos + 1)
   return table.concat(parts)
+end
+
+-- The animation block (its table's offsets in `offs`, 0..count - 1) without
+-- what shows nothing: every channel of the bones in `dead` (no part of the
+-- mesh on or below them), the channels in `still` ({bone = mask of
+-- 0x4000..0x40}), the texture moves when the model has none (`no_moves`:
+-- each copies its block onto itself by now; every one comes after another
+-- instruction of its frame, so the rest runs when it did), and a key that
+-- sets a channel moving as it does already (the very total over the very
+-- frames, whole rounds of them after the last, since the last loop point: the
+-- game spreads a remainder over each round anew). Returns the block and its
+-- new offsets. As dw1convert.py's lean_anims.
+local function lean_anims(anims, offs, count, bones, dead, still, no_moves)
+  local seen, stops = {}, {}
+  for a = 0, count - 1 do
+    local o = offs[a]
+    if o and o ~= 0 and not seen[o] then seen[o] = true; stops[#stops + 1] = o end
+  end
+  table.sort(stops)
+  stops[#stops + 1] = #anims
+  local parts, len, moved = {}, 4 * count, {}
+  for i = 1, #stops - 1 do
+    local d = anims:sub(stops[i] + 1, stops[i + 1])
+    local new, copied = {}, 0
+    local last, at_rest = {}, true -- channel -> {frame, total, frames}; nothing moves before the first key, until a loop point
+    local before
+    for _, st in ipairs(anim_steps(d, 0, bones)) do
+      local f = st[3]
+      if st[2] == 0x1000 or st[2] == 0x2000 then last, at_rest = {}, false end
+      if st[2] == 0x3000 and no_moves and before == f and st[1] + 8 <= #d then
+        new[#new + 1] = d:sub(copied + 1, st[1])
+        copied = st[1] + 8
+      end
+      before = f
+      if st[2] == 0 then
+        new[#new + 1] = d:sub(copied + 1, st[1] + 2)
+        local p = st[1] + 2
+        while p + 2 <= #d do
+          local w = string.unpack("<I2", d, p + 1)
+          if w & 0x8000 == 0 then break end
+          local bone, n = w & 0x3F, 0
+          for k = 0, 8 do if w & (0x4000 >> k) ~= 0 then n = n + 1 end end
+          local size = 4 + 2 * n
+          if p + size <= #d then
+            local drop = dead[bone] and 0x7FC0 or still[bone] or 0
+            local frames = string.unpack("<i2", d, p + 3)
+            local keep, vals, q = 0, {}, p + 4
+            for k = 0, 8 do
+              local flag = 0x4000 >> k
+              if w & flag ~= 0 then
+                local v = string.unpack("<i2", d, q + 1)
+                q = q + 2
+                local c, was = bone * 16 + k, nil
+                was = last[c]
+                local same
+                if was then
+                  same = (was[2] == 0 and v == 0) or (was[2] == v and was[3] == frames and frames > 0 and f > was[1] and (f - was[1]) % frames == 0)
+                else
+                  same = at_rest and v == 0
+                end
+                if not same then last[c] = { f, v, frames } end
+                if drop & flag == 0 and not same then
+                  keep = keep | flag
+                  vals[#vals + 1] = string.pack("<i2", v)
+                end
+              end
+            end
+            if keep ~= 0 then
+              new[#new + 1] = string.pack("<I2", 0x8000 | keep | bone) .. d:sub(p + 3, p + 4) .. table.concat(vals)
+            end
+          end
+          p = p + size
+        end
+        copied = p
+      end
+    end
+    new[#new + 1] = d:sub(copied + 1)
+    local blob = table.concat(new)
+    local pad = (4 - len % 4) % 4
+    parts[#parts + 1] = string.rep("\0", pad) .. blob
+    moved[stops[i]] = len + pad
+    len = len + pad + #blob
+  end
+  local out, words = {}, {}
+  for a = 0, count - 1 do
+    local o = offs[a]
+    out[a] = o and o ~= 0 and moved[o] or 0
+    words[#words + 1] = string.pack("<I4", out[a])
+  end
+  return table.concat(words) .. table.concat(parts), out
 end
 
 -- --- a DW1 source's own animation on the converted model (dw1convert.py's
@@ -1049,7 +1148,38 @@ function M.npc_model(mmd, slots)
   return mmd:sub(1, anim_at) .. anims
 end
 
-function M.convert(mapping, m3, mats3, skel, donor_mmd, tim_entry, target_height, anim_alias, keep, prune, damp)
+-- The bones whose motions show nothing: no part of the mesh on or below them,
+-- and no effect starts there (`alive`: {bone = true}).
+local function dead_bones(mapping, skel, nb, alive)
+  local live, dead = {}, {}
+  for _, e in pairs(mapping) do live[e[1]] = true end
+  for i in pairs(alive or {}) do live[i] = true end
+  for i = nb - 1, 1, -1 do
+    if live[i] and skel[i][2] > 0 then live[skel[i][2]] = true end
+  end
+  for i = 1, nb - 1 do if not live[i] then dead[i] = true end end
+  return dead
+end
+
+-- The skeleton with the parents a backport changes (`rig.parents`).
+function M.rigged(skel, rig)
+  if not (rig and rig.parents) then return skel end
+  local out = {}
+  for i = 0, #skel do out[i] = { skel[i][1], rig.parents[i] or skel[i][2] } end
+  return out
+end
+
+-- `rig` (a backport's): parents = {bone = parent}: some of the donor's bones
+-- hang elsewhere, on the part the source's joint is on, whatever branch the
+-- donor has them on (main.lua gives the type a skeleton of its own); centre =
+-- {bone = {a, b}}: an unmapped bone's pivot midway between two mapped ones'
+-- (the bone both thighs hang from: turning about the line through the hips,
+-- it leaves them in place); shift = {bone = {x, y, z}}: an unmapped bone's
+-- pivot moved from the donor's; lean: below. `alive`: the bones effects start
+-- from ({bone = true}). `most`: at most this many polygons.
+function M.convert(mapping, m3, mats3, skel, donor_mmd, tim_entry, target_height, anim_alias, keep, prune, damp, rig, alive, most)
+  rig = rig or {}
+  skel = M.rigged(skel, rig)
   local nb = #skel + 1
   local info = donor_info(donor_mmd)
   local pose1 = start_pose(donor_mmd, info, 0, nb)
@@ -1151,6 +1281,11 @@ function M.convert(mapping, m3, mats3, skel, donor_mmd, tim_entry, target_height
   for _, b in ipairs(order) do
     if mapping[b][2] ~= "follow" and not pivot[mapping[b][1]] then pivot[mapping[b][1]] = group[b][2] end
   end
+  for i, c in pairs(rig.centre or {}) do
+    local x, y = pivot[c[1]], pivot[c[2]]
+    pivot[i] = { (x[1] + y[1]) / 2, (x[2] + y[2]) / 2, (x[3] + y[3]) / 2 }
+  end
+  for i, d in pairs(rig.shift or {}) do pivot[i] = { o1[i][1] + d[1], o1[i][2] + d[2], o1[i][3] + d[3] } end
   local new_loc = {}
   w1 = { [0] = { IDENT4096, { 0, 0, 0 } } }
   for i = 1, nb - 1 do
@@ -1315,11 +1450,34 @@ function M.convert(mapping, m3, mats3, skel, donor_mmd, tim_entry, target_height
       end
     end
   end
+  local count, offs = #info.anims + 1, {}
+  for a = 0, count - 1 do offs[a] = info.anims[a] end
+  -- `rig.lean`: the keys that show nothing go, and the mapped bones (but the
+  -- first, which carries the whole Digimon about) keep the location of their
+  -- start pose: Monochromon slides its thighs, hips and head by up to 65,
+  -- which pulls the parts of a Digimon with other proportions off their joints.
+  if rig.lean then
+    local dead, still = dead_bones(mapping, skel, nb, alive), {}
+    for i in pairs(new_loc) do if i > 1 then still[i] = 0x1C0 end end
+    for i, k in pairs(damp or {}) do if k == 0 then still[i] = (still[i] or 0) | 0xE00 end end
+    -- a `centre` bone only pitches (rx), about the line through its hips
+    for i in pairs(rig.centre or {}) do
+      still[i] = (still[i] or 0) | 0x600
+      local rot = string.pack("<i2i2", pose1[i][2][2], pose1[i][2][3])
+      for a = 0, count - 1 do
+        local off = offs[a]
+        if off and off ~= 0 then
+          local step = string.unpack("<I2", anims, off + 1) & 0x8000 ~= 0 and 18 or 12
+          local at = off + 2 + (i - 1) * step + step - 10
+          anims = anims:sub(1, at) .. rot .. anims:sub(at + 5)
+        end
+      end
+    end
+    anims, offs = lean_anims(anims, offs, count, nb, dead, still, not keep_moves)
+  end
   -- An alias past the table's end (techniques from another Digimon with more
   -- of them than the donor has slots): the table grows, everything after it
   -- moves down.
-  local count, offs = #info.anims + 1, {}
-  for a = 0, count - 1 do offs[a] = info.anims[a] end
   local need = count
   for dst in pairs(anim_alias or {}) do need = math.max(need, dst + 1) end
   if need > count then
@@ -1383,13 +1541,23 @@ function M.convert(mapping, m3, mats3, skel, donor_mmd, tim_entry, target_height
   -- A donor object nothing maps to (MetalGreymon's small side parts under
   -- WarGrowlmon) still needs a mesh: the game crashes on an empty one. It
   -- gets one vertex at its pivot and a triangle of zero size (draws nothing).
-  local budget = 0x18800 - 8 - #anims
+  -- What costs no detail (shared vertices, quads) also goes when it fits by now.
   local empty = {}
   for o = 0, info.nobj - 1 do if #objs[o].prims == 0 then empty[#empty + 1] = o end end
-  budget = budget - (8 + 8 + 28) * #empty
   local size, collapsed = 12 + 28 * info.nobj, -1
   for o = 0, info.nobj - 1 do size = size + obj_bytes(objs[o]) end
-  if size > budget then objs, collapsed = simplify(objs, info.nobj, budget) end
+  local function room() return 0x18800 - 8 - #anims - (8 + 8 + 28) * #empty end
+  -- Before any of the mesh goes: the motions nothing plays, then what shows
+  -- nothing in the rest (lean_anims: above all the keys of bones without a part).
+  local tight = size > room()
+  if size > room() and not prune then anims = prune_anims(anims, need, offs) end
+  if size > room() and not rig.lean then
+    local now = {}
+    for a = 0, need - 1 do now[a] = string.unpack("<I4", anims, 4 * a + 1) end
+    anims = lean_anims(anims, now, need, nb, dead_bones(mapping, skel, nb, alive), {}, not keep_moves)
+  end
+  local budget = room()
+  if rig.lean or tight then objs, collapsed = simplify(objs, info.nobj, budget, most) end
   for _, o in ipairs(empty) do
     objs[o] = { verts = { { 0, 0, 0 } }, normals = { { 0, -4096, 0 } },
       prims = { { n = 3, uv = { { 0, 0 }, { 0, 0 }, { 0, 0 } }, clut = 0, idx = { 0, 0, 0 }, nrm = { 0, 0, 0 } } } }

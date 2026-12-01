@@ -23,6 +23,11 @@ M.patched = {}
 M.anchor = {}
 -- item -> true, for the items past 127 that exist (lib/items.lua)
 M.is_item = function() return true end
+-- What a state made before this version lacks (main.lua: skeletons): whether
+-- something is missing, looked at every frame (programs before 1.13 have no
+-- on_state), and what writes it.
+M.lacks = function() return false end
+M.restore = function() end
 
 local TOLERATED = 4 -- words another mod may have changed
 
@@ -81,6 +86,7 @@ function M.install()
     end
   end)
   dwrc.on_frame(function(ctx)
+    if M.lacks(ctx) and ours(ctx) then M.restore(ctx) end
     if not wait then return end
     wait = wait - 1
     if wait <= 0 then
