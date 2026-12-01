@@ -81,7 +81,7 @@
 -- rather than its first (0x80090F24), where DW1 Expanded Roster places its
 -- tables and starts the heap after them: its hook runs first, whatever the
 -- load order, and its tables stay where it put them. The room checks below
--- stay (the five NPC_MODELS entries still count), they just pass.
+-- stay (the NPC_MODELS entries still count: see model_slots), they just pass.
 --
 -- Fixed (option) draws from a seed kept in the console's RAM above the
 -- heap (SEED_AT: "RSD1", then the seed), so save states carry it, and kept
@@ -786,6 +786,20 @@ local function mark_wild(ctx)
 end
 
 -- NPC_MODELS entries in use, LOADED_DIGIMON_MODELS entries free.
+-- The fifth NPC_MODELS slot has no room of its own in VRAM: its texture lands on
+-- the menus' little Digimon pictures and its palette on the HUD's and menus'
+-- (they stay broken until the game is started again). The game itself never
+-- has more than four different Digimon on a map, so neither do replacements;
+-- three at the fishing lake (maps 6 and 8), whose rod and fish have the fourth
+-- one's place. One less while DW1 Expanded Roster keeps a slot for its own
+-- (from 0.30.0: RESERVED in slot 6's padding).
+local MODELS, FISHING, RESERVED = 4, { [6] = 3, [8] = 3 }, 0x5C
+local function model_slots(ctx, map)
+  local n = FISHING[map] or MODELS
+  if ctx:read8(slot_at(6) + LIST_LENGTH) == RESERVED then n = n - 1 end
+  return n
+end
+
 local function model_entries(ctx)
   local used, free = 0, 0
   for i = 0, NPC_MODEL_COUNT - 1 do
@@ -837,7 +851,7 @@ local function choose(ctx, t)
   end
   local room = largest_free(ctx) - others - unseen - MARGIN - #slots * 8
   local used, free = model_entries(ctx)
-  local spare = math.min(NPC_MODEL_COUNT - used, free) - models_needed - model_unseen - 1  -- models beyond the first
+  local spare = math.min(model_slots(ctx, map) - used, free) - models_needed - model_unseen - 1  -- models beyond the first
   local spare_at_start = math.max(spare, 0)
 
   local nonce = EVERY_VISIT and (session + visit * 0x9E3779B9) or fixed_seed(ctx)
