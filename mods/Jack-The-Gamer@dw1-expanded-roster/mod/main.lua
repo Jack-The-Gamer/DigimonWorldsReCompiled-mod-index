@@ -25,6 +25,8 @@ local iso = require("lib.iso")
 local reloc = require("lib.reloc")
 local tables = require("lib.tables")
 local limits = require("lib.limits")
+local states = require("lib.states")
+local vram = require("lib.vram")
 local files = require("lib.files")
 local evolution = require("lib.evolution")
 local backports = require("lib.backports")
@@ -119,6 +121,10 @@ for _, f in ipairs(code_files) do
     patches[i] = p[2]
   end
   extra[f.name] = nil
+  if f.name == EXE then
+    for i, w in pairs(patches) do states.patched[f.base + 4 * (i - 1)] = w end
+    for k = 0, 3 do states.anchor[R.init_heap3 + 4 * k] = words[(R.init_heap3 - f.base) // 4 + 1 + k] end
+  end
   if next(patches) then
     -- word indices are relative to the code; shift them past the header
     local shifted = {}
@@ -908,6 +914,9 @@ end)
 limits.install()
 files.install()
 items.install()
+states.is_item = function(item) return items.items[item] ~= nil end
+states.install() -- after the others' on_save
+vram.prepare(read_game_file)
 -- Bracket pictures in File City's Arena (lib/arena.lua), from the chart
 -- icons, uploaded through the evolution scene's buffer (no evolution runs
 -- during a tournament).

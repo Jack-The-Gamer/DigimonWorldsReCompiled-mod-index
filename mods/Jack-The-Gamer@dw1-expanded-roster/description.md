@@ -155,3 +155,4 @@ The challengers, the items and the cups were checked on both discs: all forty-tw
 ## Credits
 
 Sprites provided by **Tortoiseshel** on With the Will.
+- **Save states from another version of this mod** aren't loaded any more (Re:Compiled 1.13 or newer): a state holds the game as that version set it up, and playing on mixed the two (Digimon on the chart nobody raised, a bank full of digivolution items). Load your memory card save instead. Saves and states that already have such data are put right when they load.

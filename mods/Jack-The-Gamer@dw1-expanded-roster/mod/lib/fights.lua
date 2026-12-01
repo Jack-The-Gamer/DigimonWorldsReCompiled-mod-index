@@ -27,6 +27,7 @@
 local R = require("lib.release")
 local tables = require("lib.tables")
 local script = require("lib.script")
+local vram = require("lib.vram")
 
 local M = {}
 
@@ -34,6 +35,7 @@ local S = R.script
 local TALK = 40                     -- the challengers' script id (the maps' own use 5..12, 51.., 81..)
 local SIZE, NPC = 0xC4, 0x68        -- MapDigimonEntity, NPCEntity
 local PLAYER = 253
+local RESERVED = 0x5C                -- see S.map_digimon_loaded below
 local R110 = 110                    -- the game's scripts' own scratch PStat for random numbers
 
 -- --- the scripts ------------------------------------------------------------
@@ -195,6 +197,7 @@ function M.install(fights, lba)
   -- wild ones' types after it).
   local stories = script.stub(4)
   dwrc.on_exec(S.map_digimon_loaded, function(ctx)
+    if vram.step(ctx, S.map_digimon_loaded) then return true end
     local mask = 0
     for s = 0, 7 do
       local e = R.map_digimon_table + SIZE * s
@@ -202,6 +205,9 @@ function M.install(fights, lba)
       if ctx:read8(e + 188) == 1 or (t >= 128 and t < 180) then mask = mask | (1 << s) end
     end
     ctx:write8(stories, mask)
+    -- For DW1 Wild Digimon Randomizer: whether one of the map's model slots
+    -- is for somebody of this mod's (in a padding byte of slot 6's record).
+    ctx:write8(R.map_digimon_table + SIZE * 6 + 194, today(ctx, ctx:read16(S.current_screen)) and RESERVED or 0)
     return false
   end)
   local function story(ctx, s) return ctx:read8(stories) & (1 << s) ~= 0 end
@@ -233,8 +239,8 @@ function M.install(fights, lba)
     end
     local models = 0
     for k = 0, 4 do if ctx:read32(R.npc_models + 0x1C * k) ~= 0 then models = models + 1 end end
-    if models >= 5 then
-      dwrc.log(f.name .. " stays away: the map has five models already")
+    if models >= vram.models(f.map) then
+      dwrc.log(f.name .. " stays away: the map has " .. models .. " models already")
       return false
     end
     local free = room(ctx)
@@ -275,6 +281,7 @@ function M.install(fights, lba)
     local map = ctx:read16(S.current_screen)
     local f = today(ctx, map)
     if f and f.type == t and slot == (f.slot or 7) then
+      ctx:write8(R.map_digimon_table + SIZE * 6 + 194, 0) -- its model is loaded
       write_record(ctx, f, slot)
       ctx:write8(placing, 0)
     else
