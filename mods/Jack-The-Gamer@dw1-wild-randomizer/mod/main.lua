@@ -160,6 +160,9 @@ local RELEASES = {
     std_done = { 0x800E6C1C, 0x00028400 },  -- sll s0, v0, 16: STD_tournamentMain's result
     call_std = 0x800E6C14, call_std_words = { [0x800E6C14] = 0x0C015E76, [0x800E6C18] = 0x27A4003C },  -- jal STD_tournamentMain; addiu a0, sp, 60
     std_arg = 60,
+    game_state = 0x80134F0A,
+    -- see "Walls": checkMapCollisionX, checkMapCollisionZ (one spot per side), entityCheckCombatArea
+    walls = { { 0x800C0BF0, 0x00603021, "v1" }, { 0x800C0DAC, 0x8C440000, "v1" }, { 0x800C0DC4, 0x8C440000, "v1" }, { 0x800D36D8, 0x1000004F, "v0" } },
     partner_type = 0x801557A8,  -- PARTNER_ENTITY: Entity.type (s32) first
   },
   ["SLES-02914"] = {
@@ -192,6 +195,8 @@ local RELEASES = {
     std_done = { 0x801027D4, 0x00021400 },  -- sll v0, v0, 16: STD_tournamentMain's result
     call_std = 0x801027CC, call_std_words = { [0x801027C8] = 0x27A40038, [0x801027CC] = 0x0C015F1C },  -- addiu a0, sp, 56; jal STD_tournamentMain
     std_arg = 56,
+    game_state = 0x8013C0DA,
+    walls = { { 0x800C7780, 0xA7A20016, "v0" }, { 0x800C79D4, 0xA7A20016, "v0" }, { 0x800DB490, 0xA7A20036, "v0" } },
     partner_type = 0x8016C7F8,
   },
 }
@@ -1233,6 +1238,31 @@ if ARENA then
   end)
   dwrc.on_exec(R.std_done[1], function(ctx)
     if ctx:read32(R.std_done[1]) == R.std_done[2] and std_call(ctx) then set_levels(ctx, false) end
+    return false
+  end)
+end
+
+-- Walls ------------------------------------------------------------------------------
+--
+-- A Digimon's radius is also what the game tests against walls
+-- (checkMapCollisionX/Z: the tiles at its position plus and minus the
+-- radius) and, in a battle, against the battle's edges
+-- (entityCheckCombatArea), so a big replacement on a narrow map, or a big
+-- partner that had stopped near an edge (the partner walks through walls on
+-- the field), could be shut in on every side: it couldn't move, and contact
+-- techniques never came. For these tests no Digimon counts as wider than the
+-- tamer, so it can go wherever he can; reach, hits and bodies in each other's
+-- way keep the real radius, and the Arena and Vs mode (GAME_STATE 4 and up)
+-- are left alone. Each spot is after the radius was read and before anything
+-- used it. Expanded Roster does the same at the same spots, which changes
+-- nothing more.
+
+local WIDEST = 100              -- the tamer's radius
+for _, spot in ipairs(R.walls) do
+  local at, word, reg = spot[1], spot[2], spot[3]
+  dwrc.on_exec(at, function(ctx)
+    local radius = ctx:reg(reg)
+    if radius > WIDEST and radius < 0x8000 and ctx:read8(R.game_state) < 4 and ctx:read32(at) == word then ctx:set_reg(reg, WIDEST) end
     return false
   end)
 end
