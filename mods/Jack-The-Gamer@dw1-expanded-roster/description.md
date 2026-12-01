@@ -118,6 +118,10 @@ Keep the mod on while a save has any of them: without it, the game doesn't know 
 - Seven **Mega cups** (Dragon, Beast, Holy, Dark, Machine, Deep Sea, Jungle), for Ultimates and Megas of one kind, also after Grade S.
 - The same seven as **Ultimate cups**, for Champions and Ultimates of one kind, after Grade A.
 
+## Big Digimon and walls
+
+On narrow ground (Freezeland's ice floes, the Ice Sanctuary) a big partner such as Armageddemon could start a battle wedged against the edges, unable to move, so only ranged techniques reached the enemy. For walls and the battle's edges no Digimon counts as wider than you now, so it can go wherever you can; reach and hits keep its real size. Not in the Arena or Vs. mode.
+
 ## The revised Digivolution tree
 
 Every Digimon in the mod evolves along a revised tree, not the game's own. Some changes:

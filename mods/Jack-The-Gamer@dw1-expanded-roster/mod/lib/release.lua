@@ -220,6 +220,11 @@ local US = {
     current_script = 0x80134FC0, current_screen = 0x80134FFE, buffer = 0x4000,
     words = { [0x8010629C] = 0x24830002, [0x80105B14] = 0x27BDFFE0, [0x800B6118] = 0x27BDFFD0, [0x800B611C] = 0xAFBF002C, [0x800B6108] = 0x03E00008 },
   },
+  -- lib/walls.lua: checkMapCollisionX, checkMapCollisionZ (one spot per side), entityCheckCombatArea
+  walls = {
+    game_state = 0x80134F0A,
+    spots = { { 0x800C0BF0, 0x00603021, "v1" }, { 0x800C0DAC, 0x8C440000, "v1" }, { 0x800C0DC4, 0x8C440000, "v1" }, { 0x800D36D8, 0x1000004F, "v0" } },
+  },
   entity_table = 0x8012F344, npc_models = 0x80137140, freep = 0x80115A24,
   map_digimon_table = 0x8013CB50, npc_entities = 0x80155828, day = 0x80134F04, year = 0x80134F02, hour = 0x80134EBC,
 
@@ -459,6 +464,11 @@ local EU = {
     offset_table = 0x80158BF4, maphead_ptr = 0x8013BF30, map_ptr = 0x8013BF38, active_map_script = 0x8013BF16,
     current_script = 0x8013BF18, current_screen = 0x8013BF62, buffer = 0x4000,
     words = { [0x800EDFD8] = 0x27BDFFF8, [0x800ED714] = 0x27BDFFE0, [0x800BA5F0] = 0x27BDFFE0, [0x800BA5F4] = 0xAFBF0018, [0x800BA4E4] = 0x03E00008 },
+  },
+  -- lib/walls.lua: checkMapCollisionX, checkMapCollisionZ, entityCheckCombatArea (each stores the radius first)
+  walls = {
+    game_state = 0x8013C0DA,
+    spots = { { 0x800C7780, 0xA7A20016, "v0" }, { 0x800C79D4, 0xA7A20016, "v0" }, { 0x800DB490, 0xA7A20036, "v0" } },
   },
   entity_table = 0x8013A4AC, npc_models = 0x8013E134, freep = 0x8011B968,
   map_digimon_table = 0x80144118, npc_entities = 0x8016C878, day = 0x8013C0D4, year = 0x8013C0D2, hour = 0x8013C08A,
