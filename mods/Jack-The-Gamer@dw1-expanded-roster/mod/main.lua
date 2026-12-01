@@ -38,6 +38,7 @@ local icon = require("lib.icon")
 local flat = require("lib.flat")
 local sprites = require("lib.sprites") -- chart icons and flattened pictures (sprites provided by Tortoiseshel on With the Will)
 local techniques = require("lib.techniques")
+local training = require("lib.training")
 local special = require("lib.special")
 local names = require("lib.names")
 local arena = require("lib.arena")
@@ -109,6 +110,7 @@ for _, f in ipairs(code_files) do
   local code = data:sub(f.skip + 1, R.code_end and R.code_end[f.name] or size)
   local words = bin.words(code)
   limits.note_code(f.name, f.base, words)
+  training.note_code(f.name, f.base, words, code)
   local patches, refs = reloc.scan(words, f.base, tables.move, f.name)
   for addr, p in pairs(extra[f.name] or {}) do
     local i = (addr - f.base) // 4 + 1
@@ -146,6 +148,7 @@ local function game_name(t)
   return bin.cstr(exe, exe_off(DIGIMON_DATA + t * P.size))
 end
 local built = {}                     -- the backports that were built (type -> entry)
+local aliases = {}                   -- their changed motions (type -> convert's anim_alias)
 local npc_models = {}                -- their NAME.NPC: type -> {size, slots (bit k = technique slot k kept)}
 
 -- The technique slots the map copy keeps: every technique (moves[k] as the
@@ -347,6 +350,7 @@ do
         npc_models[b.type] = { size = #npc, slots = mask, data = npc }
         textures[b.type] = tim
         built[b.type] = b
+        aliases[b.type] = alias
         -- its chart icon: its sprite's (lib/sprites.lua), else drawn from its model
         local sprite = sprites[b.name]
         local pixels, clut
@@ -891,6 +895,10 @@ do
   arena_env = { types = types, items = items }
   cups.prepare(arena_env)
 end
+
+-- Offense training: which of its motions each new Digimon strikes with (lib/training.lua).
+training.prepare(built, function(a) return exe:byte(exe_off(a) + 1) end, function(t) return aliases[t] end)
+training.install()
 
 tables.install(dwrc.options.check_relocation, function(ctx)
   setup(ctx)

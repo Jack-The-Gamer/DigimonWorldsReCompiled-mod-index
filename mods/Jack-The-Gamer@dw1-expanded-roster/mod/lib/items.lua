@@ -129,6 +129,8 @@ end
 local function caller(at, start)
   local co, saved, frame
   dwrc.on_exec(at, function(ctx)
+    -- (a reset or a loaded state in the middle of a call: it won't return)
+    if co and ctx:reg("ra") ~= at then co = nil end
     local v0
     if not co then
       local fn = start(ctx)
