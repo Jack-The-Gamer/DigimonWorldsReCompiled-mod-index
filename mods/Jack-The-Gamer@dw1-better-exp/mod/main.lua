@@ -16,8 +16,16 @@
 --   argument of its number call, `li a3, 2` at 0x800EE400 (USA), 0x80114014
 --   (Europe), 0x80116584 (Japan). The gain added is the same either way.
 --
--- All are found by their machine code rather than by fixed addresses, and
--- the list's address is read from the game's own code. The Europe and Japan
+-- * The dirt carrying job in Drill Tunnel: a map script pays each round trip
+--   with 500 Bits and the script command ADD_STAT (5 Offense, 5 Defense,
+--   50 HP), then says so in words. The mod puts the training multiplier into
+--   the script on the virtual disc, in the three numbers and in the text.
+--   Bits and tiredness stay. (Script 29 in SCN/DG.SCN, 28 in
+--   Japan's; Europe: DG0.SCN, the only one of DG0..DG4.SCN that SLES-02914
+--   reads. Opcodes from dw_decomp, include/dw/script.h.)
+--
+-- The code is found by pattern rather than by fixed addresses, and the gains
+-- list's address is read from the game's own code. The Europe and Japan
 -- executables were compiled with less optimisation: their battle code sets
 -- the call's argument before the call instead of in its delay slot, and one
 -- of their exercises (MP) loads a value between two of the stores. Checked
@@ -148,6 +156,110 @@ local function find_training(ctx)
       end)
     end
     at = ctx:find(first, at + 4, CODE_TO)
+  end
+end
+
+-- The Drill Tunnel job. ADD_MONEY 500, ADD_STAT Offense 5, Defense 5, HP 50,
+-- tiredness 10, SET_DIALOG_OWNER 255, SHOW_TEXTBOX.
+local JOB_PAY = "\x2A\x00\xF4\x01\x00\x00\x35\x00\x05\x00\x35\x01\x05\x00\x35\x04\x32\x00\x35\x08\x0A\x00\x1B\xFF\x1A\x00"
+local JOB_STATS = { { 8, 5 }, { 12, 5 }, { 16, 50 } } -- offset of each ADD_STAT's value in it, and the value
+local JOB_TEXT = 400 -- the texts that follow are within this many bytes
+local SPACE = "\x81\x40"
+
+-- The scripts' text is full-width Shift-JIS.
+local function wide(s)
+  return (s:gsub(".", function(c)
+    local b = c:byte()
+    if c == " " then return SPACE end
+    if c == "!" then return "\x81\x49" end
+    if b >= 0x61 then return "\x82" .. string.char(b + 0x20) end
+    return "\x82" .. string.char(b + 0x1F) -- digits and capitals
+  end))
+end
+
+-- What the texts say, and what they say instead, padded with spaces to the
+-- same length: after the number in English ("up by fifty!"), before it in
+-- Japanese, whose numbers have a space in front and "up" after.
+local HP, STAT = tostring(50 * TRAINING), tostring(5 * TRAINING)
+local JA_UP = "\x8F\xE3"
+local JOB_TEXTS = {
+  { from = wide("fifty!"), to = wide(HP .. "!"), times = 1 },
+  { from = wide("five!"), to = wide(STAT .. "!"), times = 2 },
+  { from = wide(" 50") .. JA_UP, to = wide(HP) .. JA_UP, times = 1, pad_front = true },
+  { from = wide(" 5") .. JA_UP, to = wide(STAT) .. JA_UP, times = 2, pad_front = true },
+}
+
+local function job_texts(s)
+  local changed = 0
+  for _, t in ipairs(JOB_TEXTS) do
+    local pad = SPACE:rep((#t.from - #t.to) // 2)
+    local to = t.pad_front and pad .. t.to or t.to .. pad
+    local at = 1
+    for _ = 1, t.times do
+      local a, b = s:find(t.from, at, true)
+      if not a then break end
+      s = s:sub(1, a - 1) .. to .. s:sub(b + 1)
+      at, changed = b + 1, changed + 1
+    end
+  end
+  return s, changed
+end
+
+-- ISO 9660: the LBA and size of SCN/<name>.
+local function find_scn(name)
+  local function u32(s, o) return (string.unpack("<I4", s, o + 1)) end
+  local pvd = dwrc.disc.read(16, 1)
+  if pvd:sub(2, 6) ~= "CD001" then return nil end
+  local lba, size = u32(pvd, 156 + 2), u32(pvd, 156 + 10)
+  for _, want in ipairs({ "SCN", name }) do
+    local dir = dwrc.disc.read(lba, (size + 2047) // 2048)
+    local o, found = 0, false
+    while o < #dir and not found do
+      local len = dir:byte(o + 1)
+      if len == 0 then
+        o = (o // 2048 + 1) * 2048 -- records don't cross sectors
+      else
+        local entry = dir:sub(o + 34, o + 33 + dir:byte(o + 33)):gsub(";1$", "")
+        if entry == want then lba, size, found = u32(dir, o + 2), u32(dir, o + 10), true end
+        o = o + len
+      end
+    end
+    if not found then return nil end
+  end
+  return lba, size
+end
+
+local function patch_job()
+  local done = false
+  for _, name in ipairs({ "DG.SCN", "DG0.SCN" }) do
+    local lba, size = find_scn(name)
+    local scn = lba and dwrc.disc.read(lba, (size + 2047) // 2048)
+    -- The first one: the unused end of the script's slot holds a stale copy.
+    local at = scn and scn:find(JOB_PAY, 1, true)
+    if at then
+      local pay = JOB_PAY
+      for _, v in ipairs(JOB_STATS) do
+        pay = pay:sub(1, v[1]) .. string.pack("<I2", v[2] * TRAINING) .. pay:sub(v[1] + 3)
+      end
+      local text, n = job_texts(scn:sub(at + #pay, at + #pay + JOB_TEXT - 1))
+      local out = pay .. text
+      -- Write back the sectors it lies in.
+      local first, last = (at - 1) // 2048, (at + #out - 2) // 2048
+      local from = first * 2048 -- the file offset they start at
+      dwrc.disc.write(lba + first, scn:sub(from + 1, at - 1) .. out .. scn:sub(at + #out, (last + 1) * 2048))
+      dwrc.log(string.format("DW1 Better EXP: Drill Tunnel job in %s: gains x%d, %d of 3 texts", name, TRAINING, n))
+      done = true
+    end
+  end
+  if not done then dwrc.log("DW1 Better EXP: the Drill Tunnel job wasn't found; its gains are unchanged") end
+end
+
+if TRAINING > 1 then
+  if dwrc.disc then -- Re:Compiled 1.6 or newer
+    local ok, why = pcall(patch_job)
+    if not ok then dwrc.log("DW1 Better EXP: the Drill Tunnel job's gains are unchanged: " .. tostring(why)) end
+  else
+    dwrc.log("DW1 Better EXP: the Drill Tunnel job needs Re:Compiled 1.6 or newer; its gains are unchanged")
   end
 end
 
