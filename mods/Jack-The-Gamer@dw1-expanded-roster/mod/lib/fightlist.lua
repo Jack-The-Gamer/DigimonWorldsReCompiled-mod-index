@@ -113,11 +113,11 @@ M.list = {
 }
 
 -- What a win can give besides bits (the user's picks), each with its own
--- chance in 100, so several, one or none of them: Digipine, Deluxe Mushroom,
--- Digiseabass, Chain Melon and its own DV item.
+-- chance in 100, so several, one or none of them: its own DV item, Chain Melon,
+-- Digiseabass, Deluxe Mushroom, Omni Disk and Digipine.
 local LOOT = {
-  mega = { { "own", 8 }, { 70, 12 }, { 67, 15 }, { 46, 15 }, { 47, 25 } },
-  ultimate = { { "own", 12 }, { 70, 8 }, { 67, 12 }, { 46, 12 }, { 47, 25 } },
+  mega = { { "own", 8 }, { 70, 12 }, { 67, 15 }, { 46, 15 }, { 18, 15 }, { 47, 25 } },
+  ultimate = { { "own", 12 }, { 70, 8 }, { 67, 12 }, { 46, 12 }, { 18, 12 }, { 47, 25 } },
 }
 
 for i, f in ipairs(M.list) do

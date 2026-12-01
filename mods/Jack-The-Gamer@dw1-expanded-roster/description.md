@@ -98,7 +98,7 @@ HerculesKabuterimon, Phoenixmon, **Machinedramon**, **Sakuyamon**, **MetalGaruru
 
 Forty-two strong Digimon (every Mega and most of the new Ultimates) now wait at out-of-the-way spots of File Island. Each stands still at its own spot on three days of the year, ten days apart, and nothing happens until you talk to it: it asks, and only a **Yes** starts the battle. You can fight it as often as you like that day.
 
-- A win gives bits, and perhaps a **Digipine**, a **Deluxe Mushroom**, a **Digiseabass**, a **Chain Melon** or the challenger's own **digivolution item**.
+- A win gives bits, and perhaps a **Digipine**, a **Deluxe Mushroom**, a **Digiseabass**, a **Chain Melon**, an **Omni Disk** or the challenger's own **digivolution item**.
 - There is no running away from these battles.
 - A challenger only comes when nothing else is going on at its spot: never while a recruit, a boss or another event is there. Some stand where the game had a boss of their kind, once that story is over (WaruMonzaemon in the Toy Mansion).
 - **Veemon** sits at a table in File City's restaurant once it's open, and has heard who is around today and on the days after.
