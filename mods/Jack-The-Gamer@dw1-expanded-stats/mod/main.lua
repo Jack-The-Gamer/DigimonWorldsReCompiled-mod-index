@@ -322,6 +322,8 @@ end
 local function call_chain(at, build, finish)
   local calls, i, saved
   dwrc.on_exec(at, function(c)
+    -- (a reset or a loaded state in the middle of a call: it won't return)
+    if calls and c:reg("ra") ~= at then calls = nil end
     if not calls then
       calls = build(c)
       if not calls then return false end
@@ -398,6 +400,17 @@ local function install()
 end
 
 local state = "waiting" -- waiting / on / off
+local mismatches = 0 -- checks (every 30 frames) that found something else
+-- Something isn't as expected. Without fast boot the executable arrives from
+-- the disc over many frames, so it may only not be all there yet: keep
+-- looking, and say so once, after ten seconds of it. (Before 1.2.1 the first
+-- such look switched the mod off, so it never worked on a normal start-up.)
+local function not_yet(what, at)
+  mismatches = mismatches + 1
+  if mismatches == 20 then
+    dwrc.log(string.format("DW1 Expanded Stats: unexpected %s at %08x; the status screen stays as it is until the game's own is there", what, at))
+  end
+end
 dwrc.on_frame(function(c)
   if state ~= "waiting" or c:frame() % 30 ~= 0 then return end
   if not R then
@@ -411,23 +424,19 @@ dwrc.on_frame(function(c)
   if c:read32(R.checks[1][1]) ~= R.checks[1][2] then return end -- program not loaded yet
   for _, k in ipairs(R.checks) do
     if c:read32(k[1]) ~= k[2] then
-      state = "off"
-      dwrc.log(string.format("DW1 Expanded Stats: unexpected code at %08x; status screen left as it is", k[1]))
-      return
+      return not_yet("code", k[1])
     end
   end
   -- A save state made with the mod brings the rows already moved.
   for _, m in ipairs(R.moves) do
     local v = c:read16(m[1])
     if v ~= m[2] and v ~= (m[2] + DY) & 0xFFFF then
-      state = "off"
-      dwrc.log(string.format("DW1 Expanded Stats: unexpected value at %08x; status screen left as it is", m[1]))
-      return
+      return not_yet("value", m[1])
     end
   end
   for _, b in ipairs(R.bubbles) do
     local v = c:read16(b[1])
-    if v ~= b[2] and v ~= (b[2] + BUBBLE_DY) & 0xFFFF then state = "off" return end
+    if v ~= b[2] and v ~= (b[2] + BUBBLE_DY) & 0xFFFF then return not_yet("value", b[1]) end
   end
   ensure_moved(c)
   install()
