@@ -1,5 +1,5 @@
--- DW1 Better EXP: twice the stat gains from gym training, three times the
--- stat gains from battles.
+-- DW1 Better EXP: three times the stat gains from gym training, seven times
+-- the stat gains from battles (defaults; both are options).
 --
 -- Both put a Digimon's stat gains in the same six-number list (HP, MP,
 -- Offense, Defense, Speed, Brains) and then show the window that adds them
@@ -11,8 +11,12 @@
 -- * Training: each exercise, in both gym code files (overlays loaded when
 --   you train), stores its six gains one after another and then calls the
 --   window. The mod hooks that call.
+-- * The battle window draws a gain as two digits (the training window draws
+--   three), so it would show 170 as 17. The mod makes it three: the digits
+--   argument of its number call, `li a3, 2` at 0x800EE400 (USA), 0x80114014
+--   (Europe), 0x80116584 (Japan). The gain added is the same either way.
 --
--- Both are found by their machine code rather than by fixed addresses, and
+-- All are found by their machine code rather than by fixed addresses, and
 -- the list's address is read from the game's own code. The Europe and Japan
 -- executables were compiled with less optimisation: their battle code sets
 -- the call's argument before the call instead of in its delay slot, and one
@@ -21,8 +25,8 @@
 -- (Europe, SLES-02914), 0x80147754 (Japan, SLPS-01797), with 6 exercises in
 -- TRN_REL.BIN and 5 in TRN2_REL.BIN on each.
 
-local TRAINING = tonumber(dwrc.options.training) or 2
-local BATTLE = tonumber(dwrc.options.battle) or 3
+local TRAINING = tonumber(dwrc.options.training) or 3
+local BATTLE = tonumber(dwrc.options.battle) or 7
 
 -- Main program: `jal <battle gains>` followed by the window's setup; `call`
 -- is the jal's offset in the pattern.
@@ -31,11 +35,21 @@ local BATTLE_CALLS = {
   { pattern = "27a40024 0c?????? 00000000 2402ffb2 a7a20028 24020036 a7a2002a", call = 4 }, -- Europe, Japan
 }
 
+-- Main program: the battle window's number call in its loop over the six
+-- gains; `li` is the offset of `li a3, <digits>` in the pattern.
+local DIGITS_CALLS = {
+  { pattern = "2065008e 00543020 0c?????? 240700?? 22520001 2294000d 22730002 2a410006", li = 12 }, -- USA
+  { pattern = "00623020 24040005 240700?? 0c?????? 00000000 22310001 2a210006 1420ff54", li = 8 },  -- Europe, Japan
+}
+local LI_2, LI_3 = 0x24070002, 0x24070003
+
 local CODE_FROM, CODE_TO = 0x80080000, 0x80140000
 local CHECK_EVERY = 20 -- frames
 
 local buf = nil        -- the gains list, read from the battle code
 local battle_hooked = false
+local digits_call = nil -- the DIGITS_CALLS entry found, and where
+local digits_at = nil
 local training_hooked = {}
 
 local function s16(v) return v >= 0x8000 and v - 0x10000 or v end
@@ -75,6 +89,21 @@ local function find_battle(ctx)
     multiply(c, buf, BATTLE)
     return false
   end)
+end
+
+-- Three digits in the battle window. Looked at again now and then, since a
+-- reset or a loaded state brings the game's own code back.
+local function widen_number(ctx)
+  if not digits_at or ctx:find(digits_call.pattern, digits_at, digits_at + 32) ~= digits_at then
+    digits_at = nil
+    for _, d in ipairs(DIGITS_CALLS) do
+      local at = ctx:find(d.pattern, 0x80090000, CODE_TO)
+      if at then digits_call, digits_at = d, at break end
+    end
+    if not digits_at then return end
+  end
+  local li = digits_at + digits_call.li
+  if ctx:read32(li) == LI_2 then ctx:write32(li, LI_3) end
 end
 
 -- Training: from `lui at, hi` / `sh rX, lo(at)` storing the first gain,
@@ -125,7 +154,10 @@ end
 dwrc.on_frame(function(ctx)
   if ctx:frame() % CHECK_EVERY ~= 0 then return end
   if not battle_hooked then find_battle(ctx) end
-  if buf then find_training(ctx) end
+  if buf then
+    find_training(ctx)
+    widen_number(ctx)
+  end
 end)
 
 dwrc.log(string.format("DW1 Better EXP ready: training gains x%d, battle gains x%d", TRAINING, BATTLE))
