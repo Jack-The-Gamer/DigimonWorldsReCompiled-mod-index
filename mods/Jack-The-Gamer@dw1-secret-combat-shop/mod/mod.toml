@@ -1,7 +1,7 @@
 [mod]
 id = "dw1-secret-combat-shop"
 name = "DW1 Secret Combat Shop"
-version = "1.0.0"
+version = "1.0.1"
 author = "Jack-The-Gamer"
 description = "Once Greymon has opened the Arena in File City, a shady Digimon sets up a secret shop in the Drill Tunnel, selling the battle items the other shops don't: Super Recovery Floppy, Large MP Floppy, Various, Omnipotent, Super Restore Floppy and Omni Disk. Yuramon has heard about it. With DW1 Expanded Roster the shopkeeper is Wizardmon, otherwise Devimon."
 game = "dw1"

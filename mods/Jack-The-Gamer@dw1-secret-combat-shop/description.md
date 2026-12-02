@@ -15,7 +15,7 @@ It's Digimon World's own shop: Buy, Sell and See ya, with the game's prices and 
 
 **Who keeps the shop:** with **DW1 Expanded Roster** on, it's **Wizardmon** (Expanded Roster builds him from your Digimon World 2 disc). Without it, it's Digimon World's own **Devimon**.
 
-When the shop is open, **Yuramon** in File City has a new rumour too: *"I heard a shady-looking Digimon has set up shop in Drill Tunnel."* It's the last rumour on Yuramon's list, so the story's own rumours still come first.
+When the shop is open, **Yuramon** in File City has a new rumour too: *"I heard a shady-looking Digimon has set up shop in Drill Tunnel."* Yuramon tells it after whatever story rumour it has heard, so you don't miss either.
 
 **Notes**
 

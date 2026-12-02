@@ -56,9 +56,9 @@
 -- The rumour: Yuramon tells File City the rumours (script 162 section 5: the
 -- first that applies of a list ordered by the story, else a tour of the
 -- island). While the shop is open, talking to it is answered with a copy of
--- its section, in the same buffer room, with the shop's rumour as one more
--- branch of the list (see with_rumor); everything else it says is the game's
--- own. Early on Yuramon also stands outside Jijimon's house (script 164 section
+-- its section, in the same buffer room, with the shop's rumour after whichever
+-- rumour it tells, or on its own when it has none (see with_rumor); everything
+-- else it says is the game's own. Early on Yuramon also stands outside Jijimon's house (script 164 section
 -- 9, the tour alone): that one is left as it is.
 --
 -- Items (ITEM_PARA order): 3 Super Recovery Floppy, 6 Large MP Floppy,
@@ -275,17 +275,19 @@ local function yuramon(ctx, id)
   return false
 end
 
--- Yuramon's section with the shop's rumour as one more branch of its list:
--- Yuramon says the first rumour whose IF holds, in story order, else the
--- island tour, which ends "I'll check the rumors. Come back and find out
--- more." The new branch (the shop's line, then that last line of the tour, the
--- game's own text) goes last among the rumours that can still come: before
--- `IF pstat[1] >= 6` (Great Canyon's Invisible Bridge, which holds for good
--- from 6 prosperity on, so the branches after it, Machinedramon's, are never
--- reached; the same IF on both releases), or before the tour when there is no
--- such IF. The copy's jumps into the section are moved with it; one to where
--- the branch goes lands on the branch. It is only used while the shop is open,
--- so the branch needs no IF of its own.
+-- Yuramon's section with the shop's rumour: Yuramon says the first rumour whose
+-- IF holds, in story order, else the island tour, which ends "I'll check the
+-- rumors. Come back and find out more." The story rumours come first, a long way
+-- into the game (bandits, Iceberg Beach, ...), so the shop's line follows each
+-- of them (before its END_SECTION); when none holds, a branch of its own says
+-- it, then that last line of the tour (the game's own text). That branch goes
+-- before `IF pstat[1] >= 6` (Great Canyon's Invisible Bridge, which holds for
+-- good from 6 prosperity on, so the branches after it, Machinedramon's, are
+-- never reached; the same IF on both releases), or before the tour when there
+-- is no such IF; the story rumours are the END_SECTIONs before it. The copy's
+-- jumps into the section are moved with it; one to where something goes in
+-- lands on it. It is only used while the shop is open, so nothing new needs an
+-- IF of its own.
 -- `code`: the section's bytes, from offset `start` of the script; `to`: the
 -- copy's offset. Returns the copy, or nil for code it doesn't know.
 local BRIDGE = "\x19\0\x0A\0\1\6\x18\0"  -- IF pstat[1] >= 6, -> (false)
@@ -338,9 +340,19 @@ local function with_rumor(code, start, to, id)
   at = at or tour
   if not at then return "" end
   local signoff = code:sub(ops[#ops - 1][1] + 1, ops[#ops - 1][2])
-  local branch = op(0x1B, id) .. SAY_RUMOR .. signoff .. op(0xFE, 0) -- SET_DIALOG_OWNER, the lines, END_SECTION
-  -- new offsets of the old ones; a jump to `at` goes to the branch
-  local function moved(rel) return rel <= at and rel or rel + #branch end
+  -- what goes in, by the offset it goes before: the branch at `at`, and the
+  -- shop's line at the end of each story rumour (every END_SECTION before `at`)
+  local ins = { [at] = op(0x1B, id) .. SAY_RUMOR .. signoff .. op(0xFE, 0) } -- SET_DIALOG_OWNER, the lines, END_SECTION
+  for _, x in ipairs(ops) do
+    if x[3] == 0xFE and x[1] < at then ins[x[1]] = op(0x1B, id) .. SAY_RUMOR end
+  end
+  -- new offsets of the old ones; a jump to an offset where something goes in
+  -- lands on what goes in
+  local function moved(rel)
+    local m = rel
+    for o, b in pairs(ins) do if o < rel then m = m + #b end end
+    return m
+  end
   local function target(t)
     local rel = t - start
     if rel >= 0 and rel <= n then return to + moved(rel) end
@@ -349,7 +361,7 @@ local function with_rumor(code, start, to, id)
   local out = {}
   for _, x in ipairs(ops) do
     local b = code:sub(x[1] + 1, x[2])
-    if x[1] == at then out[#out + 1] = branch end
+    if ins[x[1]] then out[#out + 1] = ins[x[1]] end
     if x[3] == 0x16 then
       b = b:sub(1, 2) .. string.pack("<I2", target(u16(x[1] + 2)))
     elseif x[3] == 0x19 then          -- the conditions' jump targets
