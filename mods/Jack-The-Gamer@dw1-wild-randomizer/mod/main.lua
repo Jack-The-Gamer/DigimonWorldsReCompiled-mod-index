@@ -26,8 +26,11 @@
 -- (128..179 are the game's own copies of the partner Digimon, used for
 -- recruits and story fights), Rookie to Ultimate with techniques. Story
 -- Digimon and recruits stand still (followMode 1: the Beach's Coelamon,
--- Seadramon, Palmon) and stay. A type that also has a non-wild Digimon on
--- the map stays (they share one loaded model).
+-- Seadramon, Palmon) and stay. So do the few that roam like wild ones but
+-- belong to the story (STORY, by map and script id: Geko Swamp's Otamamon,
+-- whose talk starts the scene that opens the way to ShogunGekomon). A type
+-- that also has a non-wild Digimon on the map stays (they share one loaded
+-- model).
 --
 -- The mod: after loadMapDigimon (hook at 0x800A9BD8) it marks the wild slots
 -- in typeId's padding (+2: 0x4000 | type; the game never uses it, and save
@@ -775,6 +778,11 @@ local function listed(ctx)
   return math.min(ctx:read8(slot_at(0) + LIST_LENGTH), 8)
 end
 
+-- Story Digimon listed like wild ones (followMode 2): map -> { [script id] = true }.
+-- Map 139 (STIC02, Geko Swamp; the same file on every release): slot 4,
+-- Otamamon (type 109), script id 9.
+local STORY = { [139] = { [9] = true } }
+
 -- After loadMapDigimon: mark the wild slots.
 local function mark_wild(ctx)
   if ctx:read32(POST_LOAD - 8) ~= JAL_LOAD_MAP_DIGIMON then return end
@@ -795,8 +803,9 @@ local function mark_wild(ctx)
     local t = ctx:read16(slot_at(i))
     local follow = ctx:read8(slot_at(i) + FOLLOW_MODE)
     local ty = types[t]
+    local story = STORY[map] and STORY[map][ctx:read8(NPC_ENTITIES + i * NPC_SIZE + NPC_SCRIPT_ID)]
     local ok = ty ~= nil and t < 128 and ty.level >= 3 and ty.level <= 5 and #ty.techs > 0
-      and (follow == 2 or follow == 12)
+      and (follow == 2 or follow == 12) and not story
     if wild[t] == nil then wild[t] = ok else wild[t] = wild[t] and ok end
   end
   for i = 0, n - 1 do
