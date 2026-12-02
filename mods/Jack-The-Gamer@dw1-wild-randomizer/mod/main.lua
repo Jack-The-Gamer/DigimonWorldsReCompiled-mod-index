@@ -164,6 +164,8 @@ local RELEASES = {
     -- see "Walls": checkMapCollisionX, checkMapCollisionZ (one spot per side), entityCheckCombatArea
     walls = { { 0x800C0BF0, 0x00603021, "v1" }, { 0x800C0DAC, 0x8C440000, "v1" }, { 0x800C0DC4, 0x8C440000, "v1" }, { 0x800D36D8, 0x1000004F, "v0" } },
     partner_type = 0x801557A8,  -- PARTNER_ENTITY: Entity.type (s32) first
+    -- see "Room to draw": GsSetWorkBase (lui at; jr ra; sw a0, GsOUT_PACKET_P), GS_WORK_BASES, the old heap's end
+    set_work_base = { 0x80098C28, 0x3C018013, 0x03E00008, 0xAC246FE4 }, work_bases = 0x8015DBA8, old_heap_end = 0x801EFF00,
   },
   ["SLES-02914"] = {
     name = "Europe",
@@ -198,6 +200,7 @@ local RELEASES = {
     game_state = 0x8013C0DA,
     walls = { { 0x800C7780, 0xA7A20016, "v0" }, { 0x800C79D4, 0xA7A20016, "v0" }, { 0x800DB490, 0xA7A20036, "v0" } },
     partner_type = 0x8016C7F8,
+    set_work_base = { 0x8009788C, 0x3C018014, 0x03E00008, 0xAC24DFC4 }, work_bases = 0x80174C38, old_heap_end = 0x801EFF00,
   },
 }
 local R = RELEASES[dwrc.serial]
@@ -246,6 +249,8 @@ local INIT_HEAP3_WORDS = { [R.init_heap3] = 0x10800015, [R.init_heap3 + 8] = 0x1
 local SEED_AT, SEED_SIGN = 0x807FFFF0, 0x31445352   -- "RSD1", then the seed
 local BIG_HEAP, BIG_HEAP_END = 0x80200000, SEED_AT
 
+local ROOM_AT, ROOM_SIGN = SEED_AT + 8, 0x314D4F52   -- "ROM1", then the second packet buffer (see "Room to draw")
+
 local function set_seed(ctx, seed)
   ctx:write32(SEED_AT, SEED_SIGN)
   ctx:write32(SEED_AT + 4, seed)
@@ -266,6 +271,7 @@ dwrc.on_save(function(ctx, info)
   if not info.found then set_seed(ctx, dwrc.data.seed) end
   dwrc.log(string.format("DW1 Wild Randomizer: %s loaded, %s", info.file, info.found and "with its own Fixed seed" or "with the seed saves shared before 0.6.0"))
 end)
+local room_for_drawing  -- see "Room to draw"
 dwrc.on_exec(INIT_HEAP3_ARGS_READ, function(ctx)
   for a, w in pairs(INIT_HEAP3_WORDS) do
     if ctx:read32(a) ~= w then return false end
@@ -279,6 +285,7 @@ dwrc.on_exec(INIT_HEAP3_ARGS_READ, function(ctx)
   ctx:set_reg("a0", BIG_HEAP)
   ctx:set_reg("a1", BIG_HEAP_END - BIG_HEAP)
   set_seed(ctx, math.random(1, 0x7FFFFFFF))  -- a New Game's own, until a save is loaded
+  room_for_drawing(ctx, start)
   dwrc.log(string.format("DW1 Wild Randomizer: the heap moves from %08X (%d KB) to %08X (%d KB)", start, size // 1024, BIG_HEAP, (BIG_HEAP_END - BIG_HEAP) // 1024))
   return false
 end)
@@ -1266,6 +1273,71 @@ for _, spot in ipairs(R.walls) do
     return false
   end)
 end
+
+-- Room to draw ----------------------------------------------------------------------
+--
+-- A frame's drawing goes into GS_WORK_BASES (USA 0x8015DBA8, Europe
+-- 0x80174C38): two packet buffers of 0x14000 bytes (80 KB), one for the frame
+-- being built and one for the frame the GPU draws, chosen each frame with
+-- GsSetWorkBase(GS_WORK_BASES[ACTIVE_FRAMEBUFFER]) (main loop, battles,
+-- menus: 75 calls on USA, 66 on Europe). Nothing checks the end: a frame
+-- with more goes on into GS_VIEWPOINT and the partner's animation and bone
+-- data (Europe: straight into the animation data), and the next time the
+-- partner is drawn the game reads a bone's model through a broken pointer
+-- and stops (an address error; the kernel's exception loop). A polygon takes ~23 bytes. The game's own
+-- Digimon never come near it, but with Expanded Roster's new Digimon in the
+-- wild three big ones and a big partner do: a player's Kimeramon beside
+-- three wild Raremon in Factorial Town (map 155) went 3.3 KB past (634 + 3 x
+-- 547 polygons; the town itself takes ~32 KB).
+--
+-- With the heap moved (see the top) the game's own heap (USA 0x801BFB70,
+-- Europe 0x801C8CD0, to 0x801EFF00) is never used, so the second buffer
+-- moves to its last 0x24000 bytes (144 KB) and the first one keeps both of
+-- the old halves (160 KB). GsSetWorkBase is hooked at its first word; only
+-- the second buffer's address is changed. Expanded Roster may put tables at
+-- the bottom of that heap (InitHeap3's start, as this mod's heap hook sees
+-- it): only done when they end below the new buffer. Remembered in RAM
+-- (ROOM_AT), so save states carry it; a state made before has none, and
+-- takes the room when the heap was moved and that space is still empty.
+-- Without the 8 MiB heap the buffers stay the game's.
+
+local ROOM = 0x24000
+local SET_WORK_BASE = R.set_work_base[1]
+local SECOND = R.work_bases + 0x14000
+local NEW_SECOND = R.old_heap_end - ROOM
+
+room_for_drawing = function(ctx, heap_start)
+  if heap_start > NEW_SECOND then
+    dwrc.log(string.format("DW1 Wild Randomizer: the game's old heap is in use up to %08X; frames keep the game's 80 KB to draw in", heap_start))
+    return
+  end
+  ctx:write32(ROOM_AT, ROOM_SIGN)
+  ctx:write32(ROOM_AT + 4, NEW_SECOND)
+end
+
+local function empty(ctx, at, len)
+  for off = 0, len - 1, 0x1000 do
+    if ctx:read_bytes(at + off, 0x1000):find("[^%z]") then return false end
+  end
+  return true
+end
+
+local wait = 0  -- calls before an older state's RAM is looked at again (the second buffer comes every other frame)
+dwrc.on_exec(SET_WORK_BASE, function(ctx)
+  if ctx:reg("a0") ~= SECOND or ctx:ram_size() < 0x800000 then return false end
+  for k = 1, 3 do
+    if ctx:read32(SET_WORK_BASE + 4 * (k - 1)) ~= R.set_work_base[k + 1] then return false end
+  end
+  if ctx:read32(ROOM_AT) ~= ROOM_SIGN then
+    -- a state made before: once in a while, look whether the room is there
+    if wait > 0 then wait = wait - 1 return false end
+    wait = 300
+    if ctx:read32(FREEP) < BIG_HEAP or not empty(ctx, NEW_SECOND, ROOM) then return false end
+    room_for_drawing(ctx, 0)
+  end
+  ctx:set_reg("a0", ctx:read32(ROOM_AT + 4))
+  return false
+end)
 
 dwrc.log(string.format("DW1 Wild Randomizer (%s): %s%s", R.name, EVERY_VISIT and "new Digimon every visit" or "the same Digimon every visit",
   WITH_ROSTER and ", Expanded Roster's Digimon included when it is installed" or ""))
