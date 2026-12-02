@@ -234,7 +234,10 @@ local US = {
   battle = {
     start_battle = 0x800ABA50, battle_over = 0x80104624, gametime = 0x80134E20,
     deinitialize_fishing = 0x800E4EB4, check_fishing_map = 0x800E4EE4, fishing_data_ptr = 0x80134E6C,
-    words = { [0x800ABA50] = 0x27BDFFE0, [0x80104618] = 0x0C02AE94, [0x80104624] = 0x00108403, [0x800E4EB4] = 0x27BDFFE8, [0x800E4EE4] = 0x27BDFFD0 },
+    battle_main_done = 0x800ABACC, -- startBattle, right after BTL_battleMain (0x800ABAC4: jal 0x8005B5F4)
+    drawn = 0x800A1214,             -- renderDigimon, past its isOnScreen branch (0x800A120C); s1 = entity
+    words = { [0x800ABA50] = 0x27BDFFE0, [0x80104618] = 0x0C02AE94, [0x80104624] = 0x00108403, [0x800E4EB4] = 0x27BDFFE8, [0x800E4EE4] = 0x27BDFFD0,
+      [0x800ABAC4] = 0x0C016D7D, [0x800ABACC] = 0x00028600, [0x800A11C8] = 0x00808821, [0x800A120C] = 0x1060007E, [0x800A1214] = 0x8CA40000 },
   },
 
   -- Sukamon's hint in File City: section 6 of script 162 in each language's script file
@@ -479,7 +482,10 @@ local EU = {
   battle = {
     start_battle = 0x800AD904, battle_over = 0x800EBD94, gametime = 0x8013BEEA,
     deinitialize_fishing = 0x801002FC, check_fishing_map = 0x80100330, fishing_data_ptr = 0x8013BFFC,
-    words = { [0x800AD904] = 0x27BDFFE0, [0x800EBD88] = 0x0C02B641, [0x800EBD94] = 0x00129403, [0x801002FC] = 0x27BDFFE8, [0x80100330] = 0x27BDFFD0 },
+    battle_main_done = 0x800AD9AC, -- (0x800AD9A4: jal 0x8005C9EC)
+    drawn = 0x8009FE24,             -- (branch 0x8009FE1C)
+    words = { [0x800AD904] = 0x27BDFFE0, [0x800EBD88] = 0x0C02B641, [0x800EBD94] = 0x00129403, [0x801002FC] = 0x27BDFFE8, [0x80100330] = 0x27BDFFD0,
+      [0x800AD9A4] = 0x0C01727B, [0x800AD9AC] = 0x00021600, [0x8009FE1C] = 0x104000A3, [0x8009FE24] = 0x00111880 },
   },
 
   -- one script file per language: English, French, German, Italian, Spanish

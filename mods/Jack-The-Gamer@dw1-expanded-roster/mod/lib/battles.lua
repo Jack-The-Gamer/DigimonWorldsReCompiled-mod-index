@@ -9,6 +9,21 @@
 --   neither, and their tables of motions end before them, so the game would
 --   read the motions' own data as an entry: they step off the map for the
 --   battle (isOnMap) and are back after it.
+-- * A challenger in any battle but its own steps off the map the same way.
+--   In a wild battle handleBattleStart would otherwise let it join the wild
+--   foe (FLEE_CHANCES) or run off with the rest, and come back after it where
+--   it ran to (or not at all, when still in sight); and the battle's effects
+--   pick targets among everybody on the map. In its own fight (PStat 250 = 1,
+--   251 = its entity once the script's START_BATTLE has made the script id
+--   one) the game sends everybody else in sight running, as in any scripted
+--   battle, and takes those out of sight off the map until it's over. "In
+--   sight" is isOnScreen, the 4:3 picture's: one in Widescreen's side strips
+--   vanished instead. So whoever renderDigimon drew in the last few frames
+--   counts as in sight (isOnScreen = 1 as the battle starts: in battle nothing
+--   but the game's own battle code reads or writes it until it's over).
+-- * They're put back once BTL_battleMain is done (startBattle), after the
+--   battle's own last word on who stays on the map, for wild and scripted
+--   battles alike.
 
 local R = require("lib.release")
 
@@ -53,29 +68,50 @@ local function runs(ctx, e)
   return i > 0x24 and ctx:read32(t + 4 * 0x24) ~= 0
 end
 
+local function pstat(ctx, p) return ctx:read8(ctx:read32(R.trigger_base_ptr) + 345 + p) end
+
 -- standing(ctx, map): the challenger on this map and its slot, or nil
 function M.install(standing)
-  local hidden = require("lib.script").stub(4) -- the slots that stepped aside, a bit each
+  local script = require("lib.script")
+  local hidden = script.stub(4)  -- the slots that stepped aside, a bit each
+  local drawn = script.stub(40)  -- word 0: a count of vblanks; 2..9: each entity's when it was last drawn
+  dwrc.on_frame(function(ctx) ctx:write32(drawn, ctx:read32(drawn) + 1) end) -- (ctx:frame() is 0 in on_exec)
+  dwrc.on_exec(T.drawn, function(ctx)
+    local i = ctx:reg("s1")
+    if i >= 2 and i < 10 then ctx:write32(drawn + 4 * i, ctx:read32(drawn)) end
+    return false
+  end)
+  local function in_sight(ctx, i) return (ctx:read32(drawn) - ctx:read32(drawn + 4 * i)) & 0xFFFFFFFF <= 6 end
   calling(T.start_battle, function(ctx)
     local f, slot = standing(ctx, ctx:read16(R.script.current_screen))
+    local scripted = pstat(ctx, 250) == 1
+    local own = f and scripted and pstat(ctx, 251) == slot + 2
+    local foe = not scripted and ctx:reg("a0") or -1 -- a wild battle's foe stays, whoever it is
     local mask = 0
     for s = 0, f and 7 or -1 do
       local e = ctx:read32(R.entity_table + 4 * (s + 2))
-      if s ~= slot and e ~= 0 and ctx:read8(e + 52) ~= 0 and not runs(ctx, e) then
+      if e ~= 0 and s + 2 ~= foe and ctx:read8(e + 52) ~= 0 and (s == slot and not own or s ~= slot and not runs(ctx, e)) then
         ctx:write8(e + 52, 0)
         mask = mask | (1 << s)
+      end
+      if own and s ~= slot and e ~= 0 and ctx:read8(e + 52) ~= 0 and ctx:read8(e + 53) == 0 and in_sight(ctx, s + 2) then
+        ctx:write8(e + 53, 1)
       end
     end
     ctx:write8(hidden, mask)
     if ctx:read32(T.fishing_data_ptr) ~= 0 then return T.deinitialize_fishing end
   end)
-  calling(T.battle_over, function(ctx)
+  dwrc.on_exec(T.battle_main_done, function(ctx)
     local mask = ctx:read8(hidden)
+    if mask == 0 then return false end
     ctx:write8(hidden, 0)
     for s = 0, 7 do
       local e = ctx:read32(R.entity_table + 4 * (s + 2))
       if mask & (1 << s) ~= 0 and e ~= 0 then ctx:write8(e + 52, 1) end
     end
+    return false
+  end)
+  calling(T.battle_over, function(ctx)
     local map = ctx:read16(R.script.current_screen)
     if (map == 6 or map == 8) and ctx:read32(T.fishing_data_ptr) == 0 then return T.check_fishing_map, map, ctx:read8(T.gametime) end
   end, function(ctx, running) -- checkFishingMap starts the clock
