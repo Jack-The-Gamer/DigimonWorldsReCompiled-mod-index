@@ -101,8 +101,13 @@ Forty-two strong Digimon (every Mega and most of the new Ultimates) now wait at 
 - A win gives bits, and perhaps a **Digipine**, a **Deluxe Mushroom**, a **Digiseabass**, a **Chain Melon**, an **Omni Disk** or the challenger's own **digivolution item**.
 - There is no running away from these battles. Wild Digimon in sight run off when one starts (with Widescreen on, those in the side strips too).
 - A challenger stays out of wild Digimon's battles: it never joins one or runs off, and stands at its spot again afterwards.
+- After its own battle a challenger is back at its spot, so it no longer wanders off fight by fight (BlackWarGreymon ended up in the rock beside it), and one beaten on top of you no longer leaves you unable to move.
 - A challenger only comes when nothing else is going on at its spot: never while a recruit, a boss or another event is there. Some stand where the game had a boss of their kind, once that story is over (WaruMonzaemon in the Toy Mansion).
 - **Veemon** sits at a table in File City's restaurant once it's open, and has heard who is around today and on the days after.
+
+## Toy Town
+
+The toy guarding Toy Town's mansion now asks a partner **ToyAgumon**, **WaruMonzaemon** or **Ex-Tyrannomon** for help too, as it does Monzaemon, each with lines of its own, and opens the mansion's door.
 
 ## Digivolution items
 

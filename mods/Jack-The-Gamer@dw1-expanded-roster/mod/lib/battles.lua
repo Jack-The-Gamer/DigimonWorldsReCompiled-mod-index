@@ -24,6 +24,16 @@
 -- * They're put back once BTL_battleMain is done (startBattle), after the
 --   battle's own last word on who stays on the map, for wild and scripted
 --   battles alike.
+-- * A challenger's own fight moves it about (and hits push it), and the game
+--   leaves a scripted battle's foe wherever it ended: the next fight started
+--   from there, so it wandered off its spot fight by fight, into the rock
+--   beside it at times, out of the tamer's reach (BlackWarGreymon, map 85).
+--   And a beaten Digimon is no obstacle (entityCheckCollision skips HP 0)
+--   until BTL_deinitializeCombat gives its HP back: one beaten on top of the
+--   tamer then boxed him in (entityIsInEntity, so no direction was free). So
+--   it's back at its spot when BTL_battleMain is done, and should the tamer
+--   stand inside it there (he talked to it from outside, so hardly ever), he
+--   steps out of its box the shortest way.
 
 local R = require("lib.release")
 
@@ -70,10 +80,38 @@ end
 
 local function pstat(ctx, p) return ctx:read8(ctx:read32(R.trigger_base_ptr) + 345 + p) end
 
+-- An entity's location: posData->location (+120 x, +124 y, +128 z) and the
+-- animation's copy in 1/32768 (+16, +20, +24).
+local function move_to(ctx, e, x, y, z)
+  local p = ctx:read32(e + 4)
+  ctx:write_bytes(p + 120, string.pack("<i4i4i4", x, y, z))
+  ctx:write_bytes(e + 16, string.pack("<i4i4i4", x << 15, y << 15, z << 15))
+end
+
+-- The challenger in slot `slot` back at its spot after its fight, and the
+-- tamer out of its box (entityIsInEntity: squares of DigimonPara.radius).
+local function home(ctx, f, slot)
+  local e, t = ctx:read32(R.entity_table + 4 * (slot + 2)), ctx:read32(R.entity_table)
+  if e == 0 or t == 0 or ctx:read32(e) ~= f.type then return end
+  local x, z = f.pos[1], f.pos[2]
+  move_to(ctx, e, x, f.y or 0, z)
+  ctx:write16(ctx:read32(e + 4) + 114, f.rot or 0)
+  local dd = require("lib.tables").by_name.DIGIMON_DATA
+  local function radius(kind) return ctx:read_s16(dd.new + kind * dd.entry + R.para.radius) end
+  local reach = radius(f.type) + radius(ctx:read32(t)) + 2
+  local tx, ty, tz = string.unpack("<i4i4i4", ctx:read_bytes(ctx:read32(t + 4) + 120, 12))
+  local dx, dz = tx - x, tz - z
+  if math.abs(dx) >= reach or math.abs(dz) >= reach then return end
+  if math.abs(dx) > math.abs(dz) then tx = x + (dx < 0 and -reach or reach)
+  else tz = z + (dz < 0 and -reach or reach) end
+  move_to(ctx, t, tx, ty, tz)
+  dwrc.log(string.format("%s back at its spot; the tamer steps out of it to %d, %d", f.name, tx, tz))
+end
+
 -- standing(ctx, map): the challenger on this map and its slot, or nil
 function M.install(standing)
   local script = require("lib.script")
-  local hidden = script.stub(4)  -- the slots that stepped aside, a bit each
+  local hidden = script.stub(4)  -- byte 0: the slots that stepped aside, a bit each; byte 1: 1 + the challenger's slot in its own fight
   local drawn = script.stub(40)  -- word 0: a count of vblanks; 2..9: each entity's when it was last drawn
   dwrc.on_frame(function(ctx) ctx:write32(drawn, ctx:read32(drawn) + 1) end) -- (ctx:frame() is 0 in on_exec)
   dwrc.on_exec(T.drawn, function(ctx)
@@ -99,9 +137,16 @@ function M.install(standing)
       end
     end
     ctx:write8(hidden, mask)
+    ctx:write8(hidden + 1, own and slot + 1 or 0)
     if ctx:read32(T.fishing_data_ptr) ~= 0 then return T.deinitialize_fishing end
   end)
   dwrc.on_exec(T.battle_main_done, function(ctx)
+    local own = ctx:read8(hidden + 1)
+    if own ~= 0 then
+      ctx:write8(hidden + 1, 0)
+      local f, slot = standing(ctx, ctx:read16(R.script.current_screen))
+      if f and slot + 1 == own then home(ctx, f, slot) end
+    end
     local mask = ctx:read8(hidden)
     if mask == 0 then return false end
     ctx:write8(hidden, 0)

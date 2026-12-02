@@ -1185,6 +1185,7 @@ do
       fights.visitors = veemon.prepare(me, list, lba)
     end
     fights.install(list, lba)
+    require("lib.toytown").install(by_name, lba)
     local cups_ok, cups_why = cups.check(function(_, a) return bin.u32(exe, exe_off(a)) end)
     if cups_ok then cups.install(lba) else dwrc.log("the new cups are left out: unexpected code at " .. cups_why) end
     pools.install(arena_env, cups.themes)
