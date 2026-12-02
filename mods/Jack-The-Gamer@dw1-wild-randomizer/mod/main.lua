@@ -166,6 +166,10 @@ local RELEASES = {
     partner_type = 0x801557A8,  -- PARTNER_ENTITY: Entity.type (s32) first
     -- see "Room to draw": GsSetWorkBase (lui at; jr ra; sw a0, GsOUT_PACKET_P), GS_WORK_BASES, the old heap's end
     set_work_base = { 0x80098C28, 0x3C018013, 0x03E00008, 0xAC246FE4 }, work_bases = 0x8015DBA8, old_heap_end = 0x801EFF00,
+    -- see "Names in their words": showTextbox, its `jr ra` and words checked there, TEXTBOX_DATA, TEXTBOX_LINES_PTR, the line size; CHAR_TO_GLYPH_TABLE, GLYPH_DATA, NUM_GLYPHS
+    textbox = { entry = 0x80101688, ret = 0x80101DE0,
+      words = { [0x80101688] = 0x27BDFFC8, [0x8010168C] = 0xAFBF0030, [0x80101DE0] = 0x03E00008, [0x80101DE4] = 0x27BD0038 },
+      data = 0x801BE80C, lines = 0x80134FBC, line = 64, glyphs = { 0x801307E0, 0x80130880, 79 } },
   },
   ["SLES-02914"] = {
     name = "Europe",
@@ -201,6 +205,10 @@ local RELEASES = {
     walls = { { 0x800C7780, 0xA7A20016, "v0" }, { 0x800C79D4, 0xA7A20016, "v0" }, { 0x800DB490, 0xA7A20036, "v0" } },
     partner_type = 0x8016C7F8,
     set_work_base = { 0x8009788C, 0x3C018014, 0x03E00008, 0xAC24DFC4 }, work_bases = 0x80174C38, old_heap_end = 0x801EFF00,
+    -- its `jr ra` comes after the stack is given back; letters 8 wide, the rest 12 (no width table)
+    textbox = { entry = 0x800F1794, ret = 0x800F2184,
+      words = { [0x800F1794] = 0x27BDFFD0, [0x800F1798] = 0xAFBF001C, [0x800F2180] = 0x27BD0030, [0x800F2184] = 0x03E00008 },
+      data = 0x8016554C, lines = 0x8013BF34, line = 80 },
   },
 }
 local R = RELEASES[dwrc.serial]
@@ -215,7 +223,7 @@ local SCRIPT_LOAD_MODEL, SCRIPT_UNLOAD_MODEL, SCRIPT_SET_DIGIMON = R.script_load
 local FIRST_WORDS = { [SCRIPT_LOAD_MODEL] = R.first_words[1], [SCRIPT_UNLOAD_MODEL] = R.first_words[2], [SCRIPT_SET_DIGIMON] = R.first_words[3] }
 
 local MAP_DIGIMON_TABLE, MAP_DIGIMON_SIZE, FOLLOW_MODE, LIST_LENGTH = R.map_digimon_table, 0xC4, 0xBC, 194
-local NPC_ENTITIES, NPC_SIZE, NPC_MOVES = R.npc_entities, 0x68, 0x44
+local NPC_ENTITIES, NPC_SIZE, NPC_MOVES, NPC_SCRIPT_ID = R.npc_entities, 0x68, 0x44, 0x65
 local LOADED_DIGIMON_MODELS = R.loaded_digimon_models
 local NPC_MODELS, NPC_MODEL_SIZE, NPC_MODEL_COUNT = R.npc_models, 0x1C, 5
 local MAP_ENTRIES = R.map_entries
@@ -1124,6 +1132,278 @@ if next(light) then
     return true
   end)
 end
+
+-- Names in their words ----------------------------------------------------------------
+--
+-- What a Digimon says is text in the map's script (DG.SCN; Europe DG0..4.SCN),
+-- so a replacement that talks before its battle said the original's name: on
+-- map 76 (MAPHEAD `SET_SCRIPT 73 76`: Sharmamon in slots 3 and 4) the second
+-- Sharmamon (script id 9, DG.SCN script 73 section 9) says "I'm Sharmamon. Who
+-- are you?", and as Guilmon it said so under the name Guilmon. (Most wild
+-- Digimon's lines name no one: map 70's, script 67, are "We're friends
+-- already." and the like.) The name above the text is the speaker's type's
+-- (getSpeakerName); the text is copied from the script by showTextbox(box,
+-- speaker) one page at a time into the box's lines: TEXTBOX_LINES_PTR +
+-- vramRow * the line size (64 bytes, Europe 80), half a line further in
+-- vramMode 2 (modes 1 and 2 have half a line each), the other page's rows when
+-- doubleBuffered (TEXTBOX_DATA: usedRows, then boxes of 0x34: doubleBuffered
+-- +23, backPage +24, vramMode +28, vramRow +32, vramRows +36). At its `jr ra`
+-- the page is complete: the speaker's row first (unless speaker 255), then
+-- lines ending 0D xx, the last one ending 0, each drawn by drawString2. There
+-- every whole-word name of a replaced Digimon becomes its replacement's: the
+-- speaker's own (the slot whose NPC_ENTITIES scriptId, +0x65, it is, as
+-- scriptIdToEntityId finds it; slot + 5 on the game's maps) when the speaker is
+-- a replacement, any other Digimon of the map when all its slots became one
+-- and the same Digimon.
+-- A line that gets wider than the text area (a glyph from x 244 on isn't
+-- drawn) gives its last words to the next line, or to a new line while the
+-- page has rows. The USA release writes the name in ASCII, which drawString2
+-- draws with the same glyphs (as the speaker's name), and a line still longer
+-- than its bytes has its letters put in ASCII too. Widths: the USA font is
+-- proportional (CHAR_TO_GLYPH_TABLE codes, GLYPH_DATA 11 rows then the width;
+-- a full-width space advances by the glyph before it), Europe's letters,
+-- digits and some punctuation are 8 wide, the rest 12.
+
+local TB = R.textbox
+local TEXT_LIMIT, LINE = 244, TB.line
+local textbox_code = words_match(TB.words)
+local EU_NARROW = { [0x8148] = true, [0x8149] = true, [0x8166] = true, [0x8143] = true, [0x8144] = true, [0x8146] = true, [0x817C] = true, [0x815E] = true, [0x8169] = true, [0x816A] = true }
+local ASCII_CODES = { [0x20] = 0x8140, [0x2D] = 0x817C, [0x2E] = 0x8142, [0x2C] = 0x8143, [0x21] = 0x8149, [0x3F] = 0x8148 }
+local glyph_widths   -- USA: code -> width, read from the game's table once
+
+-- An ASCII byte's full-width code (convertAsciiToJis, as far as names need it).
+local function ascii_code(b)
+  if b >= 0x41 and b <= 0x5A then return 0x8260 + b - 0x41 end
+  if b >= 0x61 and b <= 0x7A then return 0x8281 + b - 0x61 end
+  if b >= 0x30 and b <= 0x39 then return 0x824F + b - 0x30 end
+  return ASCII_CODES[b]
+end
+
+-- A full-width code's letter, digit, space or hyphen.
+local function code_char(code)
+  if code >= 0x8260 and code <= 0x8279 then return string.char(code - 0x8260 + 65) end
+  if code >= 0x8281 and code <= 0x829A then return string.char(code - 0x8281 + 97) end
+  if code >= 0x824F and code <= 0x8258 then return string.char(code - 0x824F + 48) end
+  if code == 0x8140 then return " " end
+  if code == 0x817C then return "-" end
+  return nil
+end
+
+local function code_width(ctx, code)
+  if not TB.glyphs then
+    if code == 0x8140 or (code >= 0x8260 and code < 0x829B) or (code >= 0x824F and code < 0x8259) or (code >= 0x8341 and code < 0x8395) or EU_NARROW[code] then return 8 end
+    return 12
+  end
+  if not glyph_widths then
+    local codes, data, n = TB.glyphs[1], TB.glyphs[2], TB.glyphs[3]
+    glyph_widths = { other = ctx:read16(data + 24 * (n - 1) + 22) }   -- the last entry: any other code
+    for i = n - 2, 0, -1 do glyph_widths[ctx:read16(codes + 2 * i)] = ctx:read16(data + 24 * i + 22) end
+  end
+  return glyph_widths[code] or glyph_widths.other
+end
+
+-- A line's bytes (without its end) as drawString2 reads them: { s = bytes, code, c = letter, gap, tab }.
+local function text_units(s)
+  local units, i = {}, 1
+  while i <= #s do
+    local b, u = s:byte(i), nil
+    if b == 3 then u = { s = s:sub(i, i + 3) }
+    elseif b == 1 or b == 2 then u = { s = s:sub(i, i + 1) }
+    elseif b == 0x0F then u = { s = s:sub(i, i + 1), gap = TB.glyphs and 6 or 8 }
+    elseif b == 0x0C or b == 0x0E or (TB.glyphs and b >= 0x16 and b <= 0x1C) then u = { s = s:sub(i, i + 1), tab = true }
+    elseif b < 0x80 and TB.glyphs then
+      local code = ascii_code(b)
+      u = { s = s:sub(i, i), code = code, c = code and code_char(code) }
+    else
+      local code = b * 256 + (s:byte(i + 1) or 0)
+      u = { s = s:sub(i, i + 1), code = code, c = code_char(code) }
+    end
+    units[#units + 1] = u
+    i = i + #u.s
+  end
+  return units
+end
+
+-- Width in pixels, or nil with a tab (columns the mod doesn't work out).
+local function text_width(ctx, units, from, to)
+  local x, adv = 0, 12
+  for k = from or 1, to or #units do
+    local u = units[k]
+    if u.tab then return nil end
+    if u.gap then x = x + u.gap
+    elseif u.code == 0x8140 and TB.glyphs then x = x + adv
+    elseif u.code then adv = code_width(ctx, u.code) x = x + adv
+    elseif #u.s == 1 then adv = 6 x = x + adv end   -- other ASCII
+  end
+  return x
+end
+
+local function letter(u) return u and u.c and u.c:match("%w") ~= nil end
+
+-- A type's name to look for (letters as ASCII) and its units to write: the
+-- USA's in ASCII, Europe's full-width as the game has it.
+local function text_name(ctx, t)
+  if PARA.name then
+    local s = cstring(ctx, ref(ctx, REFS.data) + t * PARA.size + PARA.name, 20)
+    return s, text_units(s)
+  end
+  local raw = cstring(ctx, ctx:read32(ref(ctx, REFS.shown) + 4 * t), 44)
+  while raw:sub(-2) == "\x81\x40" do raw = raw:sub(1, -3) end
+  return ascii(raw), text_units(raw)
+end
+
+-- { from = a name, to = units } for this speaker on this map.
+local function renames(ctx, speaker)
+  local n, to, order = listed(ctx), {}, {}
+  -- the speaker's slot (scriptIdToEntityId: NPC_ENTITIES[i].scriptId), when it is a replacement
+  local own
+  for i = 0, n - 1 do
+    if speaker < 0xC8 and ctx:read8(NPC_ENTITIES + i * NPC_SIZE + NPC_SCRIPT_ID) == speaker then
+      if (mark(ctx, i) & CHOSEN) ~= 0 then own = { o = mark(ctx, i) & 0x3FFF, t = ctx:read16(slot_at(i)) } end
+      break
+    end
+  end
+  for i = 0, n - 1 do
+    local mk = mark(ctx, i)
+    if (mk & (WILD | CHOSEN)) ~= 0 then
+      local o = mk & 0x3FFF
+      local now = (mk & CHOSEN) ~= 0 and ctx:read16(slot_at(i)) or o
+      if to[o] == nil then to[o], order[#order + 1] = now, o elseif to[o] ~= now then to[o] = false end
+    end
+  end
+  if own then to[own.o] = own.t end
+  local out = {}
+  for _, o in ipairs(order) do
+    if to[o] and to[o] ~= o then
+      local from = text_name(ctx, o)
+      local name, units = text_name(ctx, to[o])
+      if #from >= 3 and name ~= "" and name ~= from then out[#out + 1] = { from = from, to = units } end
+    end
+  end
+  return out
+end
+
+-- Every whole-word `from` in a line's units becomes `to`.
+local function rename(units, from, to)
+  local out, k, changed = {}, 1, false
+  while k <= #units do
+    local hit = not letter(units[k - 1])
+    for j = 1, #from do
+      if not hit then break end
+      local u = units[k + j - 1]
+      hit = u ~= nil and u.c == from:sub(j, j)
+    end
+    if hit and not letter(units[k + #from]) then
+      for _, u in ipairs(to) do out[#out + 1] = u end
+      k, changed = k + #from, true
+    else
+      out[#out + 1] = units[k]
+      k = k + 1
+    end
+  end
+  return out, changed
+end
+
+local function joined(units, from, to)
+  local t = {}
+  for k = from or 1, to or #units do t[#t + 1] = units[k].s end
+  return table.concat(t)
+end
+
+local function slice(units, from, to)
+  local t = {}
+  for k = from, to do t[#t + 1] = units[k] end
+  return t
+end
+
+local function rewrite_page(ctx, box, speaker, list)
+  local e = TB.data + 4 + box * 0x34
+  local mode, first_row, rows = ctx:read32(e + 28), ctx:read32(e + 32), ctx:read32(e + 36)
+  if rows == 0 or rows > 16 or mode > 2 then return end
+  local base = ctx:read32(TB.lines) + first_row * LINE
+  if mode == 2 then base = base + LINE // 2 end
+  if ctx:read8(e + 23) == 1 then base = base + ((ctx:read32(e + 24) ~ 1) & 1) * rows * LINE end
+  local room = mode == 0 and LINE or LINE // 2
+  local limit = mode == 0 and TEXT_LIMIT or TEXT_LIMIT // 2
+  local top = speaker ~= 0xFF and 1 or 0
+
+  -- the page's lines as written: units and end (0D xx, or 0 for the last)
+  local lines, any = {}, false
+  for r = top, rows - 1 do
+    local raw = ctx:read_bytes(base + r * LINE, room)
+    local units, term = {}, nil
+    for _, u in ipairs(text_units(raw)) do
+      local b = u.s:byte(1)
+      if b == 0 then term = "\0" break end
+      if b == 0x0D then term = u.s break end
+      units[#units + 1] = u
+    end
+    if not term then return end   -- not a page showTextbox wrote
+    local orig = joined(units) .. term
+    for _, rn in ipairs(list) do
+      local changed
+      units, changed = rename(units, rn.from, rn.to)
+      any = any or changed
+    end
+    lines[#lines + 1] = { units = units, term = term, orig = orig }
+    if term == "\0" then break end
+  end
+  if not any or lines[#lines].term ~= "\0" then return end
+
+  -- too wide: the last words go on to the next line, or a new one
+  local space = text_units("\x81\x40")[1]   -- a full-width space, as the game's text has
+  for i = 1, #lines do
+    local L = lines[i]
+    local w = text_width(ctx, L.units)
+    if w and w > limit then
+      local cut
+      for k = #L.units - 1, 2, -1 do
+        if L.units[k].c == " " and (text_width(ctx, L.units, 1, k - 1) or limit + 1) <= limit then cut = k break end
+      end
+      if cut and (i < #lines or top + #lines < rows) then
+        local rest = slice(L.units, cut + 1, #L.units)
+        L.units = slice(L.units, 1, cut - 1)
+        if i < #lines then
+          local nxt = lines[i + 1]
+          if #nxt.units > 0 then rest[#rest + 1] = space end
+          for _, u in ipairs(nxt.units) do rest[#rest + 1] = u end
+          nxt.units = rest
+        else
+          lines[i + 1] = { units = rest, term = "\0" }
+          L.term = "\x0D\x00"
+        end
+      end
+    end
+  end
+
+  -- longer than its bytes: letters in ASCII (USA), else cut
+  for i, L in ipairs(lines) do
+    if #joined(L.units) + #L.term > room and TB.glyphs then
+      for k, u in ipairs(L.units) do
+        if u.c and #u.s == 2 then L.units[k] = { s = u.c, code = u.code, c = u.c } end
+      end
+    end
+    while #joined(L.units) + #L.term > room do L.units[#L.units] = nil end
+    local bytes = joined(L.units) .. L.term
+    if bytes ~= L.orig then ctx:write_bytes(base + (top + i - 1) * LINE, bytes) end
+  end
+end
+
+local textbox_call   -- { box, speaker, list } between showTextbox's entry and its return
+dwrc.on_exec(TB.entry, function(ctx)
+  textbox_call = nil
+  if listed(ctx) == 0 or not textbox_code(ctx) then return false end
+  local speaker = ctx:reg("a1") & 0xFF
+  local list = renames(ctx, speaker)
+  if #list > 0 then textbox_call = { box = ctx:reg("a0") & 0xFF, speaker = speaker, list = list } end
+  return false
+end)
+dwrc.on_exec(TB.ret, function(ctx)
+  local call = textbox_call
+  textbox_call = nil
+  if call and textbox_code(ctx) and call.box < 4 then rewrite_page(ctx, call.box, call.speaker, call.list) end
+  return false
+end)
 
 -- The Arena -----------------------------------------------------------------------------
 --
