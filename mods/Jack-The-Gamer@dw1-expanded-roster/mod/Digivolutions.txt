@@ -291,7 +291,7 @@ Centarumon
 Chrysalimon
   From: DemiDevimon
   Stats: MP 2000, Defense 150, Brains 200
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 15 to 25
   Bonus (any one): 30 battles
   Becomes: Infermon, Digitamamon, Giromon
@@ -315,7 +315,7 @@ Coelamon
 DarkTyrannomon
   From: Guilmon
   Stats: HP 1000, Offense 100, Defense 100, Speed 100
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 30 to 40
   Bonus (any one): 30 battles
   Becomes: MasterTyrannomon, MetalTyrannomon, SkullGreymon
@@ -323,7 +323,7 @@ DarkTyrannomon
 Deltamon
   From: Veemon, ToyAgumon
   Stats: HP 1000, Offense 100, Defense 100
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 30 to 40
   Bonus (any one): 15 battles or 28 techniques
   Becomes: Kimeramon, AeroVeedramon
@@ -331,7 +331,7 @@ Deltamon
 Devimon
   From: DemiDevimon, Tsukaimon, Goburimon
   Stats: MP 1000, Offense 100, Brains 100
-  Care mistakes: at least 10
+  Care mistakes: at least 7
   Weight: 25 to 35
   Bonus (any one): 30 battles
   Becomes: LadyDevimon, Kimeramon, Andromon, Mummymon
@@ -379,7 +379,7 @@ Gatomon
 Golemon
   From: Gotsumon, ToyAgumon
   Stats: HP 1000, Offense 100, Defense 150
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 40 to 50
   Bonus (any one): 30 battles
   Becomes: Mamemon, Andromon, Mummymon
@@ -499,7 +499,7 @@ Ogremon
 PlatinumSukamon
   From: Gotsumon
   Stats: MP 1000, Defense 100, Brains 100
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 15 to 25
   Bonus (any one): 28 techniques
   Becomes: KingSukamon, Mamemon, Giromon
@@ -507,7 +507,7 @@ PlatinumSukamon
 Raremon
   From: DemiDevimon, Hagurumon
   Stats: HP 1000, Defense 100
-  Care mistakes: at most 15
+  Care mistakes: at most 10
   Weight: 25 to 35
   Bonus (any one): 25 techniques
   Becomes: Ex-Tyrannomon, MetalGreymon
@@ -559,7 +559,7 @@ Togemon
 Tortomon
   From: Gabumon, Gotsumon
   Stats: HP 1000, Defense 100, Brains 50
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 40 to 50
   Bonus (any one): discipline 50%
   Becomes: Mummymon, Zudomon, Mammothmon
@@ -599,7 +599,7 @@ Vegiemon
 Wizardmon
   From: DemiDevimon
   Stats: MP 1500, Speed 100, Brains 150
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 10 to 20
   Bonus (any one): 30 techniques
   Becomes: Piximon, LadyDevimon, Taomon
@@ -607,7 +607,7 @@ Wizardmon
 Woodmon
   From: Palmon
   Stats: HP 1000, Offense 80, Defense 120
-  Care mistakes: at least 10
+  Care mistakes: at least 7
   Weight: 30 to 40
   Bonus (any one): 25 battles
   Becomes: Cherrymon, Piximon
@@ -619,7 +619,7 @@ ULTIMATES
 AeroVeedramon
   From: Airdramon, Veedramon, ExVeemon, Deltamon
   Stats: HP 4000, MP 3000, Offense 500, Defense 400, Speed 400, Brains 300
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 55 to 65
   Bonus (any one): discipline 90%, 30 battles or 30 techniques
   Becomes: Imperialdramon
@@ -643,7 +643,7 @@ Angewomon
 Cherrymon
   From: Vegiemon, Togemon, Woodmon
   Stats: HP 4000, MP 3000, Defense 400, Brains 400
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 45 to 55
   Bonus (any one): 40 battles or 35 techniques
   Becomes: Rosemon
@@ -667,7 +667,7 @@ Etemon
 Ex-Tyrannomon
   From: Tyrannomon, Raremon
   Stats: HP 5000, MP 3000, Offense 400, Defense 400
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 50 to 60
   Bonus (any one): 30 battles or 30 techniques
   Becomes: Armageddemon
@@ -683,7 +683,7 @@ Garudamon
 Giromon
   From: Bakemon, PlatinumSukamon, Clockmon, Chrysalimon
   Stats: Offense 400, Speed 300, Brains 400
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 0 to 10
   Bonus (any one): happiness 95%, 100 battles or 35 techniques
   Becomes: Armageddemon
@@ -691,7 +691,7 @@ Giromon
 Infermon
   From: Chrysalimon
   Stats: HP 4000, MP 4000, Offense 400, Speed 500, Brains 300
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 25 to 35
   Bonus (any one): 40 battles or 35 techniques
   Becomes: Armageddemon
@@ -699,7 +699,7 @@ Infermon
 Kimeramon
   From: Airdramon, Angemon, Devimon, Garurumon, Greymon, Kabuterimon, Kuwagamon, Monochromon, Deltamon
   Stats: HP 4000, MP 4000, Offense 450, Defense 400, Speed 400, Brains 400
-  Care mistakes: at most 15
+  Care mistakes: at most 10
   Weight: 50 to 60
   Bonus (any one): 50 battles or 40 techniques
   Becomes: Machinedramon
@@ -707,7 +707,7 @@ Kimeramon
 KingSukamon
   From: Sukamon, PlatinumSukamon
   Stats: HP 4000, Offense 300, Defense 400
-  Care mistakes: at most 15
+  Care mistakes: at most 10
   Weight: 25 to 35
   Bonus (any one): 30 battles or 35 techniques
   Becomes: KingEtemon
@@ -715,7 +715,7 @@ KingSukamon
 LadyDevimon
   From: Devimon, Kyubimon, Wizardmon
   Stats: MP 4000, Offense 400, Speed 400, Brains 300
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 20 to 30
   Bonus (any one): 40 battles or 35 techniques
   Becomes: BlackSeraphimon, Sakuyamon
@@ -723,7 +723,7 @@ LadyDevimon
 Lillymon
   From: Vegiemon, Togemon
   Stats: MP 3000, Offense 200, Speed 300, Brains 300
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 15 to 25
   Bonus (any one): discipline 60% or 35 techniques
   Becomes: Rosemon
@@ -739,7 +739,7 @@ MagnaAngemon
 Mamemon
   From: Ninjamon, PlatinumSukamon, Golemon, Starmon
   Stats: Offense 400, Defense 300, Speed 300, Brains 400
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 0 to 10
   Bonus (any one): happiness 90% or 25 techniques
   Becomes: HiAndromon
@@ -747,7 +747,7 @@ Mamemon
 Mammothmon
   From: Drimogemon, Mojyamon, Tortomon, Ikkakumon
   Stats: HP 5000, Offense 400, Defense 500, Brains 200
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 50 to 60
   Bonus (any one): discipline 60% or 35 techniques
   Becomes: SkullMammothmon, Plesiomon, SaberLeomon
@@ -755,7 +755,7 @@ Mammothmon
 MasterTyrannomon
   From: Greymon, Monochromon, Tyrannomon, Veedramon, DarkTyrannomon
   Stats: HP 4000, MP 3000, Offense 500, Defense 400, Speed 300
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 45 to 55
   Bonus (any one): 40 battles or 35 techniques
   Becomes: AncientGreymon, BlackWarGreymon
@@ -763,7 +763,7 @@ MasterTyrannomon
 Megadramon
   From: Airdramon, Greymon, Tyrannomon, Growlmon, Tankmon
   Stats: HP 3000, MP 5000, Offense 500, Defense 300, Speed 400, Brains 400
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 50 to 60
   Bonus (any one): 30 battles or 30 techniques
   Becomes: Machinedramon
@@ -787,7 +787,7 @@ MegaSeadramon
 MetalGreymon
   From: Greymon, Tankmon, Raremon
   Stats: HP 4000, MP 3000, Offense 500, Defense 500, Speed 300, Brains 300
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 60 to 70
   Bonus (any one): discipline 95%, 30 battles or 30 techniques
   Becomes: BlackWarGreymon, Machinedramon
@@ -795,7 +795,7 @@ MetalGreymon
 MetalMamemon
   From: Centarumon, Ninjamon, Clockmon, Starmon
   Stats: Offense 500, Defense 400, Speed 400, Brains 400
-  Care mistakes: at most 15
+  Care mistakes: at most 10
   Weight: 5 to 15
   Bonus (any one): happiness 95% or 30 techniques
   Becomes: HiAndromon, Machinedramon
@@ -803,7 +803,7 @@ MetalMamemon
 MetalTyrannomon
   From: Tyrannomon, Tankmon, DarkTyrannomon
   Stats: HP 5000, Offense 400, Defense 500, Brains 300
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 55 to 65
   Bonus (any one): 30 battles or 35 techniques
   Becomes: Machinedramon
@@ -819,7 +819,7 @@ Monzaemon
 Mummymon
   From: Devimon, Clockmon, Golemon, Tortomon
   Stats: HP 4000, MP 3000, Offense 400, Defense 300, Brains 400
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 25 to 35
   Bonus (any one): 40 battles or 35 techniques
   Becomes: Pharaohmon
@@ -827,7 +827,7 @@ Mummymon
 Okuwamon
   From: Kuwagamon
   Stats: HP 4000, MP 3000, Offense 500, Defense 300, Speed 500
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 40 to 50
   Bonus (any one): 30 battles or 30 techniques
   Becomes: GranKuwagamon
@@ -843,7 +843,7 @@ Paildramon
 Piximon
   From: Ninjamon, Mojyamon, Ogremon, Starmon, Wizardmon, Woodmon
   Stats: Offense 300, Defense 300, Speed 400, Brains 400
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 0 to 10
   Bonus (any one): happiness 95% or 25 techniques
   Becomes: Gallantmon
@@ -851,7 +851,7 @@ Piximon
 SkullGreymon
   From: Bakemon, Greymon, Growlmon, DarkTyrannomon
   Stats: HP 4000, MP 6000, Offense 400, Defense 400, Speed 200, Brains 500
-  Care mistakes: at least 10
+  Care mistakes: at least 7
   Weight: 25 to 35
   Bonus (any one): 40 battles or 45 techniques
   Becomes: BlackWarGreymon, SkullMammothmon
@@ -867,7 +867,7 @@ Taomon
 Vademon
   From: Nanimon, Clockmon
   Stats: MP 4000, Brains 500
-  Care mistakes: at most 15
+  Care mistakes: at most 10
   Weight: 15 to 25
   Bonus (any one): 35 techniques
   Becomes: MetalEtemon
@@ -875,7 +875,7 @@ Vademon
 WarGrowlmon
   From: Tyrannomon, Growlmon, Tankmon
   Stats: HP 4000, MP 3000, Offense 500, Defense 300, Speed 500, Brains 300
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 60 to 70
   Bonus (any one): discipline 80%, 30 battles or 30 techniques
   Becomes: Gallantmon, AncientGreymon
@@ -883,7 +883,7 @@ WarGrowlmon
 WaruMonzaemon
   From: Numemon, Ogremon, Frigimon
   Stats: HP 5000, MP 3000, Offense 500, Defense 500
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 40 to 50
   Bonus (any one): 40 battles or 35 techniques
   Becomes: MetalEtemon
@@ -891,7 +891,7 @@ WaruMonzaemon
 WaruSeadramon
   From: Seadramon, Shellmon, Growlmon
   Stats: HP 4000, MP 3000, Offense 400, Speed 300
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 40 to 50
   Bonus (any one): 40 battles or 35 techniques
   Becomes: MetalSeadramon
@@ -899,7 +899,7 @@ WaruSeadramon
 WereGarurumon
   From: Garurumon, Leomon, Ogremon, Ikkakumon
   Stats: HP 4000, Offense 500, Defense 300, Speed 400
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 35 to 45
   Bonus (any one): 40 battles or 35 techniques
   Becomes: MetalGarurumon, SaberLeomon
@@ -907,7 +907,7 @@ WereGarurumon
 Whamon
   From: Coelamon, Seadramon, Shellmon, Ikkakumon
   Stats: HP 4000, Defense 400, Brains 400
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 45 to 55
   Bonus (any one): discipline 70% or 30 techniques
   Becomes: Plesiomon, MetalSeadramon
@@ -915,7 +915,7 @@ Whamon
 Zudomon
   From: Coelamon, Drimogemon, Mojyamon, Tortomon, Ikkakumon
   Stats: HP 4000, Offense 400, Defense 400
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 45 to 55
   Bonus (any one): 40 battles or 35 techniques
   Becomes: Plesiomon
@@ -927,42 +927,42 @@ MEGAS
 AncientGreymon
   From: WarGrowlmon, MasterTyrannomon
   Stats: HP 8000, MP 5000, Offense 800, Defense 700, Speed 600, Brains 500
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 55 to 65
   Bonus (any one): 70 battles or 45 techniques
 
 Armageddemon
   From: Digitamamon, Giromon, Ex-Tyrannomon, Infermon
   Stats: HP 8000, MP 6000, Offense 800, Defense 700, Speed 500, Brains 500
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 55 to 65
   Bonus (any one): 80 battles or 45 techniques
 
 BlackSeraphimon
   From: MagnaAngemon, LadyDevimon
   Stats: HP 7000, MP 6000, Offense 800, Defense 600, Speed 600, Brains 600
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 40 to 50
   Bonus (any one): 80 battles or 45 techniques
 
 BlackWarGreymon
   From: MetalGreymon, SkullGreymon, MasterTyrannomon
   Stats: HP 7000, MP 5000, Offense 800, Defense 700, Speed 700, Brains 500
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 45 to 55
   Bonus (any one): 80 battles or 45 techniques
 
 Gallantmon
   From: Piximon, WarGrowlmon
   Stats: HP 7000, MP 5000, Offense 700, Defense 700, Speed 600, Brains 600
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 45 to 55
   Bonus (any one): discipline 80% or 45 techniques
 
 GranKuwagamon
   From: Paildramon, Okuwamon
   Stats: HP 7000, MP 4000, Offense 800, Defense 600, Speed 600
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 45 to 55
   Bonus (any one): 70 battles or 45 techniques
 
@@ -983,28 +983,28 @@ HiAndromon
 Imperialdramon
   From: Paildramon, AeroVeedramon
   Stats: HP 8000, MP 5000, Offense 800, Defense 800, Speed 600, Brains 500
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 65 to 75
   Bonus (any one): 70 battles or 45 techniques
 
 KingEtemon
   From: Etemon, KingSukamon
   Stats: HP 7000, MP 6000, Offense 700, Defense 600, Brains 500
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 35 to 45
   Bonus (any one): 60 battles or 45 techniques
 
 Machinedramon
   From: Andromon, Megadramon, MetalGreymon, MetalMamemon, Kimeramon, MetalTyrannomon
   Stats: HP 8000, MP 5000, Offense 700, Defense 800, Speed 400, Brains 600
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 75 to 85
   Bonus (any one): 80 battles or 45 techniques
 
 MetalEtemon
   From: Etemon, Vademon, WaruMonzaemon
   Stats: HP 8000, MP 4000, Offense 700, Defense 800, Speed 500
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 45 to 55
   Bonus (any one): 70 battles or 45 techniques
 
@@ -1018,14 +1018,14 @@ MetalGarurumon
 MetalSeadramon
   From: MegaSeadramon, Whamon, WaruSeadramon
   Stats: HP 8000, MP 5000, Offense 700, Defense 700, Speed 500, Brains 500
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 55 to 65
   Bonus (any one): 70 battles or 45 techniques
 
 Pharaohmon
   From: Mummymon
   Stats: HP 7000, MP 7000, Offense 700, Defense 600, Speed 500, Brains 700
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 40 to 50
   Bonus (any one): 70 battles or 45 techniques
 
@@ -1039,21 +1039,21 @@ Phoenixmon
 Plesiomon
   From: MegaSeadramon, Whamon, Zudomon, Mammothmon
   Stats: HP 7000, MP 6000, Offense 600, Defense 600, Speed 500, Brains 600
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 50 to 60
   Bonus (any one): discipline 60% or 45 techniques
 
 Rosemon
   From: Angewomon, Lillymon, Cherrymon
   Stats: HP 6000, MP 6000, Offense 500, Defense 400, Speed 600, Brains 500
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 30 to 40
   Bonus (any one): discipline 60% or 45 techniques
 
 SaberLeomon
   From: Monzaemon, WereGarurumon, Mammothmon
   Stats: HP 7000, MP 4000, Offense 800, Defense 500, Speed 700
-  Care mistakes: at most 10
+  Care mistakes: at most 7
   Weight: 45 to 55
   Bonus (any one): 80 battles or 45 techniques
 
@@ -1074,6 +1074,6 @@ Seraphimon
 SkullMammothmon
   From: SkullGreymon, Mammothmon
   Stats: HP 8000, MP 4000, Offense 800, Defense 700, Speed 500
-  Care mistakes: at least 15
+  Care mistakes: at least 10
   Weight: 60 to 70
   Bonus (any one): 80 battles or 45 techniques

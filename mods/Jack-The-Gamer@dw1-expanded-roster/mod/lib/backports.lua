@@ -148,10 +148,10 @@ M.list = {
     gains = { 5000, 5000, 500, 500, 500, 500 },
     -- Becoming it (Ultimate; as MetalGreymon's, with Offense and Speed
     -- first): HP 400, MP 300, Off 500, Def 300, Speed 500, Brains 300, at
-    -- most 10 care mistakes (flags 0x10), weight 65, discipline 80, 30
+    -- most 7 care mistakes (flags 0x10), weight 65, discipline 80, 30
     -- battles, 30 techniques.
     requirements = { digimon = -1, hp = 400, mp = 300, offense = 500, defense = 300, speed = 500, brain = 300,
-      care = 10, weight = 65, discipline = 80, happiness = -1, battles = 30, techs = 30, flags = 0x10 },
+      care = 7, weight = 65, discipline = 80, happiness = -1, battles = 30, techs = 30, flags = 0x10 },
     -- Its finisher (79 Giga Scissor Claw: stats
     -- and animation) as WarGrowlmon's Atomic Blaster, with the effect of
     -- Vademon's Abduction Beam (0x43) fired from the chest: the torso (bone
@@ -341,9 +341,9 @@ M.list = {
       origin = { { 2, 89, 236, -192 }, { 2, 89, 236, 192 }, { 9, 54, 1, 8 }, { 13, 37, -38, -12 } } },
     gains = { 5000, 5000, 500, 500, 500, 500 },
     -- HP 400, MP 300, Offense 500, Defense 400, Speed 400, Brains 300, at most
-    -- 10 care mistakes, weight 60, discipline 90, 30 battles, 30 techniques
+    -- 7 care mistakes, weight 60, discipline 90, 30 battles, 30 techniques
     requirements = { digimon = -1, hp = 400, mp = 300, offense = 500, defense = 400, speed = 400, brain = 300,
-      care = 10, weight = 60, discipline = 90, happiness = -1, battles = 30, techs = 30, flags = 0x10 },
+      care = 7, weight = 60, discipline = 90, happiness = -1, battles = 30, techs = 30, flags = 0x10 },
     icon_head = { 4, 5 },   -- MetalGreymon's head and jaw
     source = { ["SLUS-01193"] = { model = 114, anim = 27 }, ["SLPS-02844"] = { model = 114, anim = 27 } }, -- DW2 Digimon 180
     donor = 12, donor_file = "MTGR.MMD", -- MetalGreymon (as WarGrowlmon: arms keep their own stance, feet flat)
@@ -470,10 +470,10 @@ M.list = {
         from = { [1] = 1, [2] = 23, [16] = 23, [3] = 2, [4] = 3, [5] = 7, [6] = 8, [7] = 9, [8] = 10, [9] = 11,
           [10] = 24, [11] = 25, [12] = 26, [13] = 27, [14] = 28, [15] = 29 } } },
     gains = { 4500, 4500, 600, 400, 600, 400 },
-    -- HP 400, MP 300, Offense 500, Defense 300, Speed 500, at most 10 care
+    -- HP 400, MP 300, Offense 500, Defense 300, Speed 500, at most 7 care
     -- mistakes, weight 45, 30 battles, 30 techniques
     requirements = { digimon = -1, hp = 400, mp = 300, offense = 500, defense = 300, speed = 500, brain = -1,
-      care = 10, weight = 45, discipline = -1, happiness = -1, battles = 30, techs = 30, flags = 0x10 },
+      care = 7, weight = 45, discipline = -1, happiness = -1, battles = 30, techs = 30, flags = 0x10 },
     raise_from = 60,            -- an Ultimate's care (Centarumon is a Champion)
     icon_head = { 4 },
     source = { ["SLES-03936"] = { file = 832, bones = 58, motions = 0 }, ["SLUS-01436"] = { file = 817, bones = 58, motions = 0 }, ["SLPS-03446"] = { file = 817, bones = 58, motions = 0 } }, -- M226OKWA (enemy fighter 0xE2)
@@ -544,10 +544,10 @@ M.list = {
     finisher = { name = "Triplex Force", from = 58, effect = 0x3D,
       origin = { { 3, 126, -48, 0 }, { 7, 124, 35, -59 }, { 12, 206, -1, -8 } } },
     gains = { 1800, 1200, 250, 200, 150, 150 },
-    -- HP, Offense and Defense 100, at most 10 care mistakes (flags 0x10),
+    -- HP, Offense and Defense 100, at most 7 care mistakes (flags 0x10),
     -- weight 35, 15 battles or 28 techniques
     requirements = { digimon = -1, hp = 100, mp = -1, offense = 100, defense = 100, speed = -1, brain = -1,
-      care = 10, weight = 35, discipline = -1, happiness = -1, battles = 15, techs = 28, flags = 0x10 },
+      care = 7, weight = 35, discipline = -1, happiness = -1, battles = 15, techs = 28, flags = 0x10 },
     icon_head = { 3, 4 },      -- Tyrannomon's head and jaw
     source = { ["SLES-03936"] = { file = 662, bones = 54, motions = 0 }, ["SLUS-01436"] = { file = 647, bones = 54, motions = 0 }, ["SLPS-03446"] = { file = 647, bones = 54, motions = 0 } }, -- M138DELT (enemy fighter 0x8A)
     -- Joints (2026-12-01, measured over every motion): both tail halves ride the first tail bone, which turned
@@ -587,9 +587,9 @@ M.list = {
       origin = { { 2, 277, -45, -188 }, { 2, 277, -47, 188 }, { 9, 43, -7, 13 }, { 13, 46, -54, -40 } } },
     gains = { 5000, 4500, 550, 450, 500, 450 },
     -- HP 400, MP 400, Offense 450, Defense 400, Speed 400, Brains 400, at most
-    -- 15 care mistakes, weight 55, 50 battles or 40 techniques
+    -- 10 care mistakes, weight 55, 50 battles or 40 techniques
     requirements = { digimon = -1, hp = 400, mp = 400, offense = 450, defense = 400, speed = 400, brain = 400,
-      care = 15, weight = 55, discipline = -1, happiness = -1, battles = 50, techs = 40, flags = 0x10 },
+      care = 10, weight = 55, discipline = -1, happiness = -1, battles = 50, techs = 40, flags = 0x10 },
     icon_head = { 4, 5 },      -- MetalGreymon's head and jaw
     -- The Digimon page: MetalGreymon's model position (-30, 390, -780; the
     -- page's camera is at (1300, 0, -3280) looking at the origin) at the same
@@ -638,9 +638,9 @@ M.list = {
       origin = { { 0, 0, 0, 0 }, { 15, 162, 178, -349 }, { 17, 162, 177, 349 } } },
     gains = { 8000, 6000, 800, 900, 500, 600 },
     -- HP 800, MP 500, Offense 700, Defense 800, Speed 400, Brains 600, at most
-    -- 10 care mistakes, weight 80, 80 battles or 45 techniques
+    -- 7 care mistakes, weight 80, 80 battles or 45 techniques
     requirements = { digimon = -1, hp = 800, mp = 500, offense = 700, defense = 800, speed = 400, brain = 600,
-      care = 10, weight = 80, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0x10 },
+      care = 7, weight = 80, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0x10 },
     icon_head = { 4, 5 },      -- MetalGreymon's head and jaw
     -- The Digimon page: 650 tall, it can't fit at MetalGreymon's distance, so
     -- it stands farther back (by its height over MetalGreymon's) at the same
@@ -695,12 +695,12 @@ M.list = {
     -- above) and effect (0x33: from the body, as Sukamon's)
     finisher = { name = "Rare Metal Poop", from = 0x41, power = 170, effect = 0x33 },
     gains = { 2000, 1500, 150, 300, 150, 200 },
-    -- MP 100, Defense 100, Brains 100, at most 10 care mistakes, weight 20, 28
+    -- MP 100, Defense 100, Brains 100, at most 7 care mistakes, weight 20, 28
     -- techniques. In the tree it comes from Gotsumon; without Gotsumon (its
     -- model needs the DW1 disc's own files, always there) from Tanemon's
     -- other Rookies (`interim_from`)
     requirements = { digimon = -1, hp = -1, mp = 100, offense = -1, defense = 100, speed = -1, brain = 100,
-      care = 10, weight = 20, discipline = -1, happiness = -1, battles = -1, techs = 28, flags = 0x10 },
+      care = 7, weight = 20, discipline = -1, happiness = -1, battles = -1, techs = 28, flags = 0x10 },
     interim_from = { "Palmon", "Kunemon", "Tentomon" },
     icon_head = { 2, 3, 4 }, icon_head_scale = 1.0, -- all of it is its head
     source = { ["SLUS-01032"] = { type = 73, file = "PCSC.MMD" } },
@@ -740,10 +740,10 @@ M.list = {
     finisher = { name = "King Stamp", from = 0x41, stats = 0x3E, power = 225, effect = 0x2F, origin = { 0, 0, -100, -380 },
       leap = { from = 7, to = 26, up = 3, forward = 1 } },
     gains = { 6000, 4000, 550, 650, 400, 400 },
-    -- HP 400, Offense 300, Defense 400, at most 15 care mistakes, weight 30,
+    -- HP 400, Offense 300, Defense 400, at most 10 care mistakes, weight 30,
     -- 30 battles or 35 techniques (Etemon, from Sukamon too, wants none)
     requirements = { digimon = -1, hp = 400, mp = -1, offense = 300, defense = 400, speed = -1, brain = -1,
-      care = 15, weight = 30, discipline = -1, happiness = -1, battles = 30, techs = 35, flags = 0x10 },
+      care = 10, weight = 30, discipline = -1, happiness = -1, battles = 30, techs = 35, flags = 0x10 },
     icon_head = { 2, 3, 4 }, icon_head_scale = 1.0,
     -- The Digimon page: at Sukamon's distance its crown is cut off, so it
     -- stands farther back by its height over Sukamon's, at the same place
@@ -766,9 +766,9 @@ M.list = {
     -- Shellmon's head bone 4, between its upper teeth and its jaw
     finisher = { name = "Sludge", from = 0x57, effect = 0x48, origin = { 4, 116, -56, -2 } },
     gains = { 2000, 1500, 200, 200, 100, 150 },
-    -- HP 100, Defense 100, at most 15 care mistakes, weight 30, 25 techniques
+    -- HP 100, Defense 100, at most 10 care mistakes, weight 30, 25 techniques
     requirements = { digimon = -1, hp = 100, mp = -1, offense = -1, defense = 100, speed = -1, brain = -1,
-      care = 15, weight = 30, discipline = -1, happiness = -1, battles = -1, techs = 25, flags = 0x10 },
+      care = 10, weight = 30, discipline = -1, happiness = -1, battles = -1, techs = 25, flags = 0x10 },
     icon_head = { 4, 5 },      -- Shellmon's head and jaw
     source = { ["SLES-03936"] = { file = 666, bones = 30, motions = 0 }, ["SLUS-01436"] = { file = 651, bones = 30, motions = 0 }, ["SLPS-03446"] = { file = 651, bones = 30, motions = 0 } }, -- M139RARE (enemy fighter 0x8B)
     -- Joints (2026-12-01, measured over every motion): the head hung from Shellmon's neck (3), which turned
@@ -938,10 +938,10 @@ M.list = {
     -- at an Ultimate's power
     finisher = { name = "Wolf Claw", from = 91, power = 220, effect = 0x66, origin = { 7, -29, -6, 32 } },
     gains = { 4500, 3000, 550, 400, 450, 300 },
-    -- HP 400, Offense 500, Defense 300, Speed 400, at most 10 care mistakes,
+    -- HP 400, Offense 500, Defense 300, Speed 400, at most 7 care mistakes,
     -- weight 40, 40 battles or 35 techniques
     requirements = { digimon = -1, hp = 400, mp = -1, offense = 500, defense = 300, speed = 400, brain = -1,
-      care = 10, weight = 40, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0x10 },
+      care = 7, weight = 40, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0x10 },
     raise_from = 12,             -- an Ultimate's care (MetalGreymon; Leomon is a Champion)
     view = { 200, 330, -1320 },  -- the donor's camera (Leomon's)
     icon_head = { 3, 4 },        -- Leomon's head and jaw
@@ -1003,10 +1003,10 @@ M.list = {
     -- at a Mega's power
     finisher = { name = "Infinity Arrow", from = 0x40, power = 280, effect = 0x45, origin = { 4, -25, -6, 77 } },
     gains = { 7500, 5000, 900, 600, 800, 500 },
-    -- HP 700, MP 400, Offense 800, Defense 500, Speed 700, at most 10 care
+    -- HP 700, MP 400, Offense 800, Defense 500, Speed 700, at most 7 care
     -- mistakes, weight 50, 80 battles or 45 techniques
     requirements = { digimon = -1, hp = 700, mp = 400, offense = 800, defense = 500, speed = 700, brain = -1,
-      care = 10, weight = 50, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0x10 },
+      care = 7, weight = 50, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0x10 },
     raise_from = 59,             -- a Mega's care (Phoenixmon; Garurumon is a Champion)
     -- The Digimon page: 480 tall with its tail, its mane ran past the window
     -- at Garurumon's distance; it stands back by its height over Garurumon's
@@ -1175,10 +1175,10 @@ M.list = {
     -- as Heartbreak Attack
     finisher = { name = "Heartbreak Attack", from = 0x3C },
     gains = { 5000, 3500, 550, 450, 350, 350 },
-    -- HP 500, MP 300, Offense 500, Defense 500, at least 15 care mistakes,
+    -- HP 500, MP 300, Offense 500, Defense 500, at least 10 care mistakes,
     -- weight 45, 40 battles or 35 techniques
     requirements = { digimon = -1, hp = 500, mp = 300, offense = 500, defense = 500, speed = -1, brain = -1,
-      care = 15, weight = 45, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
+      care = 10, weight = 45, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
     -- The Digimon page: 425 tall, its head was cut off at Monzaemon's
     -- distance; it stands back by its height over Monzaemon's (330)
     view = { 64, 386, -936 },
@@ -1211,10 +1211,10 @@ M.list = {
     -- Its finisher (Tyrannomon's 58 Blaze Blast: stats, motion, the flames) as Fire Blast
     finisher = { name = "Fire Blast", from = 58 },
     gains = { 1800, 1200, 250, 200, 180, 120 },
-    -- HP, Offense, Defense and Speed 100, at least 15 care mistakes, weight 35,
+    -- HP, Offense, Defense and Speed 100, at least 10 care mistakes, weight 35,
     -- 30 battles
     requirements = { digimon = -1, hp = 100, mp = -1, offense = 100, defense = 100, speed = 100, brain = -1,
-      care = 15, weight = 35, discipline = -1, happiness = -1, battles = 30, techs = -1, flags = 0 },
+      care = 10, weight = 35, discipline = -1, happiness = -1, battles = 30, techs = -1, flags = 0 },
     icon_head = { 3, 4 },        -- Tyrannomon's head and jaw
     source = { ["SLUS-01193"] = { model = 1829, anim = 1832 }, ["SLPS-02844"] = { model = 1829, anim = 1832 } }, -- DW2 Digimon 133
     -- Joints (2026-12-01, measured over every motion): each arm's claw hangs from the forearm, so it rides the
@@ -1238,10 +1238,10 @@ M.list = {
     -- Greymon's Mega Flame (0x3F) from its mouth, at an Ultimate's power
     finisher = { name = "Master Fire", from = 58, power = 220, effect = 0x3F, origin = { 3, 241, -13, -6 } },
     gains = { 5000, 3000, 550, 450, 350, 300 },
-    -- HP 400, MP 300, Offense 500, Defense 400, Speed 300, at most 10 care
+    -- HP 400, MP 300, Offense 500, Defense 400, Speed 300, at most 7 care
     -- mistakes, weight 50, 40 battles or 35 techniques
     requirements = { digimon = -1, hp = 400, mp = 300, offense = 500, defense = 400, speed = 300, brain = -1,
-      care = 10, weight = 50, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0x10 },
+      care = 7, weight = 50, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0x10 },
     raise_from = 12,             -- an Ultimate's care (MetalGreymon; Tyrannomon is a Champion)
     -- The Digimon page: 480 tall, it stands back by its height over
     -- Tyrannomon's (400) at the same place on screen
@@ -1271,10 +1271,10 @@ M.list = {
     -- forearm), at an Ultimate's power
     finisher = { name = "Nuclear Laser", from = 58, power = 220, effect = 0x56, origin = { 12, 112, -50, -5 } },
     gains = { 5500, 2500, 450, 550, 300, 350 },
-    -- HP 500, Offense 400, Defense 500, Brains 300, at most 10 care mistakes,
+    -- HP 500, Offense 400, Defense 500, Brains 300, at most 7 care mistakes,
     -- weight 60, 30 battles or 35 techniques
     requirements = { digimon = -1, hp = 500, mp = -1, offense = 400, defense = 500, speed = -1, brain = 300,
-      care = 10, weight = 60, discipline = -1, happiness = -1, battles = 30, techs = 35, flags = 0x10 },
+      care = 7, weight = 60, discipline = -1, happiness = -1, battles = 30, techs = 35, flags = 0x10 },
     raise_from = 12,             -- an Ultimate's care (MetalGreymon)
     view = { -200, 408, -472 },  -- 480 tall: back by its height over Tyrannomon's
     icon_head = { 3, 4 },
@@ -1304,10 +1304,10 @@ M.list = {
     -- Kokatorimon's Frozen Fire Shot (0x61) from its mouth, at an Ultimate's power
     finisher = { name = "Prism Fire", from = 58, power = 220, effect = 0x61, origin = { 3, 147, 31, 0 } },
     gains = { 5500, 3500, 450, 450, 300, 300 },
-    -- HP 500, MP 300, Offense and Defense 400, at least 15 care mistakes,
+    -- HP 500, MP 300, Offense and Defense 400, at least 10 care mistakes,
     -- weight 55, 30 battles or 30 techniques
     requirements = { digimon = -1, hp = 500, mp = 300, offense = 400, defense = 400, speed = -1, brain = -1,
-      care = 15, weight = 55, discipline = -1, happiness = -1, battles = 30, techs = 30, flags = 0 },
+      care = 10, weight = 55, discipline = -1, happiness = -1, battles = 30, techs = 30, flags = 0 },
     raise_from = 12,             -- an Ultimate's care (MetalGreymon)
     view = { -44, 366, -764 },   -- 430 tall: back by its height over Tyrannomon's
     icon_head = { 3 },           -- its great head (Tyrannomon's jaw stays empty)
@@ -1339,10 +1339,10 @@ M.list = {
         from = { [1] = 1, [2] = 2, [3] = 4, [4] = 5, [5] = 7, [6] = 8, [7] = 9, [8] = 11, [9] = 12, [10] = 13,
           [11] = 14, [12] = 20, [13] = 21, [14] = 22, [15] = 24, [16] = 25, [17] = 26 } } },
     gains = { 7000, 6000, 800, 700, 500, 600 },
-    -- HP 700, MP 600, Offense 700, Defense 600, Brains 500, at most 10 care
+    -- HP 700, MP 600, Offense 700, Defense 600, Brains 500, at most 7 care
     -- mistakes, weight 40, 60 battles or 45 techniques
     requirements = { digimon = -1, hp = 700, mp = 600, offense = 700, defense = 600, speed = -1, brain = 500,
-      care = 10, weight = 40, discipline = -1, happiness = -1, battles = 60, techs = 45, flags = 0x10 },
+      care = 7, weight = 40, discipline = -1, happiness = -1, battles = 60, techs = 45, flags = 0x10 },
     raise_from = 59,             -- a Mega's care (Phoenixmon; Ogremon is a Champion)
     view = { 280, 340, -1390 },  -- the donor's camera (Ogremon's: 390 tall)
     icon_head = { 3, 4 },        -- Ogremon's head and jaw
@@ -1378,10 +1378,10 @@ M.list = {
     -- lists than the borrowed one.)
     finisher = { name = "Dark Spirits DX", from = 0x5C, stats = 0x4D, power = 280, effect = 0x4D, origin = { 9, 41, 45, -11 } },
     gains = { 8000, 5000, 800, 900, 600, 600 },
-    -- HP 800, MP 400, Offense 700, Defense 800, Speed 500, at most 10 care
+    -- HP 800, MP 400, Offense 700, Defense 800, Speed 500, at most 7 care
     -- mistakes, weight 50, 70 battles or 45 techniques
     requirements = { digimon = -1, hp = 800, mp = 400, offense = 700, defense = 800, speed = 500, brain = -1,
-      care = 10, weight = 50, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0x10 },
+      care = 7, weight = 50, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0x10 },
     raise_from = 59,             -- a Mega's care (Phoenixmon; Etemon is an Ultimate)
     -- The Digimon page: at Etemon's camera (120, 430, -1230) its feet ran
     -- past the window; moved up a little, at about the same distance
@@ -1414,10 +1414,10 @@ M.list = {
     finisher = { name = "Data Crusher", from = 93,
       origin = { { 0, 0, -200, -340 }, { 7, 129, -42, 32 }, { 13, 55, -33, 108 }, { 10, 140, 24, -34 }, { 16, 55, -58, -106 } } },
     gains = { 1500, 2000, 150, 250, 150, 250 },
-    -- MP 200, Defense 150, Brains 200, at least 15 care mistakes, weight 20,
+    -- MP 200, Defense 150, Brains 200, at least 10 care mistakes, weight 20,
     -- 30 battles (from DemiDevimon in the tree)
     requirements = { digimon = -1, hp = -1, mp = 200, offense = -1, defense = 150, speed = -1, brain = 200,
-      care = 15, weight = 20, discipline = -1, happiness = -1, battles = 30, techs = -1, flags = 0 },
+      care = 10, weight = 20, discipline = -1, happiness = -1, battles = 30, techs = -1, flags = 0 },
     -- The Digimon page: a little up and left of Kabuterimon's camera (210,
     -- 360, -1290; it hovered low and half under the panel) and a little closer
     view = { 60, 250, -1400 },
@@ -1453,10 +1453,10 @@ M.list = {
     -- an Ultimate's power
     finisher = { name = "Spider Shooter", from = 0x68, power = 220, effect = 0x4E, origin = { 4, 0, -71, -106 } },
     gains = { 5000, 5000, 550, 400, 600, 450 },
-    -- HP 400, MP 400, Offense 400, Speed 500, Brains 300, at least 15 care
+    -- HP 400, MP 400, Offense 400, Speed 500, Brains 300, at least 10 care
     -- mistakes, weight 30, 40 battles or 35 techniques
     requirements = { digimon = -1, hp = 400, mp = 400, offense = 400, defense = -1, speed = 500, brain = 300,
-      care = 15, weight = 30, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
+      care = 10, weight = 30, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
     raise_from = 12,             -- an Ultimate's care (MetalGreymon; Monochromon is a Champion)
     -- The Digimon page: its legs ran past the panel at Monochromon's camera
     -- (0, 350, -870): it stands back a little (farther also moves it right)
@@ -1497,9 +1497,9 @@ M.list = {
       origin = { { 5, 0, 7, -51 }, { 5, 0, 7, -51 }, { 5, 0, 7, -51 }, { 5, 0, 7, -51 } } },
     gains = { 9000, 7000, 900, 800, 600, 600 },
     -- HP 800, MP 600, Offense 800, Defense 700, Speed 500, Brains 500, at
-    -- least 15 care mistakes, weight 60, 80 battles or 45 techniques
+    -- least 10 care mistakes, weight 60, 80 battles or 45 techniques
     requirements = { digimon = -1, hp = 800, mp = 600, offense = 800, defense = 700, speed = 500, brain = 500,
-      care = 15, weight = 60, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0 },
+      care = 10, weight = 60, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     -- The Digimon page: legs and tail span far past the panel at Monochromon's
     -- camera; stands back (as Machinedramon) and to the left
@@ -1555,10 +1555,10 @@ M.list = {
         from = { [1] = 1, [2] = 23, [16] = 23, [4] = 3, [5] = 7, [6] = 8, [7] = 9, [8] = 10, [9] = 11,
           [10] = 24, [11] = 25, [12] = 26, [13] = 27, [14] = 28, [15] = 29 } } },
     gains = { 8000, 5000, 900, 700, 700, 500 },
-    -- HP 700, MP 400, Offense 800, Defense 600, Speed 600, at most 10 care
+    -- HP 700, MP 400, Offense 800, Defense 600, Speed 600, at most 7 care
     -- mistakes, weight 50, 70 battles or 45 techniques
     requirements = { digimon = -1, hp = 700, mp = 400, offense = 800, defense = 600, speed = 600, brain = -1,
-      care = 10, weight = 50, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0x10 },
+      care = 7, weight = 50, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0x10 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     -- The Digimon page: wings and legs far past the panel at Centarumon's
     -- camera (310, 370, -1370); stands back and to the left
@@ -1635,11 +1635,11 @@ M.list = {
     -- Crystal Bash, its fist in place of the club
     finisher = { name = "Crystal Bash", from = 0x51 },
     gains = { 2200, 800, 280, 300, 100, 120 },
-    -- HP and Offense 100, Defense 150, at least 15 care mistakes, weight 45,
+    -- HP and Offense 100, Defense 150, at least 10 care mistakes, weight 45,
     -- 30 battles (with Defense 100, care 10, weight 40 and 25 battles it won
     -- over a fifth of all Gotsumon and ToyAgumon)
     requirements = { digimon = -1, hp = 100, mp = -1, offense = 100, defense = 150, speed = -1, brain = -1,
-      care = 15, weight = 45, discipline = -1, happiness = -1, battles = 30, techs = -1, flags = 0 },
+      care = 10, weight = 45, discipline = -1, happiness = -1, battles = 30, techs = -1, flags = 0 },
     source = { ["SLES-03936"] = { file = 737, bones = 38, motions = 0 }, ["SLUS-01436"] = { file = 722, bones = 38, motions = 0 }, ["SLPS-03446"] = { file = 722, bones = 38, motions = 0 } }, -- M108GOLE (enemy fighter 0x6C, "Rockmon")
     -- Ogremon: hunched, its long arms swinging low. Legs in their own stance
     -- (turned to Ogremon's they never planted a foot through the walk); its
@@ -1665,10 +1665,10 @@ M.list = {
     -- effect, from its mouth) as Shell Smash
     finisher = { name = "Shell Smash", from = 0x68 },
     gains = { 2500, 1000, 180, 320, 100, 180 },
-    -- HP and Defense 100, Brains 50, at most 10 care mistakes, weight 45,
+    -- HP and Defense 100, Brains 50, at most 7 care mistakes, weight 45,
     -- discipline 50
     requirements = { digimon = -1, hp = 100, mp = -1, offense = -1, defense = 100, speed = -1, brain = 50,
-      care = 10, weight = 45, discipline = 50, happiness = -1, battles = -1, techs = -1, flags = 0x10 },
+      care = 7, weight = 45, discipline = 50, happiness = -1, battles = -1, techs = -1, flags = 0x10 },
     -- The Digimon page: at Monochromon's camera (0, 350, -870) its long body
     -- ran off the right edge; moved left and a little down
     view = { -250, 410, -870 },
@@ -1772,10 +1772,10 @@ M.list = {
     finisher = { name = "Thunder Ball", from = 0x52, effect = 0x5D,
       origin = { { 9, -51, -133, -11 }, { 9, -51, -133, -11 }, { 9, -51, -133, -11 }, { 9, -51, -133, -11 }, { 9, -51, -133, -11 } } },
     gains = { 1200, 2200, 150, 150, 220, 300 },
-    -- MP 150, Speed 100, Brains 150, at most 10 care mistakes, weight 15, 30
+    -- MP 150, Speed 100, Brains 150, at most 7 care mistakes, weight 15, 30
     -- techniques (from DemiDevimon in the tree)
     requirements = { digimon = -1, hp = -1, mp = 150, offense = -1, defense = -1, speed = 100, brain = 150,
-      care = 10, weight = 15, discipline = -1, happiness = -1, battles = -1, techs = 30, flags = 0x10 },
+      care = 7, weight = 15, discipline = -1, happiness = -1, battles = -1, techs = 30, flags = 0x10 },
     view = { 50, 310, -1030 },   -- Angemon's camera, a little higher (it is shorter)
     icon_head = { 3 },           -- head and hat (on Angemon's head)
     source = { ["SLUS-01193"] = { model = 2903, anim = 2908 }, ["SLPS-02844"] = { model = 2903, anim = 2908 } }, -- DW2 Digimon 194
@@ -1973,10 +1973,10 @@ M.list = {
         from = { [1] = 1, [2] = 2, [3] = 4, [4] = 6, [5] = 7, [6] = 9, [7] = 11, [8] = 12, [9] = 14,
           [10] = 16, [12] = 18, [18] = 19, [19] = 21, [20] = 22, [21] = 23, [22] = 25, [23] = 26, [24] = 27 } } },
     gains = { 4500, 5000, 550, 400, 500, 400 },
-    -- MP 400, Offense 400, Speed 400, Brains 300, at least 15 care mistakes,
+    -- MP 400, Offense 400, Speed 400, Brains 300, at least 10 care mistakes,
     -- weight 25, 40 battles or 35 techniques
     requirements = { digimon = -1, hp = -1, mp = 400, offense = 400, defense = -1, speed = 400, brain = 300,
-      care = 15, weight = 25, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
+      care = 10, weight = 25, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
     raise_from = 12,             -- an Ultimate's care (MetalGreymon)
     icon_head = { 3 },
     source = { ["SLES-03936"] = { file = 1129, bones = 44, motions = 0 }, ["SLUS-01436"] = { file = 1113, bones = 44, motions = 0 }, ["SLPS-03446"] = { file = 1113, bones = 44, motions = 0 } }, -- M177LDDV (enemy fighter 0xB1)
@@ -2044,9 +2044,9 @@ M.list = {
       origin = { { 10, 36, 80, -58 }, { 12, 36, 80, 58 }, { 6, 19, -9, -17 }, { 9, 10, -23, 11 } } },
     gains = { 8000, 7000, 900, 700, 700, 600 },
     -- HP 700, MP 600, Offense 800, Defense 600, Speed 600, Brains 600, at
-    -- least 15 care mistakes, weight 45, 80 battles or 45 techniques
+    -- least 10 care mistakes, weight 45, 80 battles or 45 techniques
     requirements = { digimon = -1, hp = 700, mp = 600, offense = 800, defense = 600, speed = 600, brain = 600,
-      care = 15, weight = 45, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0 },
+      care = 10, weight = 45, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     view = { 120, 400, -1230 },  -- as Seraphimon
     icon_head = { 3 },
@@ -2076,9 +2076,9 @@ M.list = {
     finisher = { name = "Gaia Bless", from = 0x40, power = 280, effect = 0x3F, origin = { 5, 15, 0, -29 } },
     gains = { 8000, 6000, 800, 700, 600, 600 },
     -- HP 800, MP 500, Offense 800, Defense 700, Speed 600, Brains 500, at
-    -- most 10 care mistakes, weight 60, 70 battles or 45 techniques
+    -- most 7 care mistakes, weight 60, 70 battles or 45 techniques
     requirements = { digimon = -1, hp = 800, mp = 500, offense = 800, defense = 700, speed = 600, brain = 500,
-      care = 10, weight = 60, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0x10 },
+      care = 7, weight = 60, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0x10 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     -- The Digimon page: wings and tail far past the window at Phoenixmon's
     -- camera (120, 430, -1230); stands back and to the left
@@ -2115,9 +2115,9 @@ M.list = {
     finisher = { name = "Terra Destroyer", from = 0x66, power = 280, effect = 0x50, origin = { 6, 236, -85, -34 } },
     gains = { 7500, 5000, 900, 700, 700, 500 },
     -- HP 700, MP 500, Offense 800, Defense 700, Speed 700, Brains 500, at
-    -- least 15 care mistakes, weight 50, 80 battles or 45 techniques
+    -- least 10 care mistakes, weight 50, 80 battles or 45 techniques
     requirements = { digimon = -1, hp = 700, mp = 500, offense = 800, defense = 700, speed = 700, brain = 500,
-      care = 15, weight = 50, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0 },
+      care = 10, weight = 50, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     icon_head = { 3 },
     source = { ["SLES-03936"] = { file = 729, bones = 49, motions = 0 }, ["SLUS-01436"] = { file = 714, bones = 49, motions = 0 }, ["SLPS-03446"] = { file = 714, bones = 49, motions = 0 } }, -- M267BKWG (partner fighter 0x10B)
@@ -2150,9 +2150,9 @@ M.list = {
         { 9, 30, -136, -15 }, { 9, 76, -264, -102 }, { 9, 130, -414, -203 } } },
     gains = { 7500, 6000, 700, 900, 600, 600 },
     -- HP 700, MP 500, Offense 700, Defense 700, Speed 600, Brains 600, at
-    -- most 10 care mistakes, weight 50, discipline 80 or 45 techniques
+    -- most 7 care mistakes, weight 50, discipline 80 or 45 techniques
     requirements = { digimon = -1, hp = 700, mp = 500, offense = 700, defense = 700, speed = 600, brain = 600,
-      care = 10, weight = 50, discipline = 80, happiness = -1, battles = -1, techs = 45, flags = 0x10 },
+      care = 7, weight = 50, discipline = 80, happiness = -1, battles = -1, techs = 45, flags = 0x10 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     view = { -300, 500, -500 },  -- back a little from Phoenixmon's camera (lance and shield)
     icon_head = { 3 },
@@ -2186,9 +2186,9 @@ M.list = {
     finisher = { name = "Positron Laser", from = 0x54, anim = 0x0B, stats = 0x56, power = 280, effect = 0x56, origin = { 2, 0, -158, -57 } },
     gains = { 8500, 6000, 850, 850, 600, 500 },
     -- HP 800, MP 500, Offense 800, Defense 800, Speed 600, Brains 500, at
-    -- most 10 care mistakes, weight 70, 70 battles or 45 techniques
+    -- most 7 care mistakes, weight 70, 70 battles or 45 techniques
     requirements = { digimon = -1, hp = 800, mp = 500, offense = 800, defense = 800, speed = 600, brain = 500,
-      care = 10, weight = 70, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0x10 },
+      care = 7, weight = 70, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0x10 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     -- The Digimon page: long, it stands back and to the left
     view = { -850, 660, 250 },
@@ -2221,10 +2221,10 @@ M.list = {
     -- gun's muzzle, at an Ultimate's power
     finisher = { name = "Necrophobia", from = 0x52, power = 220, effect = 0x50, origin = { 9, 158, -130, -28 } },
     gains = { 5000, 4000, 500, 400, 400, 500 },
-    -- HP 400, MP 300, Offense 400, Defense 300, Brains 400, at least 15 care
+    -- HP 400, MP 300, Offense 400, Defense 300, Brains 400, at least 10 care
     -- mistakes, weight 30, 40 battles or 35 techniques
     requirements = { digimon = -1, hp = 400, mp = 300, offense = 400, defense = 300, speed = -1, brain = 400,
-      care = 15, weight = 30, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
+      care = 10, weight = 30, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
     raise_from = 12,             -- an Ultimate's care (MetalGreymon)
     icon_head = { 3 },
     source = { ["SLES-03936"] = { file = 1820, bones = 44, motions = 0 }, ["SLUS-01436"] = { file = 1804, bones = 44, motions = 0 }, ["SLPS-03446"] = { file = 1804, bones = 44, motions = 0 } }, -- M364MUMY (enemy fighter 0x16C)
@@ -2252,10 +2252,10 @@ M.list = {
     -- magenta mist)
     finisher = { name = "Freezing Breath", from = 0x68, power = 220, effect = 0x58, origin = { 4, -1, 129, -293 } },
     gains = { 6500, 2500, 500, 600, 250, 350 },
-    -- HP 500, Offense 400, Defense 500, Brains 200, at most 10 care mistakes,
+    -- HP 500, Offense 400, Defense 500, Brains 200, at most 7 care mistakes,
     -- weight 55, discipline 60 or 35 techniques
     requirements = { digimon = -1, hp = 500, mp = -1, offense = 400, defense = 500, speed = -1, brain = 200,
-      care = 10, weight = 55, discipline = 60, happiness = -1, battles = -1, techs = 35, flags = 0x10 },
+      care = 7, weight = 55, discipline = 60, happiness = -1, battles = -1, techs = 35, flags = 0x10 },
     raise_from = 12,             -- an Ultimate's care (MetalGreymon)
     -- The Digimon page: at MetalGreymon's camera its head and trunk filled
     -- the window (it faces the camera, its body running back); farther back
@@ -2299,9 +2299,9 @@ M.list = {
         { 0, -345, 0, -1 }, { 7, 31, -2, -6 }, { 0, -1, -1, -1 }, { 0, -1, -1, -1 } } },
     gains = { 7500, 8000, 800, 700, 600, 800 },
     -- HP 700, MP 700, Offense 700, Defense 600, Speed 500, Brains 700, at
-    -- least 15 care mistakes, weight 45, 70 battles or 45 techniques
+    -- least 10 care mistakes, weight 45, 70 battles or 45 techniques
     requirements = { digimon = -1, hp = 700, mp = 700, offense = 700, defense = 600, speed = 500, brain = 700,
-      care = 15, weight = 45, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0 },
+      care = 10, weight = 45, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     -- The Digimon page: taller than the window at Phoenixmon's camera (120,
     -- 430, -1230); at MetalGreymon's distance, a little lower
@@ -2333,10 +2333,10 @@ M.list = {
     -- at a Mega's power
     finisher = { name = "Spiral Blow", from = 0x68, power = 280, effect = 0x46, origin = { 4, -1, 123, -250 } },
     gains = { 8500, 5000, 900, 800, 550, 500 },
-    -- HP 800, MP 400, Offense 800, Defense 700, Speed 500, at least 15 care
+    -- HP 800, MP 400, Offense 800, Defense 700, Speed 500, at least 10 care
     -- mistakes, weight 65, 80 battles or 45 techniques
     requirements = { digimon = -1, hp = 800, mp = 400, offense = 800, defense = 700, speed = 500, brain = -1,
-      care = 15, weight = 65, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0 },
+      care = 10, weight = 65, discipline = -1, happiness = -1, battles = 80, techs = 45, flags = 0 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     view = { -500, 520, -300 },  -- as Mammothmon
     icon_head = { 4 },           -- Monochromon's head
@@ -2369,10 +2369,10 @@ M.list = {
     -- of its branch arm) as Branch Drill
     finisher = { name = "Branch Drill", from = 0x51 },
     gains = { 2200, 1000, 200, 300, 100, 150 },
-    -- HP 100, Offense 80, Defense 120, at least 10 care mistakes, weight 35,
+    -- HP 100, Offense 80, Defense 120, at least 7 care mistakes, weight 35,
     -- 25 battles
     requirements = { digimon = -1, hp = 100, mp = -1, offense = 80, defense = 120, speed = -1, brain = -1,
-      care = 10, weight = 35, discipline = -1, happiness = -1, battles = 25, techs = -1, flags = 0 },
+      care = 7, weight = 35, discipline = -1, happiness = -1, battles = 25, techs = -1, flags = 0 },
     -- The Digimon page: Ogremon's camera cut its crown off; a little lower
     -- and to the left
     view = { 200, 420, -1300 },
@@ -2438,10 +2438,10 @@ M.list = {
     -- power
     finisher = { name = "Pit Pelter", from = 0x56, power = 220, effect = 0x49, origin = { 2, 80, -2, 11 } },
     gains = { 5500, 4500, 400, 550, 300, 550 },
-    -- HP 400, MP 300, Defense 400, Brains 400, at least 15 care mistakes,
+    -- HP 400, MP 300, Defense 400, Brains 400, at least 10 care mistakes,
     -- weight 50, 40 battles or 35 techniques
     requirements = { digimon = -1, hp = 400, mp = 300, offense = -1, defense = 400, speed = -1, brain = 400,
-      care = 15, weight = 50, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
+      care = 10, weight = 50, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
     raise_from = 12,             -- an Ultimate's care (MetalGreymon)
     -- The Digimon page: its crown filled the window at MetalGreymon's camera;
     -- farther back, as Mammothmon
@@ -2534,10 +2534,10 @@ M.list = {
     -- hands, at an Ultimate's power
     finisher = { name = "Flower Cannon", from = 0x52, power = 220, effect = 0x56, origin = { { 9, 16, -2, -8 }, { 6, 15, -1, 9 } } },
     gains = { 4000, 5500, 450, 350, 550, 550 },
-    -- MP 300, Offense 200, Speed 300, Brains 300, at most 10 care mistakes,
+    -- MP 300, Offense 200, Speed 300, Brains 300, at most 7 care mistakes,
     -- weight 20, discipline 60 or 35 techniques
     requirements = { digimon = -1, hp = -1, mp = 300, offense = 200, defense = -1, speed = 300, brain = 300,
-      care = 10, weight = 20, discipline = 60, happiness = -1, battles = -1, techs = 35, flags = 0x10 },
+      care = 7, weight = 20, discipline = 60, happiness = -1, battles = -1, techs = 35, flags = 0x10 },
     raise_from = 12,             -- an Ultimate's care (MetalGreymon)
     icon_head = { 3 },
     source = { ["SLUS-01193"] = { model = 117, anim = 30 }, ["SLPS-02844"] = { model = 117, anim = 30 } }, -- DW2 Digimon 186
@@ -2571,9 +2571,9 @@ M.list = {
     finisher = { name = "Thorn Whipping", from = 0x52, stats = 0x62, power = 280, effect = 0x62, origin = { 5, 109, -18, -26 } },
     gains = { 7000, 8000, 800, 600, 800, 800 },
     -- HP 600, MP 600, Offense 500, Defense 400, Speed 600, Brains 500, at
-    -- most 10 care mistakes, weight 35, discipline 60 or 45 techniques
+    -- most 7 care mistakes, weight 35, discipline 60 or 45 techniques
     requirements = { digimon = -1, hp = 600, mp = 600, offense = 500, defense = 400, speed = 600, brain = 500,
-      care = 10, weight = 35, discipline = 60, happiness = -1, battles = -1, techs = 45, flags = 0x10 },
+      care = 7, weight = 35, discipline = 60, happiness = -1, battles = -1, techs = 45, flags = 0x10 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     view = { 120, 400, -1230 },  -- as Seraphimon
     icon_head = { 3 },
@@ -2671,10 +2671,10 @@ M.list = {
     -- Ultimate's power
     finisher = { name = "Vulcan's Hammer", from = 0x69, power = 230, effect = 0x65, origin = { 11, -88, -161, -83 } },
     gains = { 6000, 3500, 600, 600, 300, 350 },
-    -- HP 400, Offense 400, Defense 400, at most 10 care mistakes, weight 50,
+    -- HP 400, Offense 400, Defense 400, at most 7 care mistakes, weight 50,
     -- 40 battles or 35 techniques
     requirements = { digimon = -1, hp = 400, mp = -1, offense = 400, defense = 400, speed = -1, brain = -1,
-      care = 10, weight = 50, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0x10 },
+      care = 7, weight = 50, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0x10 },
     raise_from = 12,             -- an Ultimate's care (MetalGreymon)
     -- The Digimon page: MetalGreymon's camera cut its horn and hammer off;
     -- a little lower and to the left
@@ -2709,10 +2709,10 @@ M.list = {
     -- Ultimate's power
     finisher = { name = "Evil Icicle", from = 0x6F, power = 220, effect = 0x58, origin = { 3, -19, 0, 215 } },
     gains = { 5000, 4500, 550, 400, 450, 400 },
-    -- HP 400, MP 300, Offense 400, Speed 300, at least 15 care mistakes,
+    -- HP 400, MP 300, Offense 400, Speed 300, at least 10 care mistakes,
     -- weight 45, 40 battles or 35 techniques
     requirements = { digimon = -1, hp = 400, mp = 300, offense = 400, defense = -1, speed = 300, brain = -1,
-      care = 15, weight = 45, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
+      care = 10, weight = 45, discipline = -1, happiness = -1, battles = 40, techs = 35, flags = 0 },
     -- The Digimon page: MegaSeadramon's camera, a little lower
     view = { 110, 370, -1180 },
     icon_head = { 3, 4 },        -- MegaSeadramon's head and jaw
@@ -2731,9 +2731,9 @@ M.list = {
     finisher = { name = "Sorrow Blue", from = 0x68, power = 280, effect = 0x40, origin = { 3, 2, -213, -341 } },
     gains = { 8000, 7000, 700, 800, 600, 700 },
     -- HP 700, MP 600, Offense 600, Defense 600, Speed 500, Brains 600, at
-    -- most 10 care mistakes, weight 55, discipline 60 or 45 techniques
+    -- most 7 care mistakes, weight 55, discipline 60 or 45 techniques
     requirements = { digimon = -1, hp = 700, mp = 600, offense = 600, defense = 600, speed = 500, brain = 600,
-      care = 10, weight = 55, discipline = 60, happiness = -1, battles = -1, techs = 45, flags = 0x10 },
+      care = 7, weight = 55, discipline = 60, happiness = -1, battles = -1, techs = 45, flags = 0x10 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     -- The Digimon page: at Phoenixmon's camera its head was cut off; farther
     -- back, as Mammothmon
@@ -2768,9 +2768,9 @@ M.list = {
     finisher = { name = "River of Power", from = 0x6F, power = 280, effect = 0x6A, origin = { 3, 13, 0, 166 } },
     gains = { 8000, 6000, 800, 800, 600, 600 },
     -- HP 800, MP 500, Offense 700, Defense 700, Speed 500, Brains 500, at
-    -- most 10 care mistakes, weight 60, 70 battles or 45 techniques
+    -- most 7 care mistakes, weight 60, 70 battles or 45 techniques
     requirements = { digimon = -1, hp = 800, mp = 500, offense = 700, defense = 700, speed = 500, brain = 500,
-      care = 10, weight = 60, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0x10 },
+      care = 7, weight = 60, discipline = -1, happiness = -1, battles = 70, techs = 45, flags = 0x10 },
     raise_from = 59,             -- a Mega's care (Phoenixmon)
     -- The Digimon page: farther back than Phoenixmon's camera, as Plesiomon
     view = { -300, 500, -500 },
@@ -2825,25 +2825,34 @@ M.changes = {
   },
   {
     type = 24, name = "Whamon", level = 5, chart_stage = 5,
-    -- HP 400, Defense 400, Brains 400, at most 10 care mistakes, weight 50,
+    -- HP 400, Defense 400, Brains 400, at most 7 care mistakes, weight 50,
     -- discipline 70 or 30 techniques (as a Champion: HP and Brains 100)
     requirements = { digimon = -1, hp = 400, mp = -1, offense = -1, defense = 400, speed = -1, brain = 400,
-      care = 10, weight = 50, discipline = 70, happiness = -1, battles = -1, techs = 30, flags = 0x10 },
+      care = 7, weight = 50, discipline = 70, happiness = -1, battles = -1, techs = 30, flags = 0x10 },
     gains = { 5000, 3000, 400, 550, 300, 500 },
   },
   -- Vademon comes from Nanimon in the tree; the game has no requirements for
-  -- it (it only comes from an event): MP 400, Brains 500, at most 15 care
+  -- it (it only comes from an event): MP 400, Brains 500, at most 10 care
   -- mistakes, weight 20, 35 techniques
   { type = 28, name = "Vademon",
     requirements = { digimon = -1, hp = -1, mp = 400, offense = -1, defense = -1, speed = -1, brain = 500,
-      care = 15, weight = 20, discipline = -1, happiness = -1, battles = -1, techs = 35, flags = 0x10 } },
+      care = 10, weight = 20, discipline = -1, happiness = -1, battles = -1, techs = 35, flags = 0x10 } },
   -- Devimon comes from Goburimon in the tree (DemiDevimon and Tsukaimon aren't
   -- here); the game has no requirements for it (it only comes from an
-  -- event): MP, Offense and Brains 100, at least 10 care mistakes, weight 30,
+  -- event): MP, Offense and Brains 100, at least 7 care mistakes, weight 30,
   -- 30 battles
   { type = 6, name = "Devimon",
     requirements = { digimon = -1, hp = -1, mp = 100, offense = 100, defense = -1, speed = -1, brain = 100,
-      care = 10, weight = 30, discipline = -1, happiness = -1, battles = 30, techs = -1, flags = 0 } },
+      care = 7, weight = 30, discipline = -1, happiness = -1, battles = 30, techs = -1, flags = 0 } },
+  -- The game's own care mistake limits, lowered as the new Digimon's are
+  -- (10 -> 7, 15 -> 10); each keeps its "at most"/"at least" (flags)
+  { type = 12, name = "MetalGreymon", requirements = { care = 7 } },   -- at most 10
+  { type = 54, name = "Megadramon", requirements = { care = 7 } },     -- at most 10
+  { type = 27, name = "MetalMamemon", requirements = { care = 10 } },  -- at most 15
+  { type = 26, name = "SkullGreymon", requirements = { care = 7 } },   -- at least 10
+  { type = 13, name = "Mamemon", requirements = { care = 10 } },       -- at least 15
+  { type = 41, name = "Giromon", requirements = { care = 10 } },       -- at least 15
+  { type = 55, name = "Piximon", requirements = { care = 10 } },       -- at least 15
   -- The Rookies' new In-Training (the tree): `digimon` names it. Kunemon
   -- (no requirements in the game: it came from an event) wants HP or Defense
   -- highest at weight 10 (Palmon, before it, MP, Speed or Brains at 15);
