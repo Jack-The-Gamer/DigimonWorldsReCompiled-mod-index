@@ -161,6 +161,22 @@ end
 M.END = (heap_at + 15) & ~15  -- the heap starts here (HEAP_START when nothing went there)
 M.BYTES = M.END - M.HEAP_START -- heap bytes taken
 
+-- Room for data known only later (main.lua: the skeletons of their own, once
+-- the backports are built): what the places above leave free, never the heap.
+-- Taken after everything else, so nothing placed before moves, and nothing
+-- used that room before (a state made with an older version has none of it).
+function M.take(size, name)
+  for _, r in ipairs(free) do
+    local a = (r[1] + 7) & ~7
+    if a + size <= r[2] then
+      r[1] = a + size
+      M.placed[#M.placed + 1] = { a, size, name }
+      return a
+    end
+  end
+  return nil
+end
+
 -- The address of entry `i` of table `name` (after the move). EVOLUTION_PATHS
 -- is indexed by type - 1, like the game does.
 function M.entry(name, i)

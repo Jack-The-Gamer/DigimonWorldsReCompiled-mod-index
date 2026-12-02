@@ -675,8 +675,9 @@ end
 -- to rest + k * (angle - rest) (the difference taken the short way round),
 -- every rotation key's total times k (Infermon's long legs on Monochromon's
 -- walk). Only keys before `stop`: anim_steps reads on past an animation's
--- end into the next one. As dw1convert.py's damp_anim.
-local function damp_anim(d, off, stop, bones, damp, rest)
+-- end into the next one. As dw1convert.py's damp_anim. `all`: every channel's
+-- keys (scale and location too), not only the rotations' (`rig.hold`).
+local function damp_anim(d, off, stop, bones, damp, rest, all)
   local function bits(x) local n = 0; while x ~= 0 do n = n + (x & 1); x = x >> 1 end return n end
   local edits = {}
   local fc = string.unpack("<I2", d, off + 1)
@@ -695,7 +696,7 @@ local function damp_anim(d, off, stop, bones, damp, rest)
         local w = string.unpack("<I2", d, p + 1)
         local flags, bone = w & 0x7FC0, w & 0x3F
         if damp[bone] then
-          for _, flag in ipairs({ 0x800, 0x400, 0x200 }) do
+          for _, flag in ipairs(all and { 0x4000, 0x2000, 0x1000, 0x800, 0x400, 0x200, 0x100, 0x80, 0x40 } or { 0x800, 0x400, 0x200 }) do
             if flags & flag ~= 0 then
               local at = p + 4 + 2 * bits(flags & (0x7FC0 & ~(2 * flag - 1)))
               if at + 2 <= stop then edits[at] = string.pack("<i2", clamp16(string.unpack("<i2", d, at + 1) * damp[bone])) end
@@ -806,11 +807,26 @@ local function lean_anims(anims, offs, count, bones, dead, still, no_moves)
   return table.concat(words) .. table.concat(parts), out
 end
 
+-- The bones 1..nb-1 with each one's parent before it: in number order, but
+-- for a rigged skeleton whose bone hangs from a later one (`rig.hold`; the
+-- game's GsGetLws walks each bone's chain itself, so order doesn't matter to it).
+local function parents_first(skel, nb)
+  local out, done, left = {}, { [0] = true, [-1] = true }, nb - 1
+  while left > 0 do
+    local before = left
+    for i = 1, nb - 1 do
+      if not done[i] and done[skel[i][2]] then done[i] = true; out[#out + 1] = i; left = left - 1 end
+    end
+    assert(left < before, "the skeleton's parents make a loop")
+  end
+  return out
+end
+
 -- --- a DW1 source's own animation on the converted model (dw1convert.py's
 -- retarget; Machinedramon's Infinity Cannon) -----------------------------------
 local function world(skel, pose, nb)
   local w = { [0] = { IDENT4096, { 0, 0, 0 } } }
-  for i = 1, nb - 1 do
+  for _, i in ipairs(parents_first(skel, nb)) do
     local par = skel[i][2]
     local m, t = local_matrix(pose[i][1], pose[i][2], pose[i][3])
     w[i] = { chain(w[par][1], w[par][2], m, t) }
@@ -942,6 +958,7 @@ local function retarget(src, anim, motion_from, mapping, group, s, skel, nb, res
   for t, b in pairs(motion_from or {}) do source[t] = b end
   local keyed = {}
   for _, i in ipairs(sorted_keys(source)) do if i >= 1 and i < nb then keyed[#keyed + 1] = i end end
+  local order1 = parents_first(skel, nb)
   local base = sinfo.anim_base + sinfo.anims[anim]
   local fc = string.unpack("<I2", src.mmd, base + 1) & 0x7FFF
   local loc_rest = start_pose(src.mmd, sinfo, 0, snb)[1][3]
@@ -953,7 +970,7 @@ local function retarget(src, anim, motion_from, mapping, group, s, skel, nb, res
     local sw = rots(world(src.skel, sp, snb), snb)
     local W = { [0] = I }
     local cur = {}
-    for i = 1, nb - 1 do
+    for _, i in ipairs(order1) do
       local par = skel[i][2]
       if source[i] then
         local b = source[i]
@@ -1154,18 +1171,52 @@ local function dead_bones(mapping, skel, nb, alive)
   local live, dead = {}, {}
   for _, e in pairs(mapping) do live[e[1]] = true end
   for i in pairs(alive or {}) do live[i] = true end
-  for i = nb - 1, 1, -1 do
-    if live[i] and skel[i][2] > 0 then live[skel[i][2]] = true end
+  for i = 1, nb - 1 do
+    local j = i
+    while live[i] and skel[j][2] > 0 and not live[skel[j][2]] do j = skel[j][2]; live[j] = true end
   end
   for i = 1, nb - 1 do if not live[i] then dead[i] = true end end
   return dead
 end
 
--- The skeleton with the parents a backport changes (`rig.parents`).
+-- The skeleton with the parents a backport changes (`rig.parents`, `rig.hold`).
 function M.rigged(skel, rig)
-  if not (rig and rig.parents) then return skel end
+  if not (rig and (rig.parents or rig.hold)) then return skel end
+  local parents, hold = rig.parents or {}, rig.hold or {}
   local out = {}
-  for i = 0, #skel do out[i] = { skel[i][1], rig.parents[i] or skel[i][2] } end
+  for i = 0, #skel do out[i] = { skel[i][1], hold[i] or parents[i] or skel[i][2] } end
+  return out
+end
+
+-- `rig.hold` ({bone = new parent}): a start pose with each held bone turned and
+-- placed on its new parent where it was on its old one (pose: start_pose's;
+-- skel0 the donor's own skeleton, skel the rigged one).
+local function held_pose(pose, skel0, skel, nb, hold)
+  local w0 = world(skel0, pose, nb)
+  local out = { [0] = pose[0] }
+  local w = { [0] = { IDENT4096, { 0, 0, 0 } } }
+  for _, i in ipairs(parents_first(skel, nb)) do
+    local par = skel[i][2]
+    local sc, rot, loc = pose[i][1], pose[i][2], pose[i][3]
+    if hold[i] then
+      local pm, pt = w[par][1], w[par][2]
+      -- its matrix on the new parent: parent^T x where it was (both
+      -- 4096-scaled; its own scale taken out of the columns first)
+      local r = {}
+      for a = 1, 3 do
+        r[a] = {}
+        for b = 1, 3 do r[a][b] = (pm[1][a] * w0[i][1][1][b] + pm[2][a] * w0[i][1][2][b] + pm[3][a] * w0[i][1][3][b]) / 4096 / 4096 * 4096 / sc[b] end
+      end
+      local e = euler_xyz(r)
+      rot = { clamp16(e[1]), clamp16(e[2]), clamp16(e[3]) }
+      local d = { w0[i][2][1] - pt[1], w0[i][2][2] - pt[2], w0[i][2][3] - pt[3] }
+      loc = {}
+      for j = 1, 3 do loc[j] = clamp16((pm[1][j] * d[1] + pm[2][j] * d[2] + pm[3][j] * d[3]) / 4096) end
+    end
+    out[i] = { sc, rot, loc }
+    local m, t = local_matrix(sc, rot, loc)
+    w[i] = { chain(w[par][1], w[par][2], m, t) }
+  end
   return out
 end
 
@@ -1175,19 +1226,27 @@ end
 -- {bone = {a, b}}: an unmapped bone's pivot midway between two mapped ones'
 -- (the bone both thighs hang from: turning about the line through the hips,
 -- it leaves them in place); shift = {bone = {x, y, z}}: an unmapped bone's
--- pivot moved from the donor's; lean: below. `alive`: the bones effects start
--- from ({bone = true}). `most`: at most this many polygons.
+-- pivot moved from the donor's; hold = {bone = new parent}: re-hung where it
+-- was at rest and held there (held_pose; its own motion goes, the bones below
+-- keep theirs; `parents` keeps the bone's angles, which under a parent at
+-- another angle turns the axes the branch swings about); pivot = {bone =
+-- {source bones}}: a bone's pivot amid those parts' joints (several parts on
+-- one bone); lean: below. `alive`: the bones effects start from ({bone =
+-- true}). `most`: at most this many polygons.
 function M.convert(mapping, m3, mats3, skel, donor_mmd, tim_entry, target_height, anim_alias, keep, prune, damp, rig, alive, most)
   rig = rig or {}
+  local skel0 = skel
   skel = M.rigged(skel, rig)
   local nb = #skel + 1
   local info = donor_info(donor_mmd)
   local pose1 = start_pose(donor_mmd, info, 0, nb)
+  if rig.hold then pose1 = held_pose(pose1, skel0, skel, nb, rig.hold) end
 
   local o3 = {}
   for b = 1, #m3.bones do o3[b] = { mats3[b][1][4], mats3[b][2][4], mats3[b][3][4] } end
+  local order1 = parents_first(skel, nb)
   local w1 = { [0] = { IDENT4096, { 0, 0, 0 } } }
-  for i = 1, nb - 1 do
+  for _, i in ipairs(order1) do
     local par = skel[i][2]
     local m, t = local_matrix(pose1[i][1], pose1[i][2], pose1[i][3])
     w1[i] = { chain(w1[par][1], w1[par][2], m, t) }
@@ -1286,9 +1345,16 @@ function M.convert(mapping, m3, mats3, skel, donor_mmd, tim_entry, target_height
     pivot[i] = { (x[1] + y[1]) / 2, (x[2] + y[2]) / 2, (x[3] + y[3]) / 2 }
   end
   for i, d in pairs(rig.shift or {}) do pivot[i] = { o1[i][1] + d[1], o1[i][2] + d[2], o1[i][3] + d[3] } end
+  -- `rig.pivot` ({bone = {source bones}}): the pivot of a bone several parts
+  -- ride, at the middle of their joints (each then comes off by half as much)
+  for i, bs in pairs(rig.pivot or {}) do
+    local c = { 0, 0, 0 }
+    for _, b in ipairs(bs) do for k = 1, 3 do c[k] = c[k] + group[b][2][k] / #bs end end
+    pivot[i] = c
+  end
   local new_loc = {}
   w1 = { [0] = { IDENT4096, { 0, 0, 0 } } }
-  for i = 1, nb - 1 do
+  for _, i in ipairs(order1) do
     local par = skel[i][2]
     local sc, rot, loc = pose1[i][1], pose1[i][2], pose1[i][3]
     local pm, pt = w1[par][1], w1[par][2]
@@ -1431,6 +1497,37 @@ function M.convert(mapping, m3, mats3, skel, donor_mmd, tim_entry, target_height
   end
   parts[#parts + 1] = anims:sub(pos + 1)
   anims = table.concat(parts)
+  -- `rig.hold`: in every animation each held bone sits where it was at rest
+  -- on its old parent (pose1, held_pose's; its location only where no part
+  -- sets its pivot) and stays there on its new one: no turning, sliding or
+  -- scaling (damp_anim at 0 over every channel). Not each animation's own
+  -- start: the joints of the parts below it would move from one to the next.
+  if rig.hold then
+    local starts = {}
+    for a = 0, #info.anims do
+      local off = info.anims[a]
+      if off and off ~= 0 then starts[#starts + 1] = off end
+    end
+    local seen = {}
+    for a = 0, #info.anims do
+      local off = info.anims[a]
+      if off and off ~= 0 and not seen[off] then
+        seen[off] = true
+        local p = pose1
+        local step = string.unpack("<I2", anims, off + 1) & 0x8000 ~= 0 and 18 or 12
+        local k, rest = {}, {}
+        for i in pairs(rig.hold) do
+          local at = off + 2 + (i - 1) * step + step - 12
+          local loc = new_loc[i] or p[i][3]
+          anims = anims:sub(1, at) .. string.pack("<i2i2i2i2i2i2", p[i][2][1], p[i][2][2], p[i][2][3], loc[1], loc[2], loc[3]) .. anims:sub(at + 13)
+          k[i], rest[i] = 0, p[i][2]
+        end
+        local stop = #anims
+        for _, o in ipairs(starts) do if o > off and o < stop then stop = o end end
+        anims = damp_anim(anims, off, stop, nb, k, rest, true)
+      end
+    end
+  end
   -- `damp` ({donor bone = k}): those bones' motions damped in every animation
   if damp then
     local rest = {}

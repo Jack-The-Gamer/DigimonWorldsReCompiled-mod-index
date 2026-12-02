@@ -376,7 +376,7 @@ do
         npc_models[b.type] = { size = #npc, slots = mask, data = npc }
         textures[b.type] = tim
         built[b.type] = b
-        if b.rig and b.rig.parents then skeletons[b.type] = convert.rigged(skel, b.rig) end
+        if b.rig and (b.rig.parents or b.rig.hold) then skeletons[b.type] = convert.rigged(skel, b.rig) end
         aliases[b.type] = alias
         -- its chart icon: its sprite's (lib/sprites.lua), else drawn from its model
         local sprite = sprites[b.name]
@@ -782,24 +782,49 @@ local function write_evolution(ctx, t, b)
   end
 end
 
--- The skeletons of their own ({s8 object, s8 parent}[boneCount]), in the file
--- names of types there aren't (tables.STRINGS, 16 bytes each, from the last
--- but one down). Also when a state made before a type had one is loaded
--- (lib/states.lua): its model, when it is loaded next, is built for this one.
-local function write_skeletons(ctx)
-  local types, at = {}, tables.STRINGS + 16 * (tables.CAPACITY - 181)
+-- The skeletons of their own ({s8 object, s8 parent}[boneCount]), together
+-- in room the moved tables leave free (tables.take: nothing older used it;
+-- 0.30.0-0.33.0 kept Armageddemon's in the unused file names of types
+-- 256-258), each 4-byte aligned; types with the same skeleton share one copy.
+-- Placed once, when they are known (place_skeletons); written at setup and
+-- also when a state made before a type had one, or had it elsewhere, is
+-- loaded (lib/states.lua): its model, when it is loaded next, is built for
+-- this one.
+local skeleton_at, skeleton_data = {}, {} -- type -> address; address -> bytes
+local function place_skeletons()
+  local types, by_data, list, size = {}, {}, {}, 0
   for t in pairs(skeletons) do types[#types + 1] = t end
   table.sort(types)
   for _, t in ipairs(types) do
     local sk, bytes = skeletons[t], {}
     for i = 0, #sk do bytes[#bytes + 1] = string.pack("<i1i1", sk[i][1], sk[i][2]) end
     local data = table.concat(bytes)
-    local size = (#data + 15) & ~15
-    at = at - size
-    if at < tables.STRINGS + 16 * (CLONE + 1 - 180) then dwrc.log("no room for type " .. t .. "'s skeleton"); return end
-    ctx:write_bytes(at, data .. string.rep("\0", size - #data))
-    ctx:write32(tables.entry("DIGIMON_SKELETONS", t), at)
+    if not by_data[data] then
+      by_data[data] = size
+      list[#list + 1] = data .. string.rep("\0", ((#data + 3) & ~3) - #data)
+      size = size + #list[#list]
+    end
   end
+  if size == 0 then return end
+  local base, where = tables.take(size, "SKELETONS"), "the moved tables' room"
+  if not base then
+    -- Europe's moved tables fill every free place: the end of the item texts'
+    -- room, past what lib/items.lua writes there (nothing older used it either)
+    local at = (tables.ITEM_TEXT + tables.ITEM_TEXT_SIZE - size) & ~7
+    if at >= tables.ITEM_TEXT + items.text_bytes() then base, where = at, "the end of the item texts' room" end
+  end
+  if not base then dwrc.log(string.format("no room for the skeletons of their own (%d bytes): those Digimon keep their donors'", size)); return end
+  skeleton_data[base] = table.concat(list)
+  for _, t in ipairs(types) do
+    local sk, bytes = skeletons[t], {}
+    for i = 0, #sk do bytes[#bytes + 1] = string.pack("<i1i1", sk[i][1], sk[i][2]) end
+    skeleton_at[t] = base + by_data[table.concat(bytes)]
+  end
+  dwrc.log(string.format("%d skeletons of their own for %d types: %d bytes at %08X (%s)", #list, #types, size, base, where))
+end
+local function write_skeletons(ctx)
+  for at, data in pairs(skeleton_data) do ctx:write_bytes(at, data) end
+  for t, at in pairs(skeleton_at) do ctx:write32(tables.entry("DIGIMON_SKELETONS", t), at) end
 end
 
 local function setup(ctx)
@@ -827,6 +852,20 @@ local function setup(ctx)
     -- Champion's skeleton cares like a Rookie
     if b.raise_from then
       ctx:write_bytes(tables.entry("RAISE_DATA", t), ctx:read_bytes(tables.entry("RAISE_DATA", b.raise_from), 0x1C))
+    end
+    -- Its voice (`voice`, a Digimon World type) in place of the donor's: that
+    -- one's voice bank (DIGIMON_VBALL_SOUND_ID: VBALL.VHB, its cries in battle
+    -- and on the field, also as a wild Digimon or NPC) and, from a type that can
+    -- be a partner (under 66), its class of everyday voice lines (DIGIMON_VLALL_
+    -- SOUND_ID: VLALL.VHB, 16 classes by kind, loaded for the partner); from an
+    -- NPC-only type the donor's class stays. The donor's motions cue notes 53-55
+    -- of the bank (every bank has them but Kabuterimon's and Kuwagamon's, which
+    -- have 56 in place of 55) and 48-52 of the class (all 16 have them).
+    if b.voice then
+      ctx:write8(tables.entry("DIGIMON_VBALL_SOUND_ID", t), ctx:read8(tables.entry("DIGIMON_VBALL_SOUND_ID", b.voice)))
+      if b.voice < 66 then
+        ctx:write8(tables.entry("DIGIMON_VLALL_SOUND_ID", t), ctx:read8(tables.entry("DIGIMON_VLALL_SOUND_ID", b.voice)))
+      end
     end
     local data = tables.entry("DIGIMON_DATA", t)
     write_name(ctx, t, b.name)
@@ -957,13 +996,22 @@ limits.install()
 files.install()
 items.install()
 states.is_item = function(item) return items.items[item] ~= nil end
+place_skeletons()
 states.restore = write_skeletons
-do -- a type with a skeleton of its own still on its donor's
-  local at, theirs
-  for t in pairs(skeletons) do
-    at, theirs = tables.entry("DIGIMON_SKELETONS", t), bin.u32(exe, exe_off(DIGIMON_SKELETONS + 4 * built[t].donor))
+-- A type with a skeleton of its own pointing where an older version left it:
+-- at its donor's (before it had one) or elsewhere in the strings (0.30.0-0.33.0
+-- placed them otherwise). Not any other value: before setup the moved
+-- tables hold whatever was there.
+if next(skeleton_at) then
+  local theirs = {}
+  for t in pairs(skeleton_at) do theirs[t] = bin.u32(exe, exe_off(DIGIMON_SKELETONS + 4 * built[t].donor)) end
+  states.lacks = function(ctx)
+    for t, at in pairs(skeleton_at) do
+      local p = ctx:read32(tables.entry("DIGIMON_SKELETONS", t))
+      if p ~= at and (p == theirs[t] or (p >= tables.STRINGS and p < tables.STRINGS + tables.STRINGS_SIZE)) then return true end
+    end
+    return false
   end
-  if at then states.lacks = function(ctx) return ctx:read32(at) == theirs end end
 end
 walls.install() -- big Digimon near walls
 room.install() -- room to draw (8 MiB)

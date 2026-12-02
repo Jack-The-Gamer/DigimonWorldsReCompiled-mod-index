@@ -79,7 +79,10 @@ M.list = {
     -- closer and moves it left, a larger y moves it down). `view = {x, y, z}`
     -- sets another.
     source = { ["SLES-03936"] = { file = 356, bones = 24, motions = 50 }, ["SLUS-01436"] = { file = 342, bones = 24, motions = 50 }, ["SLPS-03446"] = { file = 342, bones = 24, motions = 50 } }, -- M366GIRU
+    -- Joints (2026-12-01, measured over every motion): the arms hang from Agumon's shoulders (5 / 9),
+    -- whose pivots go on the arms' joints (`rig.centre` with one bone): 12 -> 1
     donor = 3, donor_file = "AGUM.MMD", -- Agumon
+    rig = { centre = { [5] = { 6, 6 }, [9] = { 10, 10 } } },
     -- DW3 bone (1-based) -> { DW1 bone, kind [, DW3 child, DW1 child] }
     mapping = {
       -- hybrid (as WarGrowlmon): arms keep their own stance; thighs turned to the
@@ -387,7 +390,11 @@ M.list = {
     raise_from = 32,
     icon_head = { 3 },         -- Kabuterimon's head bone
     source = { ["SLUS-01032"] = { type = 111, file = "TENT.MMD" } },
+    -- Joints (2026-12-01, measured over every motion): the legs hang from Kabuterimon's abdomen (21), beside the
+    -- body: 107 off. The abdomen is held on the body
     donor = 19, donor_file = "KABU.MMD", -- Kabuterimon
+    voice = 111, -- its voice: Digimon World's own Tentomon's (Kabuterimon's bank has no note 55)
+    rig = { hold = { [21] = 2 } },
     -- DW1 bone -> Kabuterimon bone: shell and body on its body (its walk
     -- nods the head bone hard: on it, the shell rocked), the head on its
     -- head; 2-bone arms and legs on its 3-bone ones (hands, pelvis, wings
@@ -470,7 +477,13 @@ M.list = {
     raise_from = 60,            -- an Ultimate's care (Centarumon is a Champion)
     icon_head = { 4 },
     source = { ["SLES-03936"] = { file = 832, bones = 58, motions = 0 }, ["SLUS-01436"] = { file = 817, bones = 58, motions = 0 }, ["SLPS-03446"] = { file = 817, bones = 58, motions = 0 } }, -- M226OKWA (enemy fighter 0xE2)
+    -- Joints (2026-12-01, measured over every motion): Centarumon's hind body (16) turns apart from its
+    -- front (2), so the hind legs left it by 65; it is held on the front (`rig.hold`:
+    -- rigid where it was at rest), and the hind legs' middle bones (21 / 25, between
+    -- thigh and foot) turn about the feet's joints (they came off by 199)
     donor = 36, donor_file = "CENT.MMD", -- Centarumon
+    voice = 60, -- its voice: HerculesKabuterimon's, an insect's (Kuwagamon's bank has no note 55)
+    rig = { hold = { [16] = 2 }, centre = { [21] = { 22, 22 }, [25] = { 26, 26 } } },
     -- abdomen on the horse body (the front legs' parent), chest on the human
     -- torso; legs and arms keep Okuwamon's own stance (turned to Centarumon's
     -- narrow legs, its splayed legs became one column)
@@ -503,6 +516,7 @@ M.list = {
     icon_head = { 3 },             -- Andromon has no jaw
     source = { ["SLUS-01193"] = { model = 226, anim = 225 }, ["SLPS-02844"] = { model = 226, anim = 225 } }, -- DW2 Digimon 187
     donor = 40, donor_file = "ANDR.MMD", -- Andromon (as Paildramon)
+    voice = 21, -- its voice: Birdramon's, its own line's
     mapping = {
       [1] = { 2, "core" }, [2] = { 2, "follow" }, [3] = { 2, "follow" }, [13] = { 2, "follow" }, [14] = { 2, "follow" }, -- chest, wings
       [4] = { 3, "core" }, [5] = { 3, "follow" }, [6] = { 3, "follow" }, [7] = { 3, "follow" }, [8] = { 3, "follow" }, [9] = { 3, "follow" }, -- head
@@ -536,7 +550,11 @@ M.list = {
       care = 10, weight = 35, discipline = -1, happiness = -1, battles = 15, techs = 28, flags = 0x10 },
     icon_head = { 3, 4 },      -- Tyrannomon's head and jaw
     source = { ["SLES-03936"] = { file = 662, bones = 54, motions = 0 }, ["SLUS-01436"] = { file = 647, bones = 54, motions = 0 }, ["SLPS-03446"] = { file = 647, bones = 54, motions = 0 } }, -- M138DELT (enemy fighter 0x8A)
+    -- Joints (2026-12-01, measured over every motion): both tail halves ride the first tail bone, which turned
+    -- about one half's joint (64 off): its pivot amid both, its motion at 0.6 (20)
     donor = 8, donor_file = "TYRA.MMD", -- Tyrannomon (its fingers and left hand stay empty)
+    rig = { pivot = { [18] = { 21, 24 } } },
+    damp = { [18] = 0.6 },
     -- hybrid: arms keep their own stance (each ends in a head: on a finger,
     -- the hand heads' jaws gaped as Tyrannomon's fingers curl, so they ride
     -- the hand); its two tail halves ride the first tail bone
@@ -579,7 +597,11 @@ M.list = {
     -- panel's title
     view = { -63, 440, -793 },
     source = { ["SLES-03936"] = { file = 1055, bones = 66, motions = 0 }, ["SLUS-01436"] = { file = 1039, bones = 66, motions = 0 }, ["SLPS-03446"] = { file = 1039, bones = 66, motions = 0 } }, -- M237CHMR (enemy fighter 0xED)
+    -- Joints (2026-12-01, measured over every motion): its root rides MetalGreymon's hips (18), beside the chest
+    -- (65 off): held on the chest. Two parts on each cannon bone (15 / 17) share its
+    -- pivot at the middle of their joints (`rig.pivot`)
     donor = 12, donor_file = "MTGR.MMD", -- MetalGreymon
+    rig = { hold = { [18] = 2 }, pivot = { [15] = { 25, 27 }, [17] = { 26, 28 } } },
     -- 18 palettes, merged to 16 (lib/convert.lua). Its forward (Kabuterimon)
     -- claws ride MetalGreymon's arms, the raised (Devimon) arms the chest (on
     -- the arms they flailed as it walked), both wing pairs the wing bones.
@@ -625,7 +647,11 @@ M.list = {
     -- place on screen
     view = { -709, 590, 500 },
     source = { ["SLUS-01032"] = { type = 115, file = "MUGE.MMD" } },
+    -- Joints (2026-12-01, measured over every motion): three claws on the hand (13) share its pivot amid their
+    -- joints: 48 -> 26 of 650
     donor = 12, donor_file = "MTGR.MMD", -- MetalGreymon
+    voice = 115, -- its voice: Digimon World's own Machinedramon's (Megadramon's bank)
+    rig = { pivot = { [13] = { 19, 20, 21 } } },
     -- DW1 bone -> MetalGreymon bone (bone 1, the root, has no mesh)
     mapping = {
       [1] = { 2, "core" }, [2] = { 2, "follow" }, [3] = { 2, "follow" },                         -- root, waist, chest
@@ -745,7 +771,11 @@ M.list = {
       care = 15, weight = 30, discipline = -1, happiness = -1, battles = -1, techs = 25, flags = 0x10 },
     icon_head = { 4, 5 },      -- Shellmon's head and jaw
     source = { ["SLES-03936"] = { file = 666, bones = 30, motions = 0 }, ["SLUS-01436"] = { file = 651, bones = 30, motions = 0 }, ["SLPS-03446"] = { file = 651, bones = 30, motions = 0 } }, -- M139RARE (enemy fighter 0x8B)
+    -- Joints (2026-12-01, measured over every motion): the head hung from Shellmon's neck (3), which turned
+    -- about its own pivot: on the head's joint, 68 -> 1
     donor = 35, donor_file = "SHEL.MMD", -- Shellmon: both sit on the ground propped on two clawed arms
+    voice = 11, -- its voice: Numemon's, a sludge Digimon's
+    rig = { centre = { [3] = { 4, 4 } } },
     -- its slime base and front lip on the shell, its upper body on Shellmon's
     -- body, head and jaw on head and jaw, its arms on Shellmon's arms in
     -- their own stance; Shellmon's neck (3) stays empty
@@ -849,6 +879,7 @@ M.list = {
     view = { 52, 432, -1024 },
     source = { ["SLES-03936"] = { file = 1112, bones = 1, motions = 0 }, ["SLUS-01436"] = { file = 1096, bones = 1, motions = 0 }, ["SLPS-03446"] = { file = 1096, bones = 1, motions = 0 } }, -- M375TAOM (partner)
     donor = 40, donor_file = "ANDR.MMD", -- Andromon: upright, arms hanging at its sides
+    voice = 20, -- its voice: Angemon's, as Sakuyamon (Andromon's is a machine's)
     -- shoulder pads and upper sleeves on the upper arms; its brush tail and
     -- robe flaps on the hips; its brush (28, hidden at rest) left out
     mapping = {
@@ -916,6 +947,7 @@ M.list = {
     icon_head = { 3, 4 },        -- Leomon's head and jaw
     source = { ["SLUS-01193"] = { model = 183, anim = 181 }, ["SLPS-02844"] = { model = 183, anim = 181 } }, -- DW2 Digimon 183
     donor = 48, donor_file = "LEOM.MMD", -- Leomon: a boxing crouch on four-bone legs
+    voice = 22, -- its voice: Garurumon's (Digimon World's own WereGarurumon has none)
     -- hybrid legs; its arms turned to Leomon's (upper arm and forearm keeping
     -- their roll, hands their own): in its own guard stance the raised right
     -- forearm jutted out sideways through Leomon's run. Leomon's tail (12-14)
@@ -984,6 +1016,7 @@ M.list = {
     -- Garurumon. Unimon's gallop looked good too, but its finisher slot (0x54
     -- Aerial Attack) dealt no damage on SaberLeomon (not understood yet)
     donor = 22, donor_file = "GARU.MMD",
+    voice = 48, -- its voice: Leomon's
     -- hybrid; its tail on Garurumon's three tail bones
     mapping = {
       [1] = { 2, "core" }, [2] = { 3, "core" }, [3] = { 4, "core" }, [4] = { 5, "core" },    -- body, neck, head + mane, jaw
@@ -1018,6 +1051,7 @@ M.list = {
     rest_anim = 0x24,
     source = { ["SLUS-01032"] = { type = 80, file = "GOBR.MMD" } },
     donor = 34, donor_file = "OGRE.MMD", -- Ogremon: the same club, carried the same way
+    voice = 80, -- its voice: Digimon World's own Goburimon's
     -- hybrid; arms turned to Ogremon's (upper arm and forearm keeping their
     -- roll), hands their own; bones without a mesh ride their parent
     mapping = {
@@ -1044,7 +1078,10 @@ M.list = {
       care = 0, weight = 30, discipline = -1, happiness = -1, battles = -1, techs = -1, flags = 0 },
     icon_head = { 3, 4 },        -- Gabumon's head and jaw
     source = { ["SLUS-01032"] = { type = 68, file = "GOTU.MMD" } },
+    -- Joints (2026-12-01, measured over every motion): shoulder pivots on the arms' joints, as Guilmon's: 21 -> 10
     donor = 17, donor_file = "GABU.MMD", -- Gabumon: Agumon's and Gabumon's bone layout
+    voice = 68, -- its voice: Digimon World's own Gotsumon's
+    rig = { centre = { [5] = { 6, 6 }, [9] = { 10, 10 } } },
     -- bone for bone, hybrid; bones without a mesh ride their parent
     mapping = {
       [1] = { 2, "core" }, [2] = { 2, "follow" }, [3] = { 3, "core" }, [4] = { 4, "core" },          -- root, torso, head, jaw
@@ -1122,6 +1159,7 @@ M.list = {
     icon_head = { 2 },           -- all of it is on Giromon's body
     source = { ["SLUS-01032"] = { type = 76, file = "TANK.MMD" } },
     donor = 41, donor_file = "GIRO.MMD", -- Giromon: glides without steps, as a tank does
+    voice = 76, -- its voice: Digimon World's own Tankmon's
     -- hull, treads, torso and head one body on Giromon's; its arms on Giromon's
     mapping = {
       [1] = { 2, "core" }, [2] = { 2, "follow" }, [3] = { 2, "follow" }, [4] = { 2, "follow" }, [5] = { 2, "follow" }, [6] = { 2, "follow" }, -- hull, torso, head, cannon
@@ -1149,7 +1187,12 @@ M.list = {
     -- straightened, it walks facing forward
     rest_rot = { [1] = { 0, 0, 0 }, [3] = { 7, 0, 4 } },
     source = { ["SLUS-01032"] = { type = 70, file = "WARU.MMD" } },
+    -- Joints (2026-12-01, measured over every motion): the legs hang from Monzaemon's hips (9), apart from
+    -- the body (159 off): held on the body; thigh and arm bones without a part (10 / 12,
+    -- 5 / 7) turn about the joints of the parts below them
     donor = 14, donor_file = "MONZ.MMD", -- Monzaemon
+    voice = 70, -- its voice: Digimon World's own WaruMonzaemon's
+    rig = { hold = { [9] = 2 }, centre = { [10] = { 11, 11 }, [12] = { 13, 13 }, [5] = { 6, 6 }, [7] = { 8, 8 } } },
     mapping = {
       [1] = { 2, "core" }, [2] = { 2, "follow" }, [3] = { 4, "core" }, [4] = { 2, "follow" }, [5] = { 2, "follow" }, -- root, body, head, back piece
       [6] = { 6, "core" }, [7] = { 6, "follow" }, [8] = { 6, "follow" }, [9] = { 8, "core" },   -- claw arm (+x), arm (-x)
@@ -1174,11 +1217,13 @@ M.list = {
       care = 15, weight = 35, discipline = -1, happiness = -1, battles = 30, techs = -1, flags = 0 },
     icon_head = { 3, 4 },        -- Tyrannomon's head and jaw
     source = { ["SLUS-01193"] = { model = 1829, anim = 1832 }, ["SLPS-02844"] = { model = 1829, anim = 1832 } }, -- DW2 Digimon 133
+    -- Joints (2026-12-01, measured over every motion): each arm's claw hangs from the forearm, so it rides the
+    -- forearm, not the hand (102 off)
     donor = 8, donor_file = "TYRA.MMD", -- Tyrannomon
     mapping = {
       [1] = { 2, "core" }, [20] = { 3, "core" }, [21] = { 4, "core" },                          -- chest, head, jaw
-      [16] = { 5, "limb", 17, 6, true }, [17] = { 6, "limb", 18, 7, true }, [18] = { 7, "core" }, [19] = { 7, "follow" },     -- arm (+x), claws
-      [12] = { 11, "limb", 13, 12, true }, [13] = { 12, "limb", 14, 13, true }, [14] = { 13, "core" }, [15] = { 13, "follow" }, -- arm (-x), claws
+      [16] = { 5, "limb", 17, 6, true }, [17] = { 6, "limb", 18, 7, true }, [18] = { 7, "core" }, [19] = { 6, "follow" },     -- arm (+x), claws
+      [12] = { 11, "limb", 13, 12, true }, [13] = { 12, "limb", 14, 13, true }, [14] = { 13, "core" }, [15] = { 12, "follow" }, -- arm (-x), claws
       [2] = { 17, "core" }, [3] = { 18, "core" }, [4] = { 19, "core" }, [5] = { 20, "core" },  -- hips, tail
       [6] = { 21, "limb", 7, 22, true }, [7] = { 22, "leaf" }, [8] = { 23, "core" },           -- leg (+x)
       [9] = { 24, "limb", 10, 25, true }, [10] = { 25, "leaf" }, [11] = { 26, "core" },        -- leg (-x)
@@ -1234,7 +1279,10 @@ M.list = {
     view = { -200, 408, -472 },  -- 480 tall: back by its height over Tyrannomon's
     icon_head = { 3, 4 },
     source = { ["SLES-03936"] = { file = 917, bones = 50, motions = 0 }, ["SLUS-01436"] = { file = 901, bones = 50, motions = 0 }, ["SLPS-03446"] = { file = 901, bones = 50, motions = 0 } }, -- M140MTRN (enemy fighter 0x8C)
+    -- Joints (2026-12-01, measured over every motion): its claws ride Tyrannomon's fingers on the hand (7 / 13),
+    -- which turned them off the forearm by up to 124: the hands hold still
     donor = 8, donor_file = "TYRA.MMD", -- Tyrannomon
+    damp = { [7] = 0, [13] = 0 },
     -- two-bone arms (shoulder, forearm), their three claws on Tyrannomon's
     -- fingers; the cable on its chest
     mapping = {
@@ -1302,6 +1350,7 @@ M.list = {
     -- Ogremon: upright as it stands (on Etemon's crouch its long legs bent
     -- double and a foot left the ground)
     donor = 34, donor_file = "OGRE.MMD",
+    voice = 42, -- its voice: Etemon's
     -- hybrid; its cape on the chest, its mouth on the jaw, toes with the
     -- feet; arms turned to Ogremon's (upper arm and forearm keeping their
     -- roll), hands their own
@@ -1339,7 +1388,10 @@ M.list = {
     view = { 200, 330, -1300 },
     icon_head = { 4, 5 },        -- Etemon's head and jaw
     source = { ["SLES-03936"] = { file = 727, bones = 44, motions = 0 }, ["SLUS-01436"] = { file = 712, bones = 44, motions = 0 }, ["SLPS-03446"] = { file = 712, bones = 44, motions = 0 } }, -- M065MTET (enemy fighter 0x41)
+    -- Joints (2026-12-01, measured over every motion): bones without a part between a part and the one it
+    -- joins (10, 3, 15) turn about that joint: 22 -> 10
     donor = 42, donor_file = "ETEM.MMD", -- Etemon
+    rig = { centre = { [10] = { 11, 11 }, [3] = { 4, 4 }, [15] = { 16, 16 } } },
     -- hybrid; its tail on Etemon's, toes with the feet; arms turned to
     -- Etemon's (in its own raised guard a fist rose over its head through
     -- Etemon's run)
@@ -1373,7 +1425,11 @@ M.list = {
     source = { ["SLES-03936"] = { file = 504, bones = 74, motions = 0 }, ["SLUS-01436"] = { file = 489, bones = 74, motions = 0 }, ["SLPS-03446"] = { file = 489, bones = 74, motions = 0 } }, -- M175KRSR (enemy fighter 0xAF)
     -- Kabuterimon: it hovers as Chrysalimon does, and its four arms and two
     -- legs carry the six tentacles
+    -- Joints (2026-12-01, measured over every motion): Kabuterimon's abdomen (21) hangs from the root beside
+    -- the body: the parts on it came off by up to 123. Held on the body
     donor = 19, donor_file = "KABU.MMD",
+    voice = 32, -- its voice: Kunemon's, a larva's (Kabuterimon's bank has no note 55)
+    rig = { hold = { [21] = 2 } },
     -- pod and crest on the body, tail on the pelvis; the top tentacles on the
     -- upper arms, the middle ones on the lower arms, the lowest on the legs,
     -- each tentacle's last two bones with its third (own stance: they sway)
@@ -1412,14 +1468,18 @@ M.list = {
     -- legs on the rear ones), those thighs' motions damped to 0.3 (`damp`:
     -- at full swing its long legs threw their feet up to 180 into the air
     -- and sank into the ground; damped they lift about a step, ~60)
+    -- Joints (2026-12-01, measured over every motion): as Armageddemon's rig: the middle legs on the shins
+    -- (8 / 11, damped as the thighs), the girdles on the body pivoting on the line
+    -- through the hips, `lean`. Two legs a side on one thigh came off by up to 150
     donor = 47, donor_file = "MONO.MMD",
-    damp = { [7] = 0.3, [10] = 0.3, [18] = 0.3, [21] = 0.3 },
+    damp = { [7] = 0.3, [8] = 0.3, [10] = 0.3, [11] = 0.3, [18] = 0.3, [21] = 0.3 },
+    rig = { parents = { [8] = 2, [11] = 2, [17] = 2 }, centre = { [6] = { 7, 10 }, [17] = { 18, 21 } }, lean = true },
     mapping = {
       [1] = { 2, "core" }, [25] = { 2, "follow" },                                               -- body (two halves)
       [5] = { 3, "core" }, [6] = { 3, "follow" }, [7] = { 4, "core" }, [8] = { 5, "core" },       -- neck, head, jaw
-      [13] = { 7, "core" }, [14] = { 7, "follow" }, [15] = { 7, "follow" },                       -- front leg (+x)
+      [13] = { 8, "core" }, [14] = { 8, "follow" }, [15] = { 8, "follow" },                       -- front leg (+x)
       [10] = { 7, "core" }, [11] = { 7, "follow" }, [12] = { 7, "follow" },                       -- middle leg (+x)
-      [22] = { 10, "core" }, [23] = { 10, "follow" }, [24] = { 10, "follow" },                    -- front leg (-x)
+      [22] = { 11, "core" }, [23] = { 11, "follow" }, [24] = { 11, "follow" },                    -- front leg (-x)
       [16] = { 10, "core" }, [17] = { 10, "follow" }, [18] = { 10, "follow" },                    -- middle leg (-x)
       [2] = { 18, "core" }, [3] = { 18, "follow" }, [4] = { 18, "follow" },                       -- rear leg (+x)
       [19] = { 21, "core" }, [20] = { 21, "follow" }, [21] = { 21, "follow" },                    -- rear leg (-x)
@@ -1492,7 +1552,7 @@ M.list = {
     -- Its lunge then carries it 0.3 as far.
     finisher = { name = "Dimension Scissor", from = 0x56, stats = 0x3E, power = 280, effect = 0x64, origin = { 4, -52, 0, -348 },
       motion = { file = "KUWA.MMD", type = 51, anim = 0x38, travel = 0.3,
-        from = { [1] = 1, [2] = 23, [16] = 23, [3] = 2, [4] = 3, [5] = 7, [6] = 8, [7] = 9, [8] = 10, [9] = 11,
+        from = { [1] = 1, [2] = 23, [16] = 23, [4] = 3, [5] = 7, [6] = 8, [7] = 9, [8] = 10, [9] = 11,
           [10] = 24, [11] = 25, [12] = 26, [13] = 27, [14] = 28, [15] = 29 } } },
     gains = { 8000, 5000, 900, 700, 700, 500 },
     -- HP 700, MP 400, Offense 800, Defense 600, Speed 600, at most 10 care
@@ -1509,10 +1569,16 @@ M.list = {
     -- stance, their motions damped to 0.35 and the bodies' (root, horse
     -- body, hind body) to 0.3: in full, Centarumon's gallop pitched its long
     -- splayed legs 250 into the air and sank it 200 into the ground
+    -- Joints (2026-12-01, measured over every motion): head and arms hang from Centarumon's chest (3), whose
+    -- pivot is on the wings' joint: they came off by up to 403. The chest holds still
+    -- (damp 0; its finisher's Kuwagamon motion leaves it out too) and the hind legs'
+    -- middle bones turn about the feet's joints (50 -> 0)
     donor = 36, donor_file = "CENT.MMD",
+    voice = 60, -- its voice: HerculesKabuterimon's, an insect's
     damp = { [10] = 0.35, [11] = 0.35, [12] = 0.35, [13] = 0.35, [14] = 0.35, [15] = 0.35,
       [19] = 0.35, [20] = 0.35, [21] = 0.35, [22] = 0.35, [23] = 0.35, [24] = 0.35, [25] = 0.35, [26] = 0.35,
-      [1] = 0.3, [2] = 0.3, [16] = 0.3 },
+      [1] = 0.3, [2] = 0.3, [16] = 0.3, [3] = 0 },
+    rig = { centre = { [21] = { 22, 22 }, [25] = { 26, 26 } } },
     mapping = {
       [8] = { 2, "core" }, [1] = { 16, "core" },                                                  -- body, hips
       [23] = { 3, "core" }, [24] = { 3, "follow" }, [25] = { 3, "follow" }, [26] = { 3, "follow" }, -- wings
@@ -1543,7 +1609,13 @@ M.list = {
     source = { ["SLES-03936"] = { file = 1335, bones = 42, motions = 0 }, ["SLUS-01436"] = { file = 1319, bones = 42, motions = 0 }, ["SLPS-03446"] = { file = 1319, bones = 42, motions = 0 } }, -- M143CLOK (enemy fighter 0x8F)
     -- Mamemon: a round body on short legs, big fists. Head, hat, the small
     -- arms holding its key and the wind-up key on its back go with the body
+    -- Joints (2026-12-01, measured over every motion): Mamemon's ball body (10) turned apart from the shoulders
+    -- (2 / 6, off the root): the big arms came off by up to 138. The body holds still on
+    -- the root (it still moves with it); shoulder and hip bones turn about the joints
     donor = 13, donor_file = "MAME.MMD",
+    voice = 27, -- its voice: MetalMamemon's, a machine's
+    rig = { centre = { [2] = { 3, 3 }, [6] = { 7, 7 }, [11] = { 12, 12 }, [15] = { 16, 16 } } },
+    damp = { [10] = 0 },
     mapping = {
       [1] = { 10, "core" }, [12] = { 10, "follow" }, [13] = { 10, "follow" }, [20] = { 10, "follow" },   -- body, head, hat, key
       [14] = { 10, "follow" }, [15] = { 10, "follow" }, [16] = { 10, "follow" },                      -- small arm (-x)
@@ -1575,6 +1647,7 @@ M.list = {
     -- the fists a little into the ground as on DW2003, and Ogremon's chest
     -- and shoulders swing at half (in full they drove the fists 100 into it)
     donor = 34, donor_file = "OGRE.MMD", float = -12,
+    voice = 23, -- its voice: Frigimon's, as Digimon World's own Rockmon
     damp = { [2] = 0.5, [5] = 0.5, [8] = 0.5 },
     mapping = {
       [1] = { 2, "core" }, [8] = { 3, "core" }, [9] = { 4, "core" }, [10] = { 11, "core" },         -- body, head, jaw, hips
@@ -1604,8 +1677,15 @@ M.list = {
     -- Monochromon: four short legs, hybrid; neck and head on its neck and
     -- head. The stub tail is fixed to the shell: on Monochromon's tail (off
     -- its hips, which tilt apart from its body) it stood off the shell and
-    -- dropped away through the idle
+    -- dropped away through the idle. A skeleton of its own (`rig`, as
+    -- Armageddemon's): the rear legs' girdle (17) hangs from the body, not
+    -- the hips, and each girdle's pivot is on the line through its thighs;
+    -- `lean` drops the bones' slides. On Monochromon's the legs came off the
+    -- shell by up to 260 of its 380 height (motions 0x09, 0x29, 0x2F; the
+    -- player saw them part when it was beaten), 53 in the idle; now 0 in
+    -- the game's own bone matrices, every motion
     donor = 47, donor_file = "MONO.MMD",
+    rig = { parents = { [17] = 2 }, centre = { [6] = { 7, 10 }, [17] = { 18, 21 } }, lean = true },
     mapping = {
       [1] = { 2, "core" }, [17] = { 3, "core" }, [18] = { 3, "follow" }, [19] = { 4, "core" }, [20] = { 4, "follow" }, -- shell, neck, head
       [14] = { 2, "follow" }, [15] = { 2, "follow" }, [16] = { 2, "follow" },                         -- tail
@@ -1702,9 +1782,11 @@ M.list = {
     -- Angemon: it carries a staff in the same hand. Chest, head and hat on
     -- Angemon's head (they stay upright through the walk; on the chest the
     -- hat tipped forward), collar and cape with the chest, legs hybrid
+    -- Joints (2026-12-01, measured over every motion): the collar hangs from the chest, so it rides the head
+    -- bone with it (21 off on the waist)
     donor = 20, donor_file = "ANGE.MMD",
     mapping = {
-      [1] = { 2, "core" }, [2] = { 3, "core" }, [3] = { 2, "follow" }, [4] = { 2, "follow" },        -- waist, chest/head/hat, collar
+      [1] = { 2, "core" }, [2] = { 3, "core" }, [3] = { 3, "follow" }, [4] = { 3, "follow" },        -- waist, chest/head/hat, collar
       [11] = { 2, "follow" }, [12] = { 2, "follow" },                                              -- cape
       [5] = { 4, "core" }, [6] = { 5, "core" }, [7] = { 6, "core" },                                -- arm (+x)
       [8] = { 7, "core" }, [9] = { 8, "core" }, [10] = { 9, "core" },                               -- arm (-x), staff
@@ -1858,11 +1940,13 @@ M.list = {
     source = { ["SLES-03936"] = { file = 691, bones = 68, motions = 0 }, ["SLUS-01436"] = { file = 676, bones = 68, motions = 0 }, ["SLPS-03446"] = { file = 676, bones = 68, motions = 0 } }, -- M234ANGW (partner fighter 0xEA)
     -- Angemon: its eight wings on Angemon's wing bones, its sash with the
     -- chest, legs hybrid and damped (as MagnaAngemon's)
+    -- Joints (2026-12-01, measured over every motion): two parts hanging from the forearm ride it, not the hand
+    -- (29 off)
     donor = 20, donor_file = "ANGE.MMD",
     damp = { [19] = 0.6, [20] = 0.6, [21] = 0.6, [22] = 0.6, [23] = 0.6, [24] = 0.6 },
     mapping = {
       [10] = { 2, "core" }, [11] = { 3, "core" }, [12] = { 3, "follow" }, [13] = { 3, "follow" }, [1] = { 18, "core" }, -- torso, head, hips
-      [14] = { 4, "core" }, [15] = { 5, "core" }, [16] = { 6, "core" }, [17] = { 6, "follow" }, [18] = { 6, "follow" }, -- arm (+x)
+      [14] = { 4, "core" }, [15] = { 5, "core" }, [16] = { 6, "core" }, [17] = { 5, "follow" }, [18] = { 5, "follow" }, -- arm (+x)
       [19] = { 7, "core" }, [20] = { 8, "core" }, [21] = { 9, "core" },                             -- arm (-x)
       [22] = { 2, "follow" }, [23] = { 2, "follow" }, [24] = { 2, "follow" }, [25] = { 2, "follow" }, -- sash
       [26] = { 10, "core" }, [27] = { 11, "core" }, [28] = { 14, "core" }, [29] = { 15, "core" },   -- wings (+x)
@@ -1900,6 +1984,7 @@ M.list = {
     -- the walk): its wing capes on Angemon's upper wings, legs hybrid and
     -- damped (as MagnaAngemon's)
     donor = 20, donor_file = "ANGE.MMD",
+    voice = 6, -- its voice: Devimon's
     damp = { [19] = 0.6, [20] = 0.6, [21] = 0.6, [22] = 0.6, [23] = 0.6, [24] = 0.6 },
     mapping = {
       [10] = { 2, "core" }, [18] = { 3, "core" }, [19] = { 3, "follow" }, [20] = { 3, "follow" }, [1] = { 18, "core" }, -- torso, head, hips
@@ -2005,6 +2090,7 @@ M.list = {
     -- narrow legs (hybrid) its feet pinched together, the rear ones touching.
     -- Wings and shoulder blades with the body
     donor = 22, donor_file = "GARU.MMD",
+    voice = 5, -- its voice: Greymon's
     damp = { [7] = 0.6, [8] = 0.6, [9] = 0.6, [11] = 0.6, [12] = 0.6, [13] = 0.6,
       [19] = 0.6, [20] = 0.6, [21] = 0.6, [23] = 0.6, [24] = 0.6, [25] = 0.6 },
     mapping = {
@@ -2039,6 +2125,7 @@ M.list = {
     -- stance, their motions damped to 0.5 (turned, and in full, its feet
     -- floated at rest and kicked high); shield and flaps with chest and hips
     donor = 40, donor_file = "ANDR.MMD",
+    voice = 5, -- its voice: Greymon's (Andromon's is a machine's)
     damp = { [14] = 0.5, [15] = 0.5, [16] = 0.5, [18] = 0.5, [19] = 0.5, [20] = 0.5 },
     mapping = {
       [13] = { 2, "core" }, [14] = { 2, "follow" }, [17] = { 2, "follow" }, [15] = { 2, "follow" }, [16] = { 3, "core" }, -- chest, shield, neck, head
@@ -2111,6 +2198,7 @@ M.list = {
     -- thighs, bodies and wings damped (at full swing its front feet went
     -- 350 into the ground and 470 above it; damped within -41..75)
     donor = 33, donor_file = "UNIM.MMD",
+    voice = 5, -- its voice: Greymon's, a dragon's (Unimon's neighed)
     damp = { [8] = 0.3, [12] = 0.3, [17] = 0.3, [21] = 0.3, [2] = 0.3, [16] = 0.3, [6] = 0.5, [7] = 0.5 },
     mapping = {
       [1] = { 2, "core" }, [2] = { 3, "core" }, [3] = { 4, "core" }, [4] = { 5, "core" },           -- body, neck, head, jaw
@@ -2178,9 +2266,13 @@ M.list = {
     -- Monochromon (Garurumon crouched it): trunk and ears with the head,
     -- mouth on the jaw. Legs in their own stance (hybrid set the feet in
     -- under the body), damped to 0.6 for a heavier tread
+    -- Joints (2026-12-01, measured over every motion): Monochromon's girdles turn and slide its thighs off the
+    -- body by up to 85: each thigh hangs straight from the body (front) or the hips
+    -- (rear, where its root is), and `lean` drops the slides (as Tortomon)
     donor = 47, donor_file = "MONO.MMD",
     damp = { [7] = 0.6, [8] = 0.6, [9] = 0.6, [10] = 0.6, [11] = 0.6, [12] = 0.6,
       [18] = 0.6, [19] = 0.6, [20] = 0.6, [21] = 0.6, [22] = 0.6, [23] = 0.6 },
+    rig = { parents = { [7] = 2, [10] = 2, [18] = 13, [21] = 13 }, lean = true },
     mapping = {
       [12] = { 2, "core" }, [1] = { 13, "core" },                                                   -- body, hips
       [8] = { 14, "core" }, [9] = { 15, "core" }, [10] = { 16, "core" }, [11] = { 16, "follow" },   -- tail
@@ -2250,9 +2342,14 @@ M.list = {
     icon_head = { 4 },           -- Monochromon's head
     source = { ["SLES-03936"] = { file = 775, bones = 54, motions = 0 }, ["SLUS-01436"] = { file = 760, bones = 54, motions = 0 }, ["SLPS-03446"] = { file = 760, bones = 54, motions = 0 } }, -- M215SMAN (enemy fighter 0xD7)
     -- Monochromon, as Mammothmon: legs in their own stance, damped to 0.6
+    -- Joints (2026-12-01, measured over every motion): Monochromon's girdles turn and slide its thighs off the
+    -- body by up to 85: each thigh hangs straight from the body (front) or the hips
+    -- (rear, where its root is), and `lean` drops the slides (as Tortomon)
     donor = 47, donor_file = "MONO.MMD",
+    voice = 26, -- its voice: SkullGreymon's
     damp = { [7] = 0.6, [8] = 0.6, [9] = 0.6, [10] = 0.6, [11] = 0.6, [12] = 0.6,
       [18] = 0.6, [19] = 0.6, [20] = 0.6, [21] = 0.6, [22] = 0.6, [23] = 0.6 },
+    rig = { parents = { [7] = 2, [10] = 2, [18] = 13, [21] = 13 }, lean = true },
     mapping = {
       [1] = { 2, "core" }, [16] = { 13, "core" },                                                   -- body, hips
       [23] = { 14, "core" }, [24] = { 15, "core" }, [25] = { 16, "core" }, [26] = { 16, "follow" }, -- tail
@@ -2284,7 +2381,14 @@ M.list = {
     -- Ogremon: its long arms hang as Ogremon's do (Mojyamon and Frigimon
     -- flung them out, Monzaemon tipped it over). Its six roots are rigid,
     -- each side's three on that side's thigh
+    -- Joints (2026-12-01, measured over every motion): three roots on each thigh turned about one root's joint,
+    -- and the hips (11) turn apart from the trunk: up to 245 off. Hips held on the trunk,
+    -- each thigh's pivot amid its roots' joints and its motion at 0.3 (up to 38 in some
+    -- motions, 1 in the idle and walk)
     donor = 34, donor_file = "OGRE.MMD",
+    voice = 25, -- its voice: Vegiemon's, as Digimon World's own Weedmon
+    rig = { hold = { [11] = 2 }, pivot = { [12] = { 4, 18, 21 }, [15] = { 7, 10, 15 } } },
+    damp = { [12] = 0.3, [15] = 0.3 },
     mapping = {
       [1] = { 2, "core" },                                                                          -- trunk
       [2] = { 5, "core" }, [3] = { 6, "core" },                                                     -- arm (+x)
@@ -2316,6 +2420,7 @@ M.list = {
     -- Mojyamon's walk was looser); eyes, spines and crown with the body,
     -- hybrid legs
     donor = 23, donor_file = "YUKI.MMD",
+    voice = 46, -- its voice: Palmon's, its own line's
     mapping = {
       [1] = { 2, "core" }, [6] = { 2, "follow" }, [7] = { 2, "follow" }, [8] = { 2, "follow" }, [9] = { 2, "follow" }, -- body, eyes, spines, crown
       [2] = { 5, "core" }, [3] = { 6, "core" },                                                     -- arm (+x)
@@ -2350,7 +2455,14 @@ M.list = {
     -- and Frigimon tipped the crown about, Vegiemon hops); the crown with the
     -- trunk, each side's three branch arms on that side's arm, the eight
     -- roots rigid on the legs
+    -- Joints (2026-12-01, measured over every motion): three branches on each arm bone turned about one branch's
+    -- joint, and the arms hang from Centarumon's chest (3): up to 224 off. The chest
+    -- holds still, each arm bone's pivot amid its branches' joints and its motion at
+    -- 0.3 (up to 67 in its techniques, 1 to 6 in the idle and walk)
     donor = 36, donor_file = "CENT.MMD",
+    voice = 25, -- its voice: Vegiemon's, a plant's (the Misty Trees Cherrymon has none)
+    rig = { pivot = { [5] = { 3, 6, 9 }, [6] = { 4, 7, 10 }, [8] = { 12, 15, 18 }, [9] = { 13, 16, 19 } } },
+    damp = { [3] = 0, [5] = 0.3, [6] = 0.3, [8] = 0.3, [9] = 0.3 },
     mapping = {
       [1] = { 2, "core" }, [2] = { 2, "follow" },                                                   -- trunk, crown
       [3] = { 5, "core" }, [4] = { 6, "core" }, [5] = { 6, "follow" },                              -- branch arms (+x)
@@ -2397,6 +2509,9 @@ M.list = {
     -- it takes its sprite's (`own_flat`).
     option_off = { option = "new_cherrymon", with = {
       game = "dw1", npc = false, own_flat = false,
+      -- the same pivots, for its parts; its back roots ride the hind legs, which hang
+      -- from Centarumon's hind body (16), apart from the trunk (164 off): held on it
+      rig = { hold = { [16] = 2 }, pivot = { [5] = { 9, 15 }, [6] = { 10, 16 }, [8] = { 6, 12 }, [9] = { 7, 13 } } },
       source = { ["SLUS-01032"] = { type = 121, file = "JURE.MMD" } },
       mapping = {
         [1] = { 2, "core" },                                                                        -- the body bone (no mesh; every part hangs on it)
@@ -2428,8 +2543,13 @@ M.list = {
     source = { ["SLUS-01193"] = { model = 117, anim = 30 }, ["SLPS-02844"] = { model = 117, anim = 30 } }, -- DW2 Digimon 186
     -- Angemon, as the angels: its four petal wings on Angemon's wings,
     -- legs hybrid and damped
+    -- Joints (2026-12-01, measured over every motion): the petals around its head rode Angemon's wings and arms
+    -- (10 / 12 / 15 / 17, off the body), so the head's turns left them by 62: they hang
+    -- from the head (3) instead (their motions about axes 28 degrees off)
     donor = 20, donor_file = "ANGE.MMD",
+    voice = 46, -- its voice: Palmon's, its own line's
     damp = { [19] = 0.6, [20] = 0.6, [21] = 0.6, [22] = 0.6, [23] = 0.6, [24] = 0.6 },
+    rig = { parents = { [10] = 3, [12] = 3, [15] = 3, [17] = 3 } },
     mapping = {
       [1] = { 2, "core" }, [2] = { 3, "core" }, [13] = { 18, "core" },                              -- body, head, hips
       [6] = { 10, "core" }, [5] = { 15, "core" }, [4] = { 12, "core" }, [3] = { 17, "core" },       -- wings (+x, -x)
@@ -2461,13 +2581,16 @@ M.list = {
     -- Angemon, as the angels: cape and shoulders with the chest, hair and
     -- petals with the head, the whip in its right hand; legs hybrid and
     -- damped
+    -- Joints (2026-12-01, measured over every motion): the petals hang from the torso and the stem from the
+    -- forearm, so they ride those (on the head and hand they came off by 51 / 72)
     donor = 20, donor_file = "ANGE.MMD",
+    voice = 46, -- its voice: Palmon's, its own line's
     damp = { [19] = 0.6, [20] = 0.6, [21] = 0.6, [22] = 0.6, [23] = 0.6, [24] = 0.6 },
     mapping = {
       [1] = { 18, "core" }, [10] = { 2, "core" }, [25] = { 2, "follow" }, [26] = { 2, "follow" },   -- hips, torso, cape
       [21] = { 3, "core" }, [22] = { 3, "follow" }, [23] = { 3, "follow" }, [24] = { 3, "follow" }, -- head, hair
-      [27] = { 3, "follow" }, [28] = { 3, "follow" }, [29] = { 3, "follow" }, [30] = { 3, "follow" }, [31] = { 3, "follow" }, [32] = { 3, "follow" }, -- petals
-      [11] = { 2, "follow" }, [12] = { 7, "core" }, [13] = { 8, "core" }, [14] = { 9, "follow" },   -- arm (-x), its stem
+      [27] = { 2, "follow" }, [28] = { 2, "follow" }, [29] = { 2, "follow" }, [30] = { 2, "follow" }, [31] = { 2, "follow" }, [32] = { 2, "follow" }, -- petals
+      [11] = { 2, "follow" }, [12] = { 7, "core" }, [13] = { 8, "core" }, [14] = { 8, "follow" },   -- arm (-x), its stem
       [15] = { 2, "follow" }, [16] = { 4, "core" }, [17] = { 5, "core" },                           -- arm (+x)
       [18] = { 5, "follow" }, [19] = { 5, "follow" }, [20] = { 5, "follow" },                       -- whip
       [6] = { 19, "limb", 7, 20, true }, [7] = { 20, "leaf" }, [8] = { 21, "core" }, [9] = { 21, "follow" }, -- leg (+x)
@@ -2492,7 +2615,10 @@ M.list = {
     source = { ["SLUS-01193"] = { model = 210, anim = 207 }, ["SLPS-02844"] = { model = 210, anim = 207 } }, -- DW2 Digimon 182
     -- Betamon: low on four limbs, the same crawl (Penguinmon flapped its
     -- flippers about); chest with the body, tufts with the head
+    -- Joints (2026-12-01, measured over every motion): as Ikkakumon's: its root on Betamon's hips (14), beside
+    -- the body (75 off): held on the body; shoulders on the legs' joints
     donor = 4, donor_file = "BETA.MMD",
+    rig = { hold = { [14] = 2 }, centre = { [8] = { 9, 9 }, [11] = { 12, 12 } } },
     mapping = {
       [1] = { 14, "core" }, [5] = { 14, "core" }, [2] = { 15, "core" },                             -- hips, chest, tail
       [10] = { 3, "core" }, [11] = { 3, "follow" }, [12] = { 3, "follow" },                         -- head, tufts
@@ -2521,7 +2647,11 @@ M.list = {
     -- Garurumon: on all fours, its feet stepping clearly (Monochromon tipped
     -- it forward); snout, jaw and whiskers with the body (its head is part of
     -- it), hybrid front legs, the rear flippers turned to the hind legs
+    -- Joints (2026-12-01, measured over every motion): its root rides Garurumon's hips (14), which hang from the
+    -- root beside the chest: chest and front legs came off by up to 309. The hips are
+    -- held on the chest, the shoulders (6 / 10) turn about the legs' joints
     donor = 22, donor_file = "GARU.MMD",
+    rig = { hold = { [14] = 2 }, centre = { [6] = { 7, 7 }, [10] = { 11, 11 } } },
     mapping = {
       [2] = { 2, "core" }, [3] = { 2, "follow" }, [4] = { 2, "follow" }, [5] = { 2, "follow" }, [6] = { 2, "follow" }, -- body, snout, jaw, whiskers
       [1] = { 14, "core" }, [13] = { 14, "core" },                                                  -- hips
@@ -2554,7 +2684,11 @@ M.list = {
     -- Frigimon: upright and stocky, its hammer over its shoulder (Ogremon and
     -- Leomon pitched it forward, Andromon flung the hammer out); the hammer
     -- in its left hand, tail with the body, legs hybrid
+    -- Joints (2026-12-01, measured over every motion): the legs hang from Frigimon's hips (12), beside the body: 46
+    -- off. The hips are held on the body, the thighs (13 / 16) turn about the shins'
+    -- joints
     donor = 23, donor_file = "YUKI.MMD",
+    rig = { hold = { [12] = 2 }, centre = { [13] = { 14, 14 }, [16] = { 17, 17 } } },
     mapping = {
       [1] = { 2, "core" }, [11] = { 2, "core" }, [12] = { 2, "follow" }, [13] = { 2, "follow" }, [14] = { 2, "follow" }, -- body, hips, tail
       [5] = { 3, "core" }, [6] = { 3, "follow" }, [7] = { 3, "follow" },                            -- neck, head, jaw
@@ -2584,6 +2718,7 @@ M.list = {
     icon_head = { 3, 4 },        -- MegaSeadramon's head and jaw
     source = { ["SLUS-01032"] = { type = 112, file = "WRSE.MMD" } },
     donor = 61, donor_file = "MGSD.MMD",
+    voice = 112, -- its voice: Digimon World's own WaruSeadramon's
   },
   {
     type = 252, name = "Plesiomon", file = "PLES", level = 5, height = 480, game = "dw2",
@@ -2608,7 +2743,11 @@ M.list = {
     -- Monochromon: it walks on its flippers, its neck up (Seadramon bent the
     -- neck down, Whamon flicked its tail out); the long neck and head rigid on
     -- Monochromon's neck, the tail on its tail
+    -- Joints (2026-12-01, measured over every motion): legs and tail on Monochromon's girdles and hips came off
+    -- by up to 108: each hangs straight from the body, and `lean` drops the slides
     donor = 47, donor_file = "MONO.MMD",
+    voice = 61, -- its voice: MegaSeadramon's, a sea Digimon's
+    rig = { parents = { [7] = 2, [10] = 2, [14] = 2, [18] = 2, [21] = 2 }, lean = true },
     mapping = {
       [1] = { 2, "core" },                                                                          -- body
       [14] = { 3, "core" }, [15] = { 3, "follow" }, [16] = { 3, "follow" }, [17] = { 3, "follow" }, -- neck
@@ -2640,14 +2779,18 @@ M.list = {
     -- MegaSeadramon, its rearing stance kept (DW2003's): head, jaw and cannon
     -- on MegaSeadramon's head, the body's segments turned along its body
     -- (each toward the next, keeping its roll), fins on its fins
+    -- Joints (2026-12-01, measured over every motion): the neck rides MegaSeadramon's neck (2), which hangs
+    -- from the root beside the body (5): 180 off. It is held on the body's front (a
+    -- later bone: the game's GsGetLws doesn't mind); a tail fin rides its own segment
     donor = 61, donor_file = "MGSD.MMD",
+    rig = { hold = { [2] = 5 } },
     mapping = {
       [15] = { 2, "core" }, [16] = { 3, "core" }, [18] = { 3, "follow" }, [17] = { 4, "core" },     -- neck, head, cannon, jaw
       [11] = { 5, "core" }, [12] = { 5, "limb", 1, 6, true }, [13] = { 13, "core" }, [14] = { 14, "core" }, -- front, body, fins
       [1] = { 6, "limb", 2, 7, true }, [9] = { 6, "follow" }, [10] = { 6, "follow" },               -- body, fins
       [2] = { 7, "limb", 3, 8, true }, [3] = { 8, "limb", 4, 9, true }, [4] = { 9, "limb", 5, 10, true },
       [5] = { 10, "limb", 6, 11, true }, [6] = { 11, "limb", 7, 12, true },
-      [7] = { 12, "core" }, [8] = { 12, "follow" },                                                 -- tail fins
+      [7] = { 12, "core" }, [8] = { 11, "follow" },                                                 -- tail fins
     },
   },
 }

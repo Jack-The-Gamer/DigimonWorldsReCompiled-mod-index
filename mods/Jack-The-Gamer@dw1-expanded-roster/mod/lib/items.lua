@@ -87,6 +87,24 @@ end
 
 local PRICE = { [3] = 3000, [4] = 5000, [5] = 9999, [6] = 9999 }
 
+-- The bytes of tables.ITEM_TEXT setup's names and descriptions take (each
+-- string 4-byte aligned, as setup writes them): main.lua keeps the skeletons
+-- of their own past them when the moved tables leave no other room (Europe).
+function M.text_bytes()
+  local n = 0
+  local function str(s)
+    if R.names then s = text.fullwidth(s) end
+    n = (n + #s + 2 + 3) & ~3
+  end
+  for _, it in pairs(items) do
+    if R.names then str(it.name) end
+    local desc = "Digivolve to " .. it.digimon .. "!"
+    if not R.names and #desc > 28 then desc = "Become " .. it.digimon .. "!" end
+    str(desc)
+  end
+  return n
+end
+
 -- Names and descriptions (tables.ITEM_TEXT), and the tables' entries.
 function M.setup(ctx)
   local at = tables.ITEM_TEXT
