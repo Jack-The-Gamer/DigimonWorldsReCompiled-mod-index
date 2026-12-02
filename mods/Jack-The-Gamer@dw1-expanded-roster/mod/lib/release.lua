@@ -226,6 +226,8 @@ local US = {
     spots = { { 0x800C0BF0, 0x00603021, "v1" }, { 0x800C0DAC, 0x8C440000, "v1" }, { 0x800C0DC4, 0x8C440000, "v1" }, { 0x800D36D8, 0x1000004F, "v0" } },
   },
   entity_table = 0x8012F344, npc_models = 0x80137140, freep = 0x80115A24,
+  -- lib/room.lua: GsSetWorkBase (lui at; jr ra; sw a0, GsOUT_PACKET_P) and GS_WORK_BASES
+  set_work_base = { 0x80098C28, 0x3C018013, 0x03E00008, 0xAC246FE4 }, work_bases = 0x8015DBA8,
   map_digimon_table = 0x8013CB50, npc_entities = 0x80155828, day = 0x80134F04, year = 0x80134F02, hour = 0x80134EBC,
 
   -- lib/battles.lua
@@ -471,6 +473,7 @@ local EU = {
     spots = { { 0x800C7780, 0xA7A20016, "v0" }, { 0x800C79D4, 0xA7A20016, "v0" }, { 0x800DB490, 0xA7A20036, "v0" } },
   },
   entity_table = 0x8013A4AC, npc_models = 0x8013E134, freep = 0x8011B968,
+  set_work_base = { 0x8009788C, 0x3C018014, 0x03E00008, 0xAC24DFC4 }, work_bases = 0x80174C38,
   map_digimon_table = 0x80144118, npc_entities = 0x8016C878, day = 0x8013C0D4, year = 0x8013C0D2, hour = 0x8013C08A,
 
   battle = {

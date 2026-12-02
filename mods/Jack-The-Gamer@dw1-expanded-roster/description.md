@@ -122,6 +122,12 @@ Keep the mod on while a save has any of them: without it, the game doesn't know 
 
 On narrow ground (Freezeland's ice floes, the Ice Sanctuary) a big partner such as Armageddemon could start a battle wedged against the edges, unable to move, so only ranged techniques reached the enemy. For walls and the battle's edges no Digimon counts as wider than you now, so it can go wherever you can; reach and hits keep its real size. Not in the Arena or Vs. mode.
 
+## Room to draw, and 8 MB of memory
+
+The game has room for about 80 KB of drawing a frame and never checks it. The new Digimon are far bigger than the game's own, and a battle's first moments draw the whole field and the BATTLE sign at once: with a big partner such as Armageddemon beside a challenger and a few wild Digimon, that came within a few KB of the end, and one Digimon more would have frozen the game. From 0.33.0 the mod gives the console the 8 MB of memory Sony's development consoles had (as DW1 Wild Digimon Randomizer already does) and draws in the extra memory, with about twice the room. The game itself runs exactly as before.
+
+**Save states made with 0.32.1 or older without DW1 Wild Digimon Randomizer don't load with this version** (the console has more memory now; turn this mod off to load them). Your memory card saves are not affected, and save states made together with DW1 Wild Digimon Randomizer still load.
+
 ## The revised Digivolution tree
 
 Every Digimon in the mod evolves along a revised tree, not the game's own. Some changes:

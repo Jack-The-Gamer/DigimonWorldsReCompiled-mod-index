@@ -28,6 +28,7 @@ local limits = require("lib.limits")
 local states = require("lib.states")
 local vram = require("lib.vram")
 local walls = require("lib.walls")
+local room = require("lib.room")
 local files = require("lib.files")
 local evolution = require("lib.evolution")
 local backports = require("lib.backports")
@@ -965,6 +966,7 @@ do -- a type with a skeleton of its own still on its donor's
   if at then states.lacks = function(ctx) return ctx:read32(at) == theirs end end
 end
 walls.install() -- big Digimon near walls
+room.install() -- room to draw (8 MiB)
 states.install() -- after the others' on_save
 vram.prepare(read_game_file)
 -- Bracket pictures in File City's Arena (lib/arena.lua), from the chart
