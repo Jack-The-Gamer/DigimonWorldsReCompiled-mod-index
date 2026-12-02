@@ -98,7 +98,7 @@ HerculesKabuterimon, Phoenixmon, **Machinedramon**, **Sakuyamon**, **MetalGaruru
 
 Forty-two strong Digimon (every Mega and most of the new Ultimates) now wait at out-of-the-way spots of File Island. Each stands still at its own spot on three days of the year, ten days apart, and nothing happens until you talk to it: it asks, and only a **Yes** starts the battle. You can fight it as often as you like that day.
 
-- A win gives bits, and perhaps a **Digipine**, a **Deluxe Mushroom**, a **Digiseabass**, a **Chain Melon**, an **Omni Disk** or the challenger's own **digivolution item**.
+- A win gives bits, and perhaps a **Digipine**, a **Deluxe Mushroom**, a **Digiseabass**, a **Chain Melon** or the challenger's own **digivolution item**.
 - There is no running away from these battles. Wild Digimon in sight run off when one starts (with Widescreen on, those in the side strips too).
 - A challenger stays out of wild Digimon's battles: it never joins one or runs off, and stands at its spot again afterwards.
 - After its own battle a challenger is back at its spot, so it no longer wanders off fight by fight (BlackWarGreymon ended up in the rock beside it), and one beaten on top of you no longer leaves you unable to move.

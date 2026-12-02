@@ -1104,16 +1104,17 @@ do
   -- R.sukamon_hint: section 6 of script 162 in each script file (USA DG.SCN
   -- 0x740C6, script 162 at 0x73000). Europe's text box draws full width only
   -- (no ASCII) and the script's slot is full, so there the first page ("Let's
-  -- see what's around here.") makes way for a shorter hint after the second.
+  -- see what's around here.") makes way for a shorter hint after the second
+  -- (28 characters at most: "Eating poop helps me digivolve!" didn't fit).
   -- Europe's other languages (DG1..DG4.SCN) keep his lines.
   local lines = { { "Let's see what's around here." }, { "I don't like the toilet, but", "everything else seems Ok!" } }
   local old, new
   if R.names then
     old = "\x1B\x06\x1A\0" .. pages(lines, text.fullwidth) .. "\xFE\0"
-    new = "\x1B\x06\x1A\0" .. pages({ lines[2], { "Eating poop helps", "me evolve!" } }, text.fullwidth) .. "\xFE\0"
+    new = "\x1B\x06\x1A\0" .. pages({ lines[2], { "Poop helps me", "digivolve!" } }, text.fullwidth) .. "\xFE\0"
   else
     old = "\x1B\x06\x1A\0" .. pages(lines, sjis) .. "\xFE\0"
-    lines[#lines + 1] = { "Eating poop helps", "Sukamon evolve!" }
+    lines[#lines + 1] = { "Eating poop helps", "Sukamon digivolve!" }
     new = "\x1B\x06\x1A\0" .. pages(lines, ascii) .. "\xFE\0"
   end
   if #new < #old then new = new .. string.rep("\0", #old - #new) end
