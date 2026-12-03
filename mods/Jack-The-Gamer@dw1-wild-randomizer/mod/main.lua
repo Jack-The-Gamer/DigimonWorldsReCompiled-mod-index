@@ -250,6 +250,7 @@ local EVERY_VISIT = dwrc.options.reroll ~= "Fixed"
 local WITH_ROSTER = dwrc.options.expanded_roster ~= false
 local RANDOM_TECHNIQUES = dwrc.options.techniques ~= "Matched"
 local ARENA = dwrc.options.arena ~= false
+local STRONGER_ULTIMATES = dwrc.options.stronger_ultimates == true
 
 if not dwrc.data.seed then
   dwrc.data.seed = math.random(1, 0x7FFFFFFF)
@@ -801,6 +802,44 @@ end
 -- Otamamon (type 109), script id 9.
 local STORY = { [139] = { [9] = true } }
 
+-- Stronger wild Ultimates (option). The game gives a wild Digimon the map's
+-- stats (loadMapDigimon: NPC_ENTITIES[i].digimonEntity.stats, base at +0x38:
+-- off, def, speed, brain, movesPrio[4], moves[4], hp +16, mp +18; current HP/MP
+-- at +0x4C/+0x4E), and its few wild Ultimates have a Champion's: the Ancient
+-- Dino Region's Vermilimon (1300 HP, 200 Offense) are weaker than the
+-- Tyrannomon beside them (3100, 380). With the option, a wild slot whose
+-- original is an Ultimate (STAGES included: Vermilimon, BlueMeramon; Tekkamon)
+-- gets at least, stat by stat, halfway between the area's strongest Champion
+-- (wild or boss) and the boss Ultimates of that part of the game: Mt. Infinity
+-- (Megadramon, MetalGreymon) for the MGEN maps, the middle of the game
+-- (WaruSeadramon, WaruMonzaemon, Factorial Town's MetalGreymon and Giromon)
+-- elsewhere. A stat already higher stays. Bits stay the map's. Every wild
+-- Ultimate of the game is on these maps (the same files on every release).
+--                hp,   mp,  off, def, spd, brn
+local ULTIMATE_FLOOR = {}
+local AREAS = {
+  -- Ancient Dino Region (KODA00): Champions Tyrannomon, Yanmamon, Saberdramon
+  { maps = { 79 }, stats = { 4180, 3650, 510, 320, 320, 250 } },
+  -- Underground Lab (SAIB02): Darkrizamon, Bakemon
+  { maps = { 68 }, stats = { 4130, 3600, 520, 360, 400, 380 } },
+  -- Ice Sanctuary (ICSA02, ICSA05): Icemon, Hyogamon, Gururumon, Angemon
+  { maps = { 98, 101 }, stats = { 4630, 4150, 620, 410, 400, 330 } },
+  -- Mt. Infinity (MGEN01, 04, 05, 06, 08, 12): Rockmon, Gururumon, Piddomon, IceDevimon, Tankmon, Devimon
+  { maps = { 166, 212, 219, 247, 249, 227 }, stats = { 7430, 6950, 850, 570, 410, 280 } },
+}
+for _, a in ipairs(AREAS) do for _, m in ipairs(a.maps) do ULTIMATE_FLOOR[m] = a.stats end end
+local NPC_STATS = 0x38
+local STAT_AT = { 16, 18, 0, 2, 4, 6 }  -- hp, mp, off, def, speed, brain in BaseStats
+
+local function strengthen(ctx, i, floor)
+  local s = NPC_ENTITIES + i * NPC_SIZE + NPC_STATS
+  for k, off in ipairs(STAT_AT) do
+    if ctx:read16(s + off) < floor[k] then ctx:write16(s + off, floor[k]) end
+  end
+  ctx:write16(s + 0x14, ctx:read16(s + 16))  -- current HP, MP: full
+  ctx:write16(s + 0x16, ctx:read16(s + 18))
+end
+
 -- After loadMapDigimon: mark the wild slots.
 local function mark_wild(ctx)
   if ctx:read32(POST_LOAD - 8) ~= JAL_LOAD_MAP_DIGIMON then return end
@@ -826,9 +865,13 @@ local function mark_wild(ctx)
       and (follow == 2 or follow == 12) and not story
     if wild[t] == nil then wild[t] = ok else wild[t] = wild[t] and ok end
   end
+  local floor = STRONGER_ULTIMATES and ULTIMATE_FLOOR[map]
   for i = 0, n - 1 do
     local t = ctx:read16(slot_at(i))
-    if wild[t] then ctx:write16(slot_at(i) + 2, WILD | t) end
+    if wild[t] then
+      ctx:write16(slot_at(i) + 2, WILD | t)
+      if floor and types[t].stage == 5 then strengthen(ctx, i, floor) end
+    end
   end
 end
 
