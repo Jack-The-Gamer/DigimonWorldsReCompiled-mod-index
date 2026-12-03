@@ -1,13 +1,22 @@
--- DW1 Better EXP: three times the stat gains from gym training, seven times
--- the stat gains from battles (defaults; both are options).
+-- DW1 Better EXP: three times the stat gains from gym training (an option),
+-- and battle gains by the stage of the Digimon beaten.
 --
 -- Both put a Digimon's stat gains in the same six-number list (HP, MP,
 -- Offense, Defense, Speed, Brains) and then show the window that adds them
--- to the Digimon. The mod multiplies the list in between, so the window
--- shows (and adds) the bigger numbers.
+-- to the Digimon. The mod changes the list in between, so the window shows
+-- (and adds) the new numbers.
 --
--- * Battles: one function in the main program fills the list after a win.
---   The mod hooks the instruction right after it returns.
+-- * Battles: one function in the main program (battleStatsGainsAndDrops in
+--   dw_decomp) fills the list after a win. The mod hooks the instruction
+--   right after it returns and writes its own gains over the game's: every
+--   stat, for each enemy a roll in its stage's range (Rookie 2-4, Champion
+--   4-7, Ultimate 7-10, Mega 10-13; ten times that for HP and MP), added up.
+--   The enemies' stages come from the same function's item drop loop, which
+--   reads ENEMY_COUNT, COMBAT_DATA_PTR->player.entityIds[1..],
+--   ENTITY_TABLE[id]->type and DIGIMON_DATA[type].dropChance; the stage
+--   (`level`: 3 Rookie .. 6 Mega) is 5 bytes before dropChance on every
+--   release. The addresses are read from that code at each win, since DW1
+--   Expanded Roster moves DIGIMON_DATA and rewrites the code that reaches it.
 -- * Training: each exercise, in both gym code files (overlays loaded when
 --   you train), stores its six gains one after another and then calls the
 --   window. The mod hooks that call.
@@ -34,7 +43,11 @@
 -- TRN_REL.BIN and 5 in TRN2_REL.BIN on each.
 
 local TRAINING = tonumber(dwrc.options.training) or 3
-local BATTLE = tonumber(dwrc.options.battle) or 7
+
+-- Battle gains for one enemy, by its stage (DIGIMON_DATA level); a stage
+-- below Rookie counts as Rookie, one above Mega as Mega.
+local STAGE_GAINS = { [3] = { 2, 4 }, [4] = { 4, 7 }, [5] = { 7, 10 }, [6] = { 10, 13 } }
+local HP_MP = 10 -- HP and MP gain ten times as much
 
 -- Main program: `jal <battle gains>` followed by the window's setup; `call`
 -- is the jal's offset in the pattern.
@@ -61,6 +74,77 @@ local digits_at = nil
 local training_hooked = {}
 
 local function s16(v) return v >= 0x8000 and v - 0x10000 or v end
+
+-- The item drop loop in the battle gains function, the same on all three
+-- releases: `lh v0, ENEMY_COUNT(gp); nop; slt at, s0, v0; beq at, zero; nop;
+-- lbu v0, CURRENT_SCREEN(gp); addiu at, zero, 0x8f`.
+local DROPS_LOOP = "8782???? 00000000 0202082a 1020???? 00000000 9382???? 2401008f"
+
+-- What the drop loop reads, or nil if the code there is anything else:
+-- { count = ENEMY_COUNT, combat = COMBAT_DATA_PTR, entities = ENTITY_TABLE,
+--   level = DIGIMON_DATA[0].level, size = DIGIMON_DATA's entry size }.
+-- After the loop's start: `lw v0, COMBAT_DATA_PTR(gp)`, `lbu v0, 0x66C or
+-- 0x66D(v0)` (entityIds; USA folds the +1 into it), `lui v0; addiu v0`
+-- (ENTITY_TABLE), the type times the entry size (52: `sll`/`add` steps; 32:
+-- `sll v1, v0, 5`, Europe), `lui v0; addiu v0` and `lbu rX, k(v0)`
+-- (DIGIMON_DATA + dropChance).
+local function drop_loop(ctx, fn)
+  local at = ctx:find(DROPS_LOOP, fn, fn + 0x800)
+  if not at then return nil end
+  local gp = ctx:reg("gp")
+  local L = { count = gp + s16(ctx:read32(at) & 0xFFFF) }
+  local pairs_seen, size, ids = 0, 52, false
+  for p = at + 28, at + 28 + 40 * 4, 4 do
+    local w = ctx:read32(p)
+    if w >> 16 == 0x8f82 and not L.combat then
+      L.combat = gp + s16(w & 0xFFFF)
+    elseif (w == 0x9042066C or w == 0x9042066D) and L.combat then
+      ids = true
+    elseif w == 0x00021940 then
+      size = 32
+    elseif w >> 16 == 0x3c02 and ids then
+      local lo = ctx:read32(p + 4)
+      if lo >> 16 ~= 0x2442 then return nil end
+      local addr = ((w & 0xFFFF) << 16) + s16(lo & 0xFFFF)
+      pairs_seen = pairs_seen + 1
+      if pairs_seen == 1 then L.entities = addr end
+      if pairs_seen == 2 then L.data = addr end
+    elseif w >> 26 == 0x24 and (w >> 21) & 31 == 2 and L.data then -- lbu rX, k(v0)
+      L.level, L.size = L.data + s16(w & 0xFFFF) - 5, size
+      return L
+    end
+  end
+  return nil
+end
+
+-- The beaten enemies' stages, or nil if anything read looks wrong.
+local function enemy_stages(ctx, L)
+  local n = ctx:read_s16(L.count)
+  local combat = ctx:read32(L.combat)
+  if n < 1 or n > 3 or combat < 0x80000000 or combat >= 0x80800000 then return nil end
+  local stages = {}
+  for i = 0, n - 1 do
+    local id = ctx:read8(combat + 0x66D + i)
+    local entity = ctx:read32(L.entities + id * 4)
+    if entity < 0x80000000 or entity >= 0x80800000 then return nil end
+    local t = ctx:read32(entity)
+    if t < 0 or t > 0xFFFF then return nil end
+    stages[#stages + 1] = ctx:read8(L.level + t * L.size)
+  end
+  return stages
+end
+
+-- Writes the new gains: for each stat, a roll per enemy in its stage's range.
+local function battle_gains(ctx, list, stages)
+  for i = 0, 5 do
+    local g = 0
+    for _, stage in ipairs(stages) do
+      local r = STAGE_GAINS[math.max(3, math.min(6, stage))]
+      g = g + math.random(r[1], r[2]) * (i <= 1 and HP_MP or 1)
+    end
+    ctx:write16(list + i * 2, math.min(g, 9999))
+  end
+end
 
 -- Multiplies the six gains in place (only gains: nothing goes negative).
 local function multiply(ctx, list, k)
@@ -91,10 +175,26 @@ local function find_battle(ctx)
   local after = at + 8 -- just after the call and its delay slot
   local word = ctx:read32(after)
   battle_hooked = true
-  dwrc.log(string.format("DW1 Better EXP: battle code found at %08x, gains at %08x", at, buf))
+  local L = drop_loop(ctx, fn)
+  if not L then
+    dwrc.log("DW1 Better EXP: the battle code's drop loop looks different here; battle gains unchanged")
+    return
+  end
+  dwrc.log(string.format("DW1 Better EXP: battle code found at %08x, gains at %08x; enemy count %08x, combat data %08x, entities %08x, stages %08x (every %d bytes)",
+    at, buf, L.count, L.combat, L.entities, L.level, L.size))
   dwrc.on_exec(after, function(c)
     if c:read32(after) ~= word or c:read32(at) ~= call then return false end
-    multiply(c, buf, BATTLE)
+    -- Read again each time: DW1 Expanded Roster moves the Digimon table.
+    local now = drop_loop(c, fn)
+    local stages = now and enemy_stages(c, now)
+    if not stages then
+      dwrc.log("DW1 Better EXP: couldn't read the enemies' stages; this battle's gains are the game's own")
+      return false
+    end
+    battle_gains(c, buf, stages)
+    local g = {}
+    for i = 0, 5 do g[#g + 1] = c:read_s16(buf + i * 2) end
+    dwrc.log(string.format("DW1 Better EXP: enemies' stages %s, gains %s", table.concat(stages, " "), table.concat(g, " ")))
     return false
   end)
 end
@@ -272,4 +372,4 @@ dwrc.on_frame(function(ctx)
   end
 end)
 
-dwrc.log(string.format("DW1 Better EXP ready: training gains x%d, battle gains x%d", TRAINING, BATTLE))
+dwrc.log(string.format("DW1 Better EXP ready: training gains x%d, battle gains by stage", TRAINING))
