@@ -43,8 +43,8 @@
 -- of its own of the same kind, its finisher for a finisher). With Random
 -- techniques (option), every wild Digimon's regular slots, also those of one
 -- that stays itself, then get techniques drawn from all its own that its
--- model can play, per Digimon and visit (per area with Fixed). Stats, bits and
--- behaviour stay the map's. LOAD_DIGIMON and UNLOAD_DIGIMON with the
+-- model can play, per Digimon and visit (per area with Fixed). Stats (unless
+-- Rebalance is on, see "Rebalance"), bits and behaviour stay the map's. LOAD_DIGIMON and UNLOAD_DIGIMON with the
 -- original type then get every replacement of it, SET_DIGIMON the slot's.
 --
 -- One type, several Digimon: a map's scripts load a type's model once
@@ -250,7 +250,7 @@ local EVERY_VISIT = dwrc.options.reroll ~= "Fixed"
 local WITH_ROSTER = dwrc.options.expanded_roster ~= false
 local RANDOM_TECHNIQUES = dwrc.options.techniques ~= "Matched"
 local ARENA = dwrc.options.arena ~= false
-local STRONGER_ULTIMATES = dwrc.options.stronger_ultimates == true
+local REBALANCE = dwrc.options.rebalance == true
 
 if not dwrc.data.seed then
   dwrc.data.seed = math.random(1, 0x7FFFFFFF)
@@ -805,39 +805,96 @@ end
 -- Otamamon (type 109), script id 9.
 local STORY = { [139] = { [9] = true } }
 
--- Stronger wild Ultimates (option). The game gives a wild Digimon the map's
--- stats (loadMapDigimon: NPC_ENTITIES[i].digimonEntity.stats, base at +0x38:
--- off, def, speed, brain, movesPrio[4], moves[4], hp +16, mp +18; current HP/MP
--- at +0x4C/+0x4E), and its few wild Ultimates have a Champion's: the Ancient
--- Dino Region's Vermilimon (1300 HP, 200 Offense) are weaker than the
--- Tyrannomon beside them (3100, 380). With the option, a wild slot whose
--- original is an Ultimate (STAGES included: Vermilimon, BlueMeramon; Tekkamon)
--- gets at least, stat by stat, halfway between the area's strongest Champion
--- (wild or boss) and the boss Ultimates of that part of the game: Mt. Infinity
--- (Megadramon, MetalGreymon) for the MGEN maps, the middle of the game
--- (WaruSeadramon, WaruMonzaemon, Factorial Town's MetalGreymon and Giromon)
--- elsewhere. A stat already higher stays. Bits stay the map's. Every wild
--- Ultimate of the game is on these maps (the same files on every release).
---                hp,   mp,  off, def, spd, brn
-local ULTIMATE_FLOOR = {}
-local AREAS = {
-  -- Ancient Dino Region (KODA00): Champions Tyrannomon, Yanmamon, Saberdramon
-  { maps = { 79 }, stats = { 4180, 3650, 510, 320, 320, 250 } },
-  -- Underground Lab (SAIB02): Darkrizamon, Bakemon
-  { maps = { 68 }, stats = { 4130, 3600, 520, 360, 400, 380 } },
-  -- Ice Sanctuary (ICSA02, ICSA05): Icemon, Hyogamon, Gururumon, Angemon
-  { maps = { 98, 101 }, stats = { 4630, 4150, 620, 410, 400, 330 } },
-  -- Mt. Infinity (MGEN01, 04, 05, 06, 08, 12): Rockmon, Gururumon, Piddomon, IceDevimon, Tankmon, Devimon
-  { maps = { 166, 212, 219, 247, 249, 227 }, stats = { 7430, 6950, 850, 570, 410, 280 } },
+-- Rebalance (option). The game gives a wild Digimon the map's stats
+-- (loadMapDigimon: NPC_ENTITIES[i].digimonEntity.stats, base at +0x38: off,
+-- def, speed, brain, movesPrio[4], moves[4], hp +16, mp +18; current HP/MP at
+-- +0x4C/+0x4E), set by area rather than by stage: wild Rookies run from 300
+-- to 3100 HP, Champions from 300 to 6100, and the few wild Ultimates from
+-- 1300 (the Ancient Dino Region's Vermilimon, weaker than the Tyrannomon
+-- beside them) to 5900 (all USA map files; every release has the same ones).
+-- With the option, a wild slot gets its stage's stats (the original's stage,
+-- STAGES and MEGAS included, which its replacement shares), each stat times
+-- the original's own profile: its stat over the stage's, divided by the
+-- average of those six ratios, kept within PROFILE and scaled so they
+-- average 1 again (Geremon stays fast, Tankmon slow and sturdy, and every
+-- Digimon of a stage has the same strength overall). The stages: about the median of the game's wild
+-- Rookies and Champions; Ultimates a little under the boss Ultimates
+-- (Giromon, SkullGreymon, Factorial Town's MetalGreymon: ~5700 HP, ~670
+-- Offense); Megas under Machinedramon (9400 HP, 999 Offense on Mt. Infinity).
+-- The game has no wild Mega of its own. Bits stay the map's.
+--                       hp,   mp,  off, def, spd, brn
+local STAGE_STATS = {
+  [3] = { 1000, 2000, 300, 170, 130, 150 },
+  [4] = { 2500, 3300, 520, 280, 220, 180 },
+  [5] = { 5000, 4800, 700, 400, 300, 250 },
+  [6] = { 8000, 7000, 900, 550, 400, 300 },
 }
-for _, a in ipairs(AREAS) do for _, m in ipairs(a.maps) do ULTIMATE_FLOOR[m] = a.stats end end
+local PROFILE = { 0.8, 1.2 }
 local NPC_STATS = 0x38
 local STAT_AT = { 16, 18, 0, 2, 4, 6 }  -- hp, mp, off, def, speed, brain in BaseStats
 
-local function strengthen(ctx, i, floor)
+local function rebalance(ctx, i, stage)
+  local base = STAGE_STATS[stage]
+  if not base then return end
   local s = NPC_ENTITIES + i * NPC_SIZE + NPC_STATS
+  local ratio, sum = {}, 0
   for k, off in ipairs(STAT_AT) do
-    if ctx:read16(s + off) < floor[k] then ctx:write16(s + off, floor[k]) end
+    ratio[k] = math.max(ctx:read16(s + off), 1) / base[k]
+    sum = sum + ratio[k]
+  end
+  local shape, total = {}, 0
+  for k = 1, #STAT_AT do
+    shape[k] = math.min(math.max(ratio[k] * #STAT_AT / sum, PROFILE[1]), PROFILE[2])
+    total = total + shape[k]
+  end
+  for k, off in ipairs(STAT_AT) do
+    local v = math.floor(base[k] * shape[k] * #STAT_AT / total / 10 + 0.5) * 10
+    ctx:write16(s + off, math.min(v, k <= 2 and 9999 or 999))
+  end
+  ctx:write16(s + 0x14, ctx:read16(s + 16))  -- current HP, MP: full
+  ctx:write16(s + 0x16, ctx:read16(s + 18))
+end
+
+-- Bosses (with Rebalance): every other Digimon on a map (story fights,
+-- recruits, the partner copies that chase like wild ones) has its strength,
+-- the average of its six stats over its stage's, brought within BOSS. One
+-- already there keeps its stats; the rest are scaled whole, so each keeps
+-- its own shape (Piximon fast, Etemon clever), up to 9999 HP/MP and 999 for
+-- the others. Before (USA maps): Devimon 1.82, Digitamamon 1.96,
+-- Angemon 1.51, Etemon 1.48; Drimogemon 0.52-0.59, the Beach's Coelamon and
+-- Seadramon 0.62, Meteormon 0.62, WaruSeadramon 0.75, Tyrannomon 0.95.
+-- The maps' copies for scenes (500 HP, 50 in each stat) get scaled too, but
+-- are never fought. Bits stay the map's.
+local BOSS = { 1.3, 1.7 }
+
+local function rebalance_boss(ctx, i, stage)
+  local base = STAGE_STATS[stage]
+  if not base then return end
+  local s = NPC_ENTITIES + i * NPC_SIZE + NPC_STATS
+  local v, sum = {}, 0
+  for k, off in ipairs(STAT_AT) do
+    v[k] = ctx:read16(s + off)
+    sum = sum + v[k] / base[k]
+  end
+  local strength = sum / #STAT_AT
+  local target = math.min(math.max(strength, BOSS[1]), BOSS[2])
+  if strength == 0 or target == strength then return end
+  -- scaled whole; what a capped stat can't take goes to the others (the
+  -- final Machinedramon: HP and Offense at their caps already)
+  local scale = target / strength
+  for _ = 1, 4 do
+    local capped, free = 0, 0
+    for k = 1, #STAT_AT do
+      local cap = k <= 2 and 9999 or 999
+      v[k] = math.min(v[k] * scale, cap)
+      if v[k] >= cap then capped = capped + v[k] / base[k] else free = free + v[k] / base[k] end
+    end
+    if free == 0 then break end
+    scale = (target * #STAT_AT - capped) / free
+    if math.abs(scale - 1) < 0.005 then break end
+  end
+  for k, off in ipairs(STAT_AT) do
+    ctx:write16(s + off, math.min(math.floor(v[k] / 10 + 0.5) * 10, k <= 2 and 9999 or 999))
   end
   ctx:write16(s + 0x14, ctx:read16(s + 16))  -- current HP, MP: full
   ctx:write16(s + 0x16, ctx:read16(s + 18))
@@ -858,7 +915,7 @@ local function mark_wild(ctx)
   ctx:write8(slot_at(1) + LIST_LENGTH, map)
 
   local types = read_types(ctx)
-  local wild = {}
+  local wild, wild_slot = {}, {}
   for i = 0, n - 1 do
     local t = ctx:read16(slot_at(i))
     local follow = ctx:read8(slot_at(i) + FOLLOW_MODE)
@@ -866,14 +923,15 @@ local function mark_wild(ctx)
     local story = STORY[map] and STORY[map][ctx:read8(NPC_ENTITIES + i * NPC_SIZE + NPC_SCRIPT_ID)]
     local ok = ty ~= nil and t < 128 and ty.level >= 3 and ty.level <= 6 and #ty.techs > 0
       and (follow == 2 or follow == 12) and not story
+    wild_slot[i] = ok
     if wild[t] == nil then wild[t] = ok else wild[t] = wild[t] and ok end
   end
-  local floor = STRONGER_ULTIMATES and ULTIMATE_FLOOR[map]
   for i = 0, n - 1 do
     local t = ctx:read16(slot_at(i))
-    if wild[t] then
-      ctx:write16(slot_at(i) + 2, WILD | t)
-      if floor and types[t].stage == 5 then strengthen(ctx, i, floor) end
+    if wild[t] then ctx:write16(slot_at(i) + 2, WILD | t) end
+    -- a wild one that stays itself (its type shares a model with a story Digimon) is still wild
+    if REBALANCE and types[t] then
+      if wild_slot[i] then rebalance(ctx, i, types[t].stage) else rebalance_boss(ctx, i, types[t].stage) end
     end
   end
 end

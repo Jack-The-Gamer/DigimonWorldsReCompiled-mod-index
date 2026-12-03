@@ -1,7 +1,7 @@
 [mod]
 id = "dw1-wild-randomizer"
 name = "DW1 Wild Digimon Randomizer"
-version = "0.12.1"
+version = "0.13.0"
 author = "Jack-The-Gamer"
 description = "Each wild Digimon you meet on the field becomes another Digimon of the same stage that shares at least two of its specialties, fighting with techniques drawn at random from its own. Story Digimon and recruits stay as they are. Works with DW1 Expanded Roster, whose new Digimon can turn up too."
 game = "dw1"
@@ -41,9 +41,9 @@ type = "bool"
 default = true
 
 [[option]]
-id = "stronger_ultimates"
-name = "Stronger wild Ultimates"
-description = "The game's few wild Ultimates (Vermilimon, BlueMeramon, Tekkamon, and whatever replaces them) have about a Champion's stats. With this on, they get stats between the area's strongest Champions and the bosses of that stage of the game. Bits stay the same. Takes effect on the next area you enter."
+id = "rebalance"
+name = "Rebalance wild Digimon"
+description = "Wild Digimon get stats by their stage instead of by area: every Rookie about as strong as every other Rookie, and the same for Champions, Ultimates and Megas, each keeping its own strengths (a fast Digimon stays fast). Bosses and other story fights come out 1.3 to 1.7 times as strong as a wild Digimon of their stage. Early areas get tougher and late ones easier. Bits stay the same. Takes effect on the next area you enter."
 type = "bool"
 default = false
 
