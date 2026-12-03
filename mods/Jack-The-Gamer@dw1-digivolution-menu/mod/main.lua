@@ -15,6 +15,14 @@
 --   (DigimonPara.name, or Europe's DIGIMON_NAMES), so they come in the disc's
 --   language and Expanded Roster's new Digimon are listed too;
 -- * the cursor is renderSelectionCursor, the item list's and the shops'.
+-- With DW1 Expanded Roster the Megas are listed as Megas, after the
+-- Ultimates. That mod keeps them at level 5 in DigimonPara (much of the game
+-- reads that level) and puts them in the chart's sixth section, so a Mega
+-- here is a level-5 Digimon that digivolves from another level-5 Digimon in
+-- the game's EvolutionPath table (from[5], to[6] per type, row type - 1,
+-- 0xFF none), which the mod moves and fills from its tree. HerculesKabuterimon
+-- and Phoenixmon stay Ultimates when the mod leaves them so (none of the
+-- Digimon they would come from built).
 -- They are called from two hooks: at tickObjects (once a frame, before the
 -- world's objects tick: opening, closing, writing words, sounds) and at
 -- renderUIBoxStatic for this mod's box (the rows and the cursor, drawn in
@@ -101,9 +109,12 @@ local RELEASES = {
     para = { ref = { 0x800AA374, 0x800AA378, 0x3C04, 0x2484 }, home = 0x8012CEB4, size = 0x34, name = 0, bones = 20, level = 29 },
     -- loadMMD's `slti at, s1, 180`: Expanded Roster raises it to its capacity
     type_limit = 0x800A1F98,
+    -- EVOLUTION_PATHS, read from a `lui / addiu` pair (the chart's) that
+    -- Expanded Roster rewrites when it moves the table
+    evo = { ref = { 0x800E25C8, 0x800E25CC, 0x3C02, 0x2442 }, home = 0x8012B66C },
     confirm = "Cross", cancel = "Triangle",
     title = "Digivolve",
-    levels = { "Fresh", "Training", "Rookie", "Champion", "Ultimate" },
+    levels = { "Fresh", "Training", "Rookie", "Champion", "Ultimate", "Mega" },
     encode = function(s) return s .. "\0" end,
   },
   -- Built with less optimisation: other addresses, same code.
@@ -131,9 +142,10 @@ local RELEASES = {
     para = { ref = { 0x8009FAD8, 0x8009FADC, 0x3C02, 0x2442 }, home = 0x80138B5C, size = 0x20, bones = 0, level = 9,
              names = { ref = { 0x800C1104, 0x800C1108, 0x3C02, 0x2442 }, home = 0x8013A1DC } },
     type_limit = 0x800A1640,
+    evo = { ref = { 0x800FC9B8, 0x800FC9BC, 0x3C02, 0x2442 }, home = 0x801354B0 },
     confirm = "Cross", cancel = "Triangle",
     title = "Digivolve",
-    levels = { "Fresh", "Training", "Rookie", "Champion", "Ultimate" },
+    levels = { "Fresh", "Training", "Rookie", "Champion", "Ultimate", "Mega" },
     encode = full_width,
   },
   -- Japan (Rev 1): like Europe's build; names are Shift-JIS in DigimonPara.
@@ -215,7 +227,9 @@ end
 -- ---------------------------------------------------------------------
 -- The list: every type that can be a partner (the game's 1..65; Expanded
 -- Roster's from 180), with a model and a level, by level and then type.
+-- `level` is DigimonPara's, or MEGA.
 
+local MEGA = 6
 local list = {}      -- { type, level, name (address) }
 local cur, top = 1, 1
 local partner_type = -1
@@ -246,6 +260,24 @@ local function build_list(c)
       if level >= 1 and level <= 5 and bones > 0 and bones < 100
         and name >= 0x80000000 and name < 0x80800000 and c:read8(name) ~= 0 then
         list[#list + 1] = { type = t, level = level, name = name }
+      end
+    end
+  end
+  -- Megas (only once Expanded Roster has moved the table)
+  local evo = R.evo and table_at(c, R.evo.ref, R.evo.home)
+  if evo and evo ~= R.evo.home then
+    local level_of = {}
+    for _, d in ipairs(list) do level_of[d.type] = d.level end
+    for _, d in ipairs(list) do
+      if d.level == 5 then
+        local from = c:read_bytes(evo + (d.type - 1) * 11, 5)
+        for k = 1, 5 do
+          local f = from:byte(k)
+          if f ~= 0xFF and f ~= d.type and (level_of[f] or c:read8(base + f * p.size + p.level)) == 5 then
+            d.level = MEGA
+            break
+          end
+        end
       end
     end
   end
