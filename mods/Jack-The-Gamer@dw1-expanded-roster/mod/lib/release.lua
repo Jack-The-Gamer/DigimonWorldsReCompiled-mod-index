@@ -170,6 +170,9 @@ local US = {
     eligible = { 0x8008121C, 0x27BDFFE8 },
     fair = { 0x80080F7C, 0x27BDFFE8 },
     std_main = { 0x800579D8, 0x27BDFFC8 }, std_base_stats = 0x800799B4, std_grades = 0x80079C24,
+    -- STD_initializeOpponent once it has its stage's multiplier and divisor
+    -- (Ultimate 25 / 10): the instruction there, the type's and multiplier's registers
+    mega = { at = 0x80056F50, word = 0x26F20038, type = "s4", mul = "s1" },
     -- drawTextboxStrings, where a letter's width is added: its and its line's
     -- registers; ACTIVE_INSTRUCTION, SCRIPT_PARAM_1
     letters = { at = 0x80100DFC, word = 0x00161400, width = "s6", y = "s7", instruction = 0x80134FE8, param = 0x80134FF8 },
@@ -424,6 +427,9 @@ local EU = {
     eligible = { 0x80081524, 0x27BDFFD8 },
     fair = { 0x8008114C, 0x27BDFFD8 },
     std_main = { 0x80057C70, 0x27BDFFD0 }, std_base_stats = 0x8008384C, std_grades = 0x80083ABC,
+    -- STD_initializeOpponent once it has its stage's multiplier and divisor
+    -- (Ultimate 25 / 10): the instruction there; type and multiplier on its stack
+    mega = { at = 0x80056FCC, word = 0x87A3005C, type_at = 88, mul_at = 48 },
     -- startTournament's setTrigger(15 + cup) for a win: the cup's register there, and where it goes on
     won = { at = 0x8010286C, cup = "v0", skip = 0x8010287C },
     words = {

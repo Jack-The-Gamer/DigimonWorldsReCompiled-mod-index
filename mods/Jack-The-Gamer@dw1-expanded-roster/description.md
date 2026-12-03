@@ -123,6 +123,7 @@ Keep the mod on while a save has any of them: without it, the game doesn't know 
 - **Grade M**: Megas only, for winners of Grade S.
 - Seven **Mega cups** (Dragon, Beast, Holy, Dark, Machine, Deep Sea, Jungle), for Ultimates and Megas of one kind, also after Grade S.
 - The same seven as **Ultimate cups**, for Champions and Ultimates of one kind, after Grade A.
+- **Megas fight a little harder than Ultimates.** Digimon World has no Mega stage of its own, so a Mega opponent used to get an Ultimate's stats. Now it gets about 12% more (the cup's stats times 2.8 instead of 2.5), in every cup it turns up in. Stats still stop at 999 (9999 for HP and MP), so in Grade M many of them reach the top.
 
 ## Big Digimon and walls
 

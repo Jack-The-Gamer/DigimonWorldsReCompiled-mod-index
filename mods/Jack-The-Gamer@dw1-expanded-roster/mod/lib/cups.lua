@@ -33,6 +33,7 @@ local M = {}
 
 local C = R.cup
 local FIRST = 23
+local MEGA_FACTOR = 28 -- a Mega opponent's stats: x2.8 (over 10), an Ultimate's x2.5
 
 -- Who belongs to which theme (by name, the game's own too).
 local THEMES = {
@@ -370,6 +371,27 @@ function M.install(lba)
     ctx:write32(C.std_grades + 4 * 4, path)
     return false
   end)
+  -- Megas a little stronger than Ultimates. STD_initializeOpponent gives an
+  -- opponent the cup's base stats times its DIGIMON_DATA level's factor
+  -- (Rookie x1, Champion x2, Ultimate x2.5 as 25 / 10; then +-30% at
+  -- random, capped at 999 / 9999), and a Mega is level 5 too: x2.8 for it,
+  -- in every cup (the game's, the new ones). Megas: this mod's stage 6, and
+  -- the game's enemy MetalEtemon and Machinedramon.
+  if C.mega then
+    local G = C.mega
+    local ENEMY_MEGAS = { [65] = true, [115] = true }
+    overlay(G.at, G.word, function(ctx)
+      local sp = ctx:reg("sp")
+      local t = (G.type and ctx:reg(G.type) or ctx:read16(sp + G.type_at)) & 0xFFFF
+      if stage_of(t) ~= 6 and not ENEMY_MEGAS[t] then return false end
+      if G.mul then
+        if ctx:reg(G.mul) == 25 then ctx:set_reg(G.mul, MEGA_FACTOR) end
+      elseif ctx:read32(sp + G.mul_at) == 25 then
+        ctx:write32(sp + G.mul_at, MEGA_FACTOR)
+      end
+      return false
+    end)
+  end
   -- "won" is trigger 15 + cup: not for the new ones
   dwrc.on_exec(C.won.at, function(ctx)
     if ctx:reg(C.won.cup) & 0xFF < FIRST then return false end
