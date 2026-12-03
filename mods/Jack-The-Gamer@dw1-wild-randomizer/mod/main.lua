@@ -571,17 +571,17 @@ local function read_types(ctx)
       local s = raw:byte(o + PARA.special + 1 + i)
       if s ~= 0xFF then spec[s] = true end
     end
-    -- own: this type's specialties; spec (below): the Digimon's. One with a
-    -- single specialty also has the kinds of its regular techniques (the
-    -- enemy Goburimon: Battle, with Fire and Ice techniques).
-    local single = next(spec) ~= nil and next(spec, next(spec)) == nil
+    -- own: this type's specialties; spec (below): the Digimon's. Each also
+    -- has the kinds of its regular techniques (the enemy Goburimon: Battle,
+    -- with Fire and Ice techniques; Saberdramon: Air and Ice, with Fire
+    -- techniques). Before 0.12.0 only one with a single specialty did.
     for k = 0, 15 do
       local m = raw:byte(o + PARA.moves + 1 + k)
       if m ~= 0xFF then
         local kind = ctx:read8(moves + 16 * m + 9)
         techs[#techs + 1] = { k = k, tech = m, kind = kind }
         if m ~= 0 then any = true end
-        if single and m < 0x3A and kind <= 6 then kinds[kind] = true end
+        if m < 0x3A and kind <= 6 then kinds[kind] = true end
       end
     end
     local name_at = ctx:read32(names + 4 * t)
@@ -631,11 +631,12 @@ local function read_types(ctx)
     if g == t and not by_name[types[t].name] then by_name[types[t].name] = t end
   end
   for t = VANILLA_TYPES, limit - 1 do types[t].group = by_name[types[t].name] or t end
-  -- Specialties: a Digimon has the ones the game shows for it, whichever of
-  -- its types is on the map. Expanded Roster's raisable version's (its
-  -- Goburimon is Battle and Fire, the enemy's entry only Battle), else the
-  -- Digimon's own (the partner copy of Garurumon has Air where Garurumon has
-  -- Fire).
+  -- Specialties: a Digimon has the ones the game shows for it, with its
+  -- techniques' kinds, whichever of its types is on the map. Expanded
+  -- Roster's raisable version's replace the enemy's entry (its Goburimon is
+  -- Battle and Fire with its own techniques, the enemy's entry Battle with
+  -- Fire and Ice techniques), else the Digimon's own (the partner copy of
+  -- Garurumon has Air where Garurumon has Fire).
   local shown = {}
   for t = 0, limit - 1 do
     local g = types[t].group
@@ -654,14 +655,14 @@ local function count(set)
   return n
 end
 
--- The same stage, and at least two shared specialties (the one it has when
--- the wild Digimon has only one, with techniques of no other kind, both as
--- shown and in the game's own entry).
+-- The same stage, and at least two shared specialties, techniques' kinds
+-- included (the one it has when the wild Digimon has only one, with
+-- techniques of no other kind).
 local function fits(orig, cand, spec)
   spec = spec or cand.spec
   if not cand.ready or cand.stage ~= orig.stage or cand.name == "" or not cand.size or cand.size == 0 or #cand.techs == 0 then return false end
   if cand.bones < 1 or cand.bones > 64 then return false end
-  local want = (count(orig.spec) >= 2 or count(orig.own) < 2) and orig.spec or orig.own
+  local want = orig.spec
   local need, shared = math.min(2, count(want)), 0
   for s in pairs(want) do if spec[s] then shared = shared + 1 end end
   return need > 0 and shared >= need
