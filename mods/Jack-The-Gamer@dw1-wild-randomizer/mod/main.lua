@@ -535,13 +535,15 @@ local STAGES = {
   [63] = 5, [88] = 5, [104] = 5, [113] = 5,            -- Panjyamon, Vermilimon, BlueMeramon, Meteormon
 }
 
--- Megas: DIGIMON_DATA has no level above 5 (Ultimate), so the game's
--- Phoenixmon, HerculesKabuterimon, MetalEtemon and Machinedramon, and
--- Expanded Roster's Megas (its `chart_stage = 6`, the chart's Mega section),
--- share it with the Ultimates. They are stage 6 here, by name (every type of
--- one Digimon: the game's partner copies, Expanded Roster's versions), so
--- Ultimates are only matched with Ultimates and Megas with Megas. Only for
--- matching: DIGIMON_DATA keeps 5 (the stadium's stats, set_levels).
+-- Megas: stage 6. Expanded Roster 0.37.0 and up gives its Megas (its
+-- `chart_stage = 6`, the chart's Mega section, Phoenixmon and
+-- HerculesKabuterimon among them) DIGIMON_DATA level 6, and the game's
+-- stadium reads that level (its patches). The game's enemy MetalEtemon and
+-- Machinedramon, and every Mega with an older Expanded Roster, are level 5
+-- like the Ultimates: stage 6 here by name (every type of one Digimon: the
+-- game's partner copies, Expanded Roster's versions), so Ultimates are only
+-- matched with Ultimates and Megas with Megas. Only for matching: their
+-- level 5 stays (set_levels).
 local MEGAS = {}
 for _, n in ipairs({ "Phoenixmon", "HerculesKabuterimon", "H-Kabuterimon", "MetalEtemon", "Machinedramon",
     "Sakuyamon", "MetalGarurumon", "SaberLeomon", "KingEtemon", "Armageddemon", "GranKuwagamon", "HiAndromon",
@@ -616,7 +618,7 @@ local function read_types(ctx)
     end
     local name, level = digimon_name(ctx, raw, o, t, shown_names), raw:byte(o + PARA.level + 1)
     types[t] = {
-      t = t, name = name, level = level, stage = (level == 5 and is_mega(name)) and 6 or STAGES[t] or level, own = spec,
+      t = t, name = name, level = level, stage = (level == 6 or (level == 5 and is_mega(name))) and 6 or STAGES[t] or level, own = spec,
       techs = techs, ready = ready, bones = string.unpack("<i4", raw, o + PARA.bones + 1), size = size, arena = arena,
       light = t < VANILLA_TYPES and light[file .. ".MMD"] and light[file .. ".MMD"].size or nil,
     }
@@ -862,7 +864,7 @@ local function mark_wild(ctx)
     local follow = ctx:read8(slot_at(i) + FOLLOW_MODE)
     local ty = types[t]
     local story = STORY[map] and STORY[map][ctx:read8(NPC_ENTITIES + i * NPC_SIZE + NPC_SCRIPT_ID)]
-    local ok = ty ~= nil and t < 128 and ty.level >= 3 and ty.level <= 5 and #ty.techs > 0
+    local ok = ty ~= nil and t < 128 and ty.level >= 3 and ty.level <= 6 and #ty.techs > 0
       and (follow == 2 or follow == 12) and not story
     if wild[t] == nil then wild[t] = ok else wild[t] = wild[t] and ok end
   end
