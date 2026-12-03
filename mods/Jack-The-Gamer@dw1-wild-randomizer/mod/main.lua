@@ -1,5 +1,6 @@
 -- DW1 Wild Digimon Randomizer: the wild Digimon on each map become other
--- Digimon of the same stage that share at least two of their specialties.
+-- Digimon of the same stage (Megas apart from Ultimates, see MEGAS) that
+-- share at least two of their specialties.
 --
 -- How Digimon World (USA, SLUS-01032) puts Digimon on a map (dw_decomp names):
 -- loadMap reads the map's .MAP file; loadMapEntities (0x800A9A68) copies its
@@ -533,6 +534,22 @@ local STAGES = {
   [63] = 5, [88] = 5, [104] = 5, [113] = 5,            -- Panjyamon, Vermilimon, BlueMeramon, Meteormon
 }
 
+-- Megas: DIGIMON_DATA has no level above 5 (Ultimate), so the game's
+-- Phoenixmon, HerculesKabuterimon, MetalEtemon and Machinedramon, and
+-- Expanded Roster's Megas (its `chart_stage = 6`, the chart's Mega section),
+-- share it with the Ultimates. They are stage 6 here, by name (every type of
+-- one Digimon: the game's partner copies, Expanded Roster's versions), so
+-- Ultimates are only matched with Ultimates and Megas with Megas. Only for
+-- matching: DIGIMON_DATA keeps 5 (the stadium's stats, set_levels).
+local MEGAS = {}
+for _, n in ipairs({ "Phoenixmon", "HerculesKabuterimon", "H-Kabuterimon", "MetalEtemon", "Machinedramon",
+    "Sakuyamon", "MetalGarurumon", "SaberLeomon", "KingEtemon", "Armageddemon", "GranKuwagamon", "HiAndromon",
+    "Seraphimon", "BlackSeraphimon", "AncientGreymon", "BlackWarGreymon", "Gallantmon", "Imperialdramon",
+    "Pharaohmon", "SkullMammothmon", "Rosemon", "Plesiomon", "MetalSeadramon" }) do
+  MEGAS[n:lower():gsub("[^%a]", "")] = true
+end
+local function is_mega(name) return MEGAS[name:lower():gsub("[^%a]", "")] == true end
+
 -- Every Digimon type: name, level (the game's) and stage, specialties, techniques, bones, model
 -- size, and group (one Digimon under several numbers: the game's partner
 -- copies, Expanded Roster's raisable versions of the enemies).
@@ -596,8 +613,9 @@ local function read_types(ctx)
       for _, m in ipairs(techs) do if (kept_slots >> m.k) & 1 == 1 then usable[#usable + 1] = m end end
       techs = usable
     end
+    local name, level = digimon_name(ctx, raw, o, t, shown_names), raw:byte(o + PARA.level + 1)
     types[t] = {
-      t = t, name = digimon_name(ctx, raw, o, t, shown_names), level = raw:byte(o + PARA.level + 1), stage = STAGES[t] or raw:byte(o + PARA.level + 1), own = spec,
+      t = t, name = name, level = level, stage = (level == 5 and is_mega(name)) and 6 or STAGES[t] or level, own = spec,
       techs = techs, ready = ready, bones = string.unpack("<i4", raw, o + PARA.bones + 1), size = size, arena = arena,
       light = t < VANILLA_TYPES and light[file .. ".MMD"] and light[file .. ".MMD"].size or nil,
     }
