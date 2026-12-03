@@ -16,11 +16,11 @@
 --   language and Expanded Roster's new Digimon are listed too;
 -- * the cursor is renderSelectionCursor, the item list's and the shops'.
 -- With DW1 Expanded Roster the Megas are listed as Megas, after the
--- Ultimates. That mod keeps them at level 5 in DigimonPara (much of the game
--- reads that level) and puts them in the chart's sixth section, so a Mega
--- here is a level-5 Digimon that digivolves from another level-5 Digimon in
--- the game's EvolutionPath table (from[5], to[6] per type, row type - 1,
--- 0xFF none), which the mod moves and fills from its tree. HerculesKabuterimon
+-- Ultimates. From its 0.37.0 they are DigimonPara level 6. Before, they kept
+-- level 5 and were only in the chart's sixth section, so a Mega here is also
+-- a level-5 Digimon that digivolves from another level-5 Digimon in the
+-- game's EvolutionPath table (from[5], to[6] per type, row type - 1, 0xFF
+-- none), which the mod moves and fills from its tree. HerculesKabuterimon
 -- and Phoenixmon stay Ultimates when the mod leaves them so (none of the
 -- Digimon they would come from built).
 -- They are called from two hooks: at tickObjects (once a frame, before the
@@ -257,7 +257,7 @@ local function build_list(c)
       local e = base + t * p.size
       local level, bones = c:read8(e + p.level), c:read32(e + p.bones)
       local name = names and c:read32(names + t * 4) or e + p.name
-      if level >= 1 and level <= 5 and bones > 0 and bones < 100
+      if level >= 1 and level <= MEGA and bones > 0 and bones < 100
         and name >= 0x80000000 and name < 0x80800000 and c:read8(name) ~= 0 then
         list[#list + 1] = { type = t, level = level, name = name }
       end
