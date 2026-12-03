@@ -69,7 +69,7 @@ Each new Digimon knows the techniques of its specialties (the game's Water techn
 
 ## Megas
 
-HerculesKabuterimon, Phoenixmon, **Machinedramon**, **Sakuyamon**, **MetalGarurumon**, **SaberLeomon**, **KingEtemon**, **MetalEtemon**, **Armageddemon**, **GranKuwagamon**, **HiAndromon**, **Seraphimon**, **BlackSeraphimon**, **AncientGreymon**, **BlackWarGreymon**, **Gallantmon**, **Imperialdramon**, **Pharaohmon**, **SkullMammothmon**, **Rosemon**, **Plesiomon** and **MetalSeadramon** are **Megas**, with their own section on the Digivolution Chart. An **Ultimate** becomes a Mega the way a Champion becomes an Ultimate, once it has been an Ultimate for **144 hours** (6 days) and comes close enough to the Mega's requirements.
+HerculesKabuterimon, Phoenixmon, **Machinedramon**, **Sakuyamon**, **MetalGarurumon**, **SaberLeomon**, **KingEtemon**, **MetalEtemon**, **Armageddemon**, **GranKuwagamon**, **HiAndromon**, **Seraphimon**, **BlackSeraphimon**, **AncientGreymon**, **BlackWarGreymon**, **Gallantmon**, **Imperialdramon**, **Pharaohmon**, **SkullMammothmon**, **Rosemon**, **Plesiomon** and **MetalSeadramon** are **Megas**, with their own section on the Digivolution Chart. An **Ultimate** becomes a Mega the way a Champion becomes an Ultimate, once it has been an Ultimate for **144 hours** (6 days) and comes close enough to the Mega's requirements. Inside the game a Mega has a level of its own, above Ultimate, rather than passing for one; becoming a Mega still raises your tamer level and adds four days of life, as becoming an Ultimate does, and a Mega won't take the game's own digivolution items.
 
 - **Machinedramon** (Virus Mega, Mech, Fire and Battle): Digimon World's own last boss, now yours. From **Andromon, Megadramon, MetalGreymon, MetalMamemon or Kimeramon**, aiming for HP 8000, MP 5000, Offense 700, **Defense 800**, Speed 400, Brains 600, at most 7 care mistakes, weight 75 to 85, and 80 battles or 45 techniques. Its finisher is its own **Infinity Cannon**, with its own motion: the cannons swing forward over its shoulders and fire (at a Mega's power, not the boss's).
 - **Sakuyamon** (Data Mega, Battle, Air and Earth, from Digimon World 2003): from **Taomon**, aiming for HP 6000, MP 7000, Offense and Defense 500, Speed 600, **Brains 700**, at most 5 care mistakes, weight 30 to 40, discipline 90 and 45 techniques. It moves with Angemon's motions, its staff in hand. Finisher: **Spirit Strike** (Hand of Fate's light, from the head of its staff).
@@ -123,7 +123,8 @@ Keep the mod on while a save has any of them: without it, the game doesn't know 
 - **Grade M**: Megas only, for winners of Grade S.
 - Seven **Mega cups** (Dragon, Beast, Holy, Dark, Machine, Deep Sea, Jungle), for Ultimates and Megas of one kind, also after Grade S.
 - The same seven as **Ultimate cups**, for Champions and Ultimates of one kind, after Grade A.
-- **Megas fight a little harder than Ultimates.** Digimon World has no Mega stage of its own, so a Mega opponent used to get an Ultimate's stats. Now it gets about 12% more (the cup's stats times 2.8 instead of 2.5), in every cup it turns up in. Stats still stop at 999 (9999 for HP and MP), so in Grade M many of them reach the top.
+- **Megas fight a little harder than Ultimates.** Digimon World's cups have no Mega stats of their own, so a Mega opponent used to get an Ultimate's stats. Now it gets about 12% more (the cup's stats times 2.8 instead of 2.5), in every cup it turns up in. Stats still stop at 999 (9999 for HP and MP), so in Grade M many of them reach the top.
+- In the matches you don't fight, a Mega now beats an Ultimate 85 times in 100 (it used to be an even match), and the stages further apart follow the game's own odds.
 
 ## Big Digimon and walls
 

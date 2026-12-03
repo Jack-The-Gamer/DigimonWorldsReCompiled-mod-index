@@ -106,6 +106,7 @@ local function patch_code(file, addr, expect, value)
 end
 limits.patch_code(patch_code)
 items.patch_code(patch_code)
+for _, p in ipairs(R.mega_patches) do patch_code(p[1], p[2], p[3], p[4]) end -- Megas at level 6 (setup)
 
 local total = 0
 for _, f in ipairs(code_files) do
@@ -827,6 +828,33 @@ local function write_skeletons(ctx)
   for t, at in pairs(skeleton_at) do ctx:write32(tables.entry("DIGIMON_SKELETONS", t), at) end
 end
 
+-- The Megas (the chart's sixth section) get DigimonPara.level 6, a stage of
+-- their own to the game too. Before 0.37.0 they kept level 5, which the game
+-- reads in many places; those that matter now take level 6 as well
+-- (R.mega_patches: tournament opponents' stats, the tamer level and life an
+-- evolution gives; lib/cups.lua: the matches the player doesn't see;
+-- lib/items.lua: the game's DV items). The others read it as a stage past
+-- the Ultimate's as they are (care, sleep, training: "3 and up"; a counter's
+-- chance, speed / level, a little lower). With each type, its height in
+-- DigimonPara, to tell a state made before 0.37.0 (level 5 there).
+local megas = {}
+for t, st in pairs(chart.stage) do
+  if st == 6 then
+    megas[t] = built[t] and built[t].height or bin.u16(exe, exe_off(DIGIMON_DATA + t * P.size + P.height))
+  end
+end
+local function write_mega_levels(ctx)
+  for t in pairs(megas) do ctx:write8(tables.entry("DIGIMON_DATA", t) + P.level, 6) end
+end
+-- A state made before 0.37.0: a Mega's entry as that version left it.
+local function mega_levels_lack(ctx)
+  for t, height in pairs(megas) do
+    local data = tables.entry("DIGIMON_DATA", t)
+    if ctx:read8(data + P.level) == 5 and ctx:read16(data + P.height) == height then return true end
+  end
+  return false
+end
+
 local function setup(ctx)
   -- In type order: a backport may evolve from another one (Growlmon from
   -- Guilmon), and each one's entries start as a copy of its donor's.
@@ -915,6 +943,7 @@ local function setup(ctx)
     write_evolution(ctx, c.type, c)
     if c.level then ctx:write8(tables.entry("DIGIMON_DATA", c.type) + P.level, c.level) end -- DigimonPara.level
   end
+  write_mega_levels(ctx)
   -- the evolution lists worked out above
   for t, r in pairs(rows) do ctx:write_bytes(tables.entry("EVOLUTION_PATHS", t), string.char(table.unpack(r))) end
   if not test_clone then return end
@@ -997,21 +1026,26 @@ files.install()
 items.install()
 states.is_item = function(item) return items.items[item] ~= nil end
 place_skeletons()
-states.restore = write_skeletons
 -- A type with a skeleton of its own pointing where an older version left it:
 -- at its donor's (before it had one) or elsewhere in the strings (0.30.0-0.33.0
 -- placed them otherwise). Not any other value: before setup the moved
 -- tables hold whatever was there.
+local function skeletons_lack() return false end
 if next(skeleton_at) then
   local theirs = {}
   for t in pairs(skeleton_at) do theirs[t] = bin.u32(exe, exe_off(DIGIMON_SKELETONS + 4 * built[t].donor)) end
-  states.lacks = function(ctx)
+  skeletons_lack = function(ctx)
     for t, at in pairs(skeleton_at) do
       local p = ctx:read32(tables.entry("DIGIMON_SKELETONS", t))
       if p ~= at and (p == theirs[t] or (p >= tables.STRINGS and p < tables.STRINGS + tables.STRINGS_SIZE)) then return true end
     end
     return false
   end
+end
+states.lacks = function(ctx) return skeletons_lack(ctx) or mega_levels_lack(ctx) end
+states.restore = function(ctx)
+  if skeletons_lack(ctx) then write_skeletons(ctx) end
+  if mega_levels_lack(ctx) then write_mega_levels(ctx) end
 end
 walls.install() -- big Digimon near walls
 room.install() -- room to draw (8 MiB)

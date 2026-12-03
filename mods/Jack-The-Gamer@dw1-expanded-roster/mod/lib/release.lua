@@ -173,6 +173,10 @@ local US = {
     -- STD_initializeOpponent once it has its stage's multiplier and divisor
     -- (Ultimate 25 / 10): the instruction there, the type's and multiplier's registers
     mega = { at = 0x80056F50, word = 0x26F20038, type = "s4", mul = "s1" },
+    -- STD_setupParticipants' three looks into STD_WIN_CHANCES (u8[4][3], rows
+    -- by the first one's level - 3, columns the second's): `addu v1, v1, row`
+    -- there, v1 the column, `row` the row's address
+    win = { table = 0x8007A58C, sites = { { 0x8005DB48, 0x00651821, "a1" }, { 0x8005DC64, 0x00681821, "t0" }, { 0x8005DD24, 0x00681821, "t0" } } },
     -- drawTextboxStrings, where a letter's width is added: its and its line's
     -- registers; ACTIVE_INSTRUCTION, SCRIPT_PARAM_1
     letters = { at = 0x80100DFC, word = 0x00161400, width = "s6", y = "s7", instruction = 0x80134FE8, param = 0x80134FF8 },
@@ -245,6 +249,24 @@ local US = {
 
   -- Sukamon's hint in File City: section 6 of script 162 in each language's script file
   sukamon_hint = { { file = "DG.SCN", at = 0x740C6 } },
+
+  -- Megas at DigimonPara.level 6 (main.lua): the game's checks of level 5
+  -- that a Mega passes too. {file, address, the instruction there, the new one}
+  mega_patches = {
+    -- STD_initializeOpponent: `beq v0, at(5)` to the Ultimate's x2.5 (s1 25,
+    -- s3 10; lib/cups.lua makes a Mega's x2.8) -> level >= 5 (a level 6 met
+    -- no case and kept whatever s1/s3 held)
+    { "STD_REL.BIN", 0x80056F10, 0x1041000D, 0x0041082A }, -- slt at, v0, at
+    { "STD_REL.BIN", 0x80056F14, 0x00000000, 0x1020000C }, -- beq at, zero, 0x80056F48
+    -- EVL_applyEvolution: addTamerLevel(100, 1) into level 5 -> 5 and up
+    { "EVL_REL.BIN", 0x80063744, 0x14410004, 0x0041082B }, -- sltu at, v0, at (at = 5)
+    { "EVL_REL.BIN", 0x80063748, 0x00000000, 0x14200003 }, -- bne at, zero, 0x80063758 (its delay slot: a0 = 100, unused there)
+    -- and 96 hours of life into level 5 -> 5 and up (the branch's delay
+    -- slot moves into the load's, which v0 isn't used in)
+    { "EVL_REL.BIN", 0x800637B0, 0x00000000, 0x00609021 }, -- addu s2, v1, zero
+    { "EVL_REL.BIN", 0x800637B4, 0x14410009, 0x0041082B }, -- sltu at, v0, at (at = 5 since 0x8006377C)
+    { "EVL_REL.BIN", 0x800637B8, 0x00609021, 0x14200008 }, -- bne at, zero, 0x800637DC (delay slot: the evolution-item flag's load)
+  },
 }
 
 local EU = {
@@ -430,6 +452,7 @@ local EU = {
     -- STD_initializeOpponent once it has its stage's multiplier and divisor
     -- (Ultimate 25 / 10): the instruction there; type and multiplier on its stack
     mega = { at = 0x80056FCC, word = 0x87A3005C, type_at = 88, mul_at = 48 },
+    win = { table = 0x80083E04, sites = { { 0x8005F0F8, 0x00651821, "a1" }, { 0x8005F21C, 0x00651821, "a1" }, { 0x8005F2DC, 0x00651821, "a1" } } },
     -- startTournament's setTrigger(15 + cup) for a win: the cup's register there, and where it goes on
     won = { at = 0x8010286C, cup = "v0", skip = 0x8010287C },
     words = {
@@ -496,6 +519,18 @@ local EU = {
 
   -- one script file per language: English, French, German, Italian, Spanish
   sukamon_hint = { { file = "DG0.SCN", at = 0x740C2 } },
+
+  mega_patches = {
+    -- STD_initializeOpponent (stack: mul at sp+48, div at sp+44)
+    { "STD_REL.BIN", 0x80056F6C, 0x10410013, 0x0041082A }, -- slt at, v0, at
+    { "STD_REL.BIN", 0x80056F70, 0x00000000, 0x10200012 }, -- beq at, zero, 0x80056FBC
+    -- EVL_applyEvolution: tamer level
+    { "EVL_REL.BIN", 0x800648C8, 0x14410005, 0x0041082B }, -- sltu at, v0, at
+    { "EVL_REL.BIN", 0x800648CC, 0x00000000, 0x14200004 }, -- bne at, zero, 0x800648E0 (delay slot: a0 = 100)
+    -- lifetime (level as a halfword at sp+96)
+    { "EVL_REL.BIN", 0x80064960, 0x1441000B, 0x0041082A }, -- slt at, v0, at
+    { "EVL_REL.BIN", 0x80064964, 0x00000000, 0x1420000A }, -- bne at, zero, 0x80064990 (delay slot: the evolution-item flag's load)
+  },
 }
 
 local R = ({ ["SLUS-01032"] = US, ["SLES-02914"] = EU })[dwrc.serial]

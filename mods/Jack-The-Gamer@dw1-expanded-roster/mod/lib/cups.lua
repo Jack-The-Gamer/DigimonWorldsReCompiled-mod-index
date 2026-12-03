@@ -374,9 +374,10 @@ function M.install(lba)
   -- Megas a little stronger than Ultimates. STD_initializeOpponent gives an
   -- opponent the cup's base stats times its DIGIMON_DATA level's factor
   -- (Rookie x1, Champion x2, Ultimate x2.5 as 25 / 10; then +-30% at
-  -- random, capped at 999 / 9999), and a Mega is level 5 too: x2.8 for it,
-  -- in every cup (the game's, the new ones). Megas: this mod's stage 6, and
-  -- the game's enemy MetalEtemon and Machinedramon.
+  -- random, capped at 999 / 9999), and a Mega (level 6, which the patched
+  -- code takes as level 5: R.mega_patches) gets the Ultimate's: x2.8 for
+  -- it, in every cup (the game's, the new ones). Megas: this mod's stage 6,
+  -- and the game's enemy MetalEtemon and Machinedramon (level 5).
   if C.mega then
     local G = C.mega
     local ENEMY_MEGAS = { [65] = true, [115] = true }
@@ -391,6 +392,35 @@ function M.install(lba)
       end
       return false
     end)
+  end
+  -- Who wins the matches the player doesn't see (STD_setupParticipants):
+  -- the first Digimon if random(100) is below STD_WIN_CHANCES[its level -
+  -- 3][the other's level - 3], a 4 x 3 table whose fourth row is empty, so a
+  -- Mega (level 6) always lost first and read the next row second. A match
+  -- with a Mega takes WIN_CHANCES instead, the game's own steps carried on
+  -- (one stage apart 80 / 20 or 85 / 15, two 95 / 5, three 98 / 2); one
+  -- without keeps the game's answer.
+  if C.win then
+    local W = C.win
+    local WIN_CHANCES = { -- [first][second], levels 3..6
+      [3] = { [3] = 50, [4] = 20, [5] = 5, [6] = 2 },
+      [4] = { [3] = 80, [4] = 50, [5] = 15, [6] = 5 },
+      [5] = { [3] = 95, [4] = 85, [5] = 50, [6] = 15 },
+      [6] = { [3] = 98, [4] = 95, [5] = 85, [6] = 50 },
+    }
+    for _, site in ipairs(W.sites) do
+      local at, word, row = site[1], site[2], site[3]
+      -- (the stadium's overlay shares its addresses with the battle's and Vs mode's)
+      overlay(at, word, function(ctx)
+        if ctx:read32(at + 4) ~= 0x90630000 or ctx:read32(at + 12) ~= 0x0043082A then return false end -- lbu v1, 0(v1); slt at, v0, v1
+        local first = (ctx:reg(row) - W.table) // 3 + 3
+        local second = (ctx:reg("v1") ~ 0x80000000) - 0x80000000 + 3 -- (signed)
+        if (first ~= 6 and second ~= 6) or not WIN_CHANCES[first] or not WIN_CHANCES[first][second] then return false end
+        ctx:set_reg("v1", WIN_CHANCES[first][second])
+        ctx:set_pc(at + 8) -- past the table's load
+        return true
+      end)
+    end
   end
   -- "won" is trigger 15 + cup: not for the new ones
   dwrc.on_exec(C.won.at, function(ctx)

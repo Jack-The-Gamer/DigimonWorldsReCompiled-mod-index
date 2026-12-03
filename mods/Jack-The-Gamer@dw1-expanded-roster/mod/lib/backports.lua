@@ -2799,8 +2799,8 @@ M.list = {
 -- lib/tree.lua). `requirements` replaces only the fields given.
 --
 -- HerculesKabuterimon and Phoenixmon become Megas (the chart's sixth section;
--- DIGIMON_DATA keeps level 5, which so much of the game reads that a level 6
--- isn't safe) with Mega requirements and gains, once a Digimon they come from
+-- DIGIMON_DATA level 6 from 0.37.0, as every `chart_stage = 6`: main.lua,
+-- write_mega_levels) with Mega requirements and gains, once a Digimon they come from
 -- in the tree is built (`needs`); until then they stay Ultimates. An Ultimate
 -- becomes a Mega like a Champion becomes an Ultimate (lib/evolution.lua:
 -- M.MEGA_HOURS). Whamon is an Ultimate in the tree: level 5 (a Champion's

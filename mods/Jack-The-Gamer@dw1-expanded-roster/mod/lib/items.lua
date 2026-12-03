@@ -15,10 +15,10 @@
 --   125 on set no target by themselves and go on to use the item up and start
 --   the digivolution: the hook sets EVOLUTION_TARGET first.
 -- * partnerWillRefuseItem(): a new DV item is refused by any Digimon that
---   isn't one stage below its Digimon (as the game's own are). A Mega counts
---   as an Ultimate to the game (DigimonPara.level 5): its item is for
---   Ultimates (lib/chart.lua's stages), Phoenixmon's and HerculesKabuterimon's
---   too, which the game would hand to Champions.
+--   isn't one stage below its Digimon (as the game's own are): a Mega's
+--   (DigimonPara.level 6) is for Ultimates, Phoenixmon's and
+--   HerculesKabuterimon's too, which the game would hand to Champions. A Mega
+--   refuses the game's own DV items (see the hook).
 -- * The item bank (Item Keeper): 128 counts in the saved script state, read
 --   at SCRIPT_STATE + 84 + item. For a new item the base register is
 --   pointed at BANK instead, 128 counts kept with each save (dwrc.save_ram);
@@ -254,7 +254,15 @@ function M.install()
     return false
   end)
   dwrc.on_exec(I.will_refuse, function(ctx)
-    local t = target(ctx:read32(I.tamer_item + 8) & 0xFF)
+    local item = ctx:read32(I.tamer_item + 8) & 0xFF
+    local t = target(item)
+    -- The game's own DV items (0x47..0x72) are refused unless the item's
+    -- level is the partner's + 1 or at most its - 2: a Mega (level 6) would
+    -- take a Champion's and digivolve down. A Mega refuses them all.
+    if not t and item >= 0x47 and item < 0x73 and M.stage(ctx:read32(R.partner_entity)) == 6 then
+      ctx:ret(1)
+      return true
+    end
     if not t then return false end
     if M.stage(ctx:read32(R.partner_entity)) == M.stage(t) - 1 then
       ctx:write16(R.partner_para + I.refused_fav_food, 0)

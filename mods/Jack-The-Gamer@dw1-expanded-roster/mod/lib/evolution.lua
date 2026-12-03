@@ -22,10 +22,10 @@ M.CHAMPION = R.pickers.champion        -- getChampionEvolutionTarget(type)
 -- hours since the last evolution); none for Ultimates. 0x800A9254 is where
 -- its level checks meet again (only reached with the partner idle and the
 -- tamer free; s0 = level, s1 = evoTimer): an Ultimate with Mega targets
--- picks one there the Champion's way once its evoTimer reaches MEGA_HOURS. A Mega keeps DIGIMON_DATA level
--- 5 and has no targets. (The evolution then keeps evoTimer, as it does
--- between Digimon of one level, and adds 96 hours of life, as for any
--- Ultimate.)
+-- picks one there the Champion's way once its evoTimer reaches MEGA_HOURS. A Mega is DIGIMON_DATA level
+-- 6 (main.lua) and has no targets, and the game picks none for level 6.
+-- (The evolution then starts evoTimer again, as between any two levels, and
+-- adds 96 hours of life, as for an Ultimate: R.mega_patches.)
 M.ULTIMATE_CHECK = R.ultimate_check.at -- (Europe: s1 = level, s0 = evoTimer)
 M.MEGA_HOURS = 144
 local EVOLUTION_TARGET = R.evolution_target -- int16, -1 = none
