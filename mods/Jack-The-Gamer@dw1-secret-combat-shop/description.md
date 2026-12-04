@@ -1,6 +1,6 @@
 # DW1 Extra Shops
 
-New shops on File Island. Each one is Digimon World's own shop (Buy, Sell and See ya, with the game's prices and the usual shopkeeper lines), kept by a Digimon that only turns up once you've got far enough. *(This mod used to be DW1 Secret Combat Shop; it updates in place.)*
+New shops on File Island, and better meat in File City's shop. Each new shop is Digimon World's own shop (Buy, Sell and See ya, with the game's prices and the usual shopkeeper lines), kept by a Digimon that only turns up once you've got far enough. *(This mod used to be DW1 Secret Combat Shop; it updates in place.)*
 
 ## The secret combat shop (Drill Tunnel)
 
@@ -33,6 +33,17 @@ Once you have the **Amazing Rod**, a fishmonger stands in **Freezeland**, on the
 | Digiseabass | 8,000 bits |
 
 Penguinmon wants a fish before it comes to File City, so you can buy one right next to it.
+
+## Meat from the farm (File City)
+
+File City's own shop only ever sells plain Meat, even after the Meat farm grows better. Now the shop sells what the farm grows, beside the Meat:
+
+| Item | Price | Sold once |
+|---|---|---|
+| Giant Meat | 500 bits | Palmon has joined the city (the farm grows Giant Meat) |
+| Sirloin | 1,500 bits | Vegiemon has joined the city (the farm grows Sirloin) |
+
+This goes for the General Store and for the stall in the square before it, at the game's own prices.
 
 ## Who keeps the shops
 

@@ -9,6 +9,8 @@
 -- * The fish shop: once the player has the Amazing Rod, Ikkakumon (Seadramon)
 --   stands on the tip of the ice shelf in Freezeland where Penguinmon waits
 --   by its cave, and sells every fish.
+-- * File City's own shops sell Giant Meat and Sirloin beside Meat once the
+--   Meat farm grows them (see Meat from the farm below).
 --
 -- Names are dw_decomp's (include/dw/script.h, src/main/script_common.c).
 --
@@ -98,6 +100,20 @@
 -- shop lists items by trigger 0x180 + item, 0..127 only, so the script sets
 -- Large MP's and the list's Large MP becomes Super MP (lib/items.lua).
 --
+-- Meat from the farm: File City's shops sell Meat (item 38) and no other meat:
+-- the stall in the square (script 163, File City's 24 layouts, sections 7 and
+-- 81) and the General Store (map 216, script 176, section 81) list it with
+-- SET_TRIGGER 422 (0x180 + 38) before openShop and clear it with UNSET_TRIGGER
+-- 422 after. The Meat farm (script 207 section 11) grows Giant Meat (39) once
+-- Palmon has joined the city (trigger 246; its farmer even offers to sell it,
+-- for 500 bits each, but nothing does) and Sirloin (40) once Vegiemon has
+-- (225), which it checks first, as the farm's next step. So while script 163
+-- or 176 is the map's script, setTrigger(422) also sets Giant Meat's trigger
+-- (423) once either has joined and Sirloin's (424) once Vegiemon has, and
+-- unsetTrigger(422) clears both (only shop lists use triggers 0x180 + item).
+-- Prices are the game's (500 and 1,500 bits). Hooks on the functions' first
+-- words, so no script is touched and the game's own shop does the rest.
+--
 -- Nothing is remembered outside the game's RAM, so save states and resets need
 -- no care. If anything isn't as expected, nothing happens.
 
@@ -105,21 +121,24 @@ local NAME = "Extra Shops: "
 local items = require("lib.items")
 
 -- get_script_section, set_digimon (+4: after its stack frame; DW1 Wild
--- Digimon Randomizer hooks the first word) with the words they start with;
+-- Digimon Randomizer hooks the first word), set_trigger and unset_trigger
+-- (a0 = the trigger) with the words they start with;
 -- names: the lui/addiu pair that loads PTR_DIGIMON_FILE_NAMES, and the
 -- game's own table.
 local RELEASES = {
   ["SLUS-01032"] = {
-    get_script_section = 0x8010629C, set_digimon = 0x800B6118,
-    words = { [0x8010629C] = 0x24830002, [0x800B6118] = 0x27BDFFD0, [0x800B611C] = 0xAFBF002C },
+    get_script_section = 0x8010629C, set_digimon = 0x800B6118, set_trigger = 0x801065C0, unset_trigger = 0x801065FC,
+    words = { [0x8010629C] = 0x24830002, [0x800B6118] = 0x27BDFFD0, [0x800B611C] = 0xAFBF002C,
+      [0x801065C0] = 0x27BDFFE0, [0x801065C4] = 0xAFBF0010, [0x801065FC] = 0x27BDFFE0, [0x80106600] = 0xAFBF0010 },
     map_ptr = 0x80134FB4, active_map_script = 0x80134FC2, current_screen = 0x80134FFE, offset_table = 0x801B7ED8,
     map_digimon_table = 0x8013CB50, npc_entities = 0x80155828, npc_models = 0x80137140, freep = 0x80115A24,
     trigger_base_ptr = 0x80134FB8, names = { 0x800A2120, 0x800A2128, 0x8011D19C },
     data = { 0x800AA374, 0x800AA378, 0x8012CEB4 }, para = { size = 0x34, bones = 20 },
   },
   ["SLES-02914"] = {
-    get_script_section = 0x800EDFD8, set_digimon = 0x800BA5F0,
-    words = { [0x800EDFD8] = 0x27BDFFF8, [0x800BA5F0] = 0x27BDFFE0, [0x800BA5F4] = 0xAFBF0018 },
+    get_script_section = 0x800EDFD8, set_digimon = 0x800BA5F0, set_trigger = 0x800EE4A8, unset_trigger = 0x800EE510,
+    words = { [0x800EDFD8] = 0x27BDFFF8, [0x800BA5F0] = 0x27BDFFE0, [0x800BA5F4] = 0xAFBF0018,
+      [0x800EE4A8] = 0x27BDFFE0, [0x800EE4AC] = 0xAFBF0014, [0x800EE510] = 0x27BDFFE0, [0x800EE514] = 0xAFBF0014 },
     map_ptr = 0x8013BF38, active_map_script = 0x8013BF16, current_screen = 0x8013BF62, offset_table = 0x80158BF4,
     map_digimon_table = 0x80144118, npc_entities = 0x8016C878, npc_models = 0x8013E134, freep = 0x8011B968,
     trigger_base_ptr = 0x8013BF28, names = { 0x800A1844, 0x800A1848, 0x80123110 },
@@ -146,6 +165,11 @@ local SHOPS = {
     roster = { "IKKA", "Ikkakumon" }, own = { 134, "ESEA", 21956, "Seadramon" } },
 }
 local COMBAT = SHOPS[1]
+-- File City's shops (map scripts) and what the Meat farm grows, by the
+-- recruit triggers that grow it (Palmon 246, Vegiemon 225).
+local TOWN = { [163] = true, [176] = true }
+local MEAT = 0x180 + 38
+local FARM = { { item = 39, grown = { 246, 225 } }, { item = 40, grown = { 225 } } }
 local PLAYER = 253
 local SIZE, NPC = 0xC4, 0x68        -- MapDigimonEntity, NPCEntity
 local RESERVE = 3 * 1024            -- heap left after the model and its bone data (the shop's menus take none)
@@ -313,7 +337,7 @@ end
 local function code_ok(ctx)
   for a, w in pairs(R.words) do
     if ctx:read32(a) ~= w then
-      warn("code", string.format("the game's code at %08X isn't as expected (%08X); the shop stays closed", a, ctx:read32(a)))
+      warn("code", string.format("the game's code at %08X isn't as expected (%08X); the shops stay as they are", a, ctx:read32(a)))
       return false
     end
   end
@@ -548,3 +572,20 @@ dwrc.on_exec(R.set_digimon + 4, function(ctx)
   end
   return false
 end)
+
+-- Meat from the farm: setTrigger / unsetTrigger(422) in File City's shops.
+local function farm_meat(ctx, set)
+  if (ctx:reg("a0") & 0xFFFF) ~= MEAT or not TOWN[ctx:read16(R.active_map_script)] or not code_ok(ctx) then return false end
+  local base = ctx:read32(R.trigger_base_ptr) + 245
+  for _, f in ipairs(FARM) do
+    local grown = false
+    for _, t in ipairs(f.grown) do grown = grown or trigger(ctx, t) end
+    local t = 0x180 + f.item
+    local at, bit = base + t // 8, 1 << (t % 8)
+    if set and grown then ctx:write8(at, ctx:read8(at) | bit)
+    elseif not set then ctx:write8(at, ctx:read8(at) & ~bit & 0xFF) end
+  end
+  return false
+end
+dwrc.on_exec(R.set_trigger, function(ctx) return farm_meat(ctx, true) end)
+dwrc.on_exec(R.unset_trigger, function(ctx) return farm_meat(ctx, false) end)
