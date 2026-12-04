@@ -104,6 +104,7 @@ Forty-two strong Digimon (every Mega and most of the new Ultimates) now wait at 
 - After its own battle a challenger is back at its spot, so it no longer wanders off fight by fight (BlackWarGreymon ended up in the rock beside it), and one beaten on top of you no longer leaves you unable to move.
 - A challenger only comes when nothing else is going on at its spot: never while a recruit, a boss or another event is there. Some stand where the game had a boss of their kind, once that story is over (WaruMonzaemon in the Toy Mansion).
 - **Veemon** sits at a table in File City's restaurant once it's open, and has heard who is around today and on the days after.
+- **The King of Sukamon** can be fought on Trash Mountain. Once you've met the Dust Kingdom, a Sukamon of his court stands near his throne and asks whether you'd like to challenge their great and stinky king. Say **Yes** and the King himself climbs down from his throne and fights you at his full size, with KingSukamon's techniques and its finisher **King Stamp**. On the field he keeps his own look and motions; afterwards he climbs back up. A win gives bits and perhaps the same treats as a challenger's, including KingSukamon's digivolution item.
 
 ## Toy Town
 

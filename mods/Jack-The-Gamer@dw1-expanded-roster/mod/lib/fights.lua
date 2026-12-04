@@ -106,6 +106,7 @@ local function write_stats(ctx, f, slot)
   ctx:write_bytes(npc + 0x38, string.pack("<i2i2i2i2BBBBBBBBi2i2i2i2", st[3], st[4], st[5], st[6],
     prio[1], prio[2], prio[3], prio[4], m[1], m[2], m[3], m[4], st[1], st[2], st[1], st[2]))
 end
+M.write_stats = write_stats -- (lib/king.lua)
 
 -- MAP_DIGIMON_TABLE and NPC_ENTITIES entries, as loadMapDigimon would fill them
 -- for a Digimon standing still (follow mode 1).

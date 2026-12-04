@@ -120,6 +120,8 @@ local LOOT = {
   ultimate = { { "own", 12 }, { 70, 8 }, { 67, 12 }, { 46, 12 }, { 47, 25 } },
 }
 
+M.ULTIMATE, M.LOOT, M.scale = ULTIMATE, LOOT, scale -- (lib/king.lua)
+
 for i, f in ipairs(M.list) do
   f.map, f.pos = f.at[1], { f.at[2], f.at[3] }
   f.days = { f.day, f.day + 10, f.day + 20 }

@@ -255,6 +255,7 @@ do
         alltim = alltim or read_game_file("ALLTIM.TIM")
         local m3, mats
         local mapping = b.mapping
+        local read_dw1
         if game == "dw1" then
           local mmd1, skel1 = read_game_file(spec.file), skeleton(spec.type)
           -- the donor's very skeleton (the Sukamon family on Sukamon): its
@@ -264,15 +265,19 @@ do
             if not skel1[i] or skel1[i][1] ~= skel[i][1] or skel1[i][2] ~= skel[i][2] then same = false end
           end
           local donor_mmd = same and read_game_file(b.donor_file) or nil
-          m3 = dw1source.read(mmd1, skel1, alltim:sub(spec.type * TEXTURE_SIZE + 1, (spec.type + 1) * TEXTURE_SIZE), same)
-          mats = dw1source.pose(mmd1, skel1, donor_mmd, b.rest_anim, b.rest_rot)
+          read_dw1 = function()
+            m3 = dw1source.read(mmd1, skel1, alltim:sub(spec.type * TEXTURE_SIZE + 1, (spec.type + 1) * TEXTURE_SIZE), same)
+            mats = dw1source.pose(mmd1, skel1, donor_mmd, b.rest_anim, b.rest_rot)
+          end
           if same and not mapping then
             mapping = {}
             for i = 1, #skel do mapping[i] = { i, "core" } end
           end
         end
         local function read_other() -- afresh for each build (convert writes to the polygons)
-          if game == "dw2" then
+          if game == "dw1" then
+            read_dw1()
+          elseif game == "dw2" then
             m3 = dw2model.read(src.file(spec.model))
             mats = dw2model.pose(m3, src.file(spec.anim), 0, 0)
           elseif game ~= "dw1" then
@@ -379,6 +384,36 @@ do
         built[b.type] = b
         if b.rig and (b.rig.parents or b.rig.hold) then skeletons[b.type] = convert.rigged(skel, b.rig) end
         aliases[b.type] = alias
+        -- Digimon World's own of this kind fights as itself (`boss`: the King
+        -- of Sukamon, lib/king.lua): this model again at that one's own size
+        -- (`scale` 1: the same mesh, 2.75 times Sukamon) on the map in place of
+        -- its own, with the techniques it fights with. Its own two animations
+        -- (the idle 0 and the scene motion 30, on the same skeleton) stay where
+        -- they were, so on the field it stands and moves as before; the battle
+        -- idle (ours) waits at `battle_idle` and its own idle at `own_idle`,
+        -- and lib/king.lua swaps entry 0 while it fights.
+        if b.boss and game == "dw1" then
+          local k = b.boss
+          read_other()
+          local big, big_tim = convert.convert(mapping, m3, mats, skel, read_game_file(b.donor_file), entry, { scale = 1 }, alias, keep, b.prune, b.damp, b.rig, alive)
+          local moves = {}
+          for i = 0, 15 do moves[i] = b.techniques.moves[i + 1] or 0xFF end
+          k.moves = fights.techniques(moves, function(m) return string.unpack("<i2", exe, exe_off(R.tables.MOVE_DATA + 16 * m + 4) + 1) end)
+          local kept = {}
+          for i = 1, 4 do if k.moves[i] ~= 0xFF then kept[k.moves[i] - 0x2E] = true end end
+          local slim = convert.npc_model(big, kept)
+          local own = read_game_file(k.file)
+          local own_idle = convert.anim_bytes(own, 0)
+          local kmmd = convert.set_anims(slim, { [0] = own_idle, [30] = convert.anim_bytes(own, 30),
+            [k.battle_idle] = convert.anim_bytes(slim, 0), [k.own_idle] = own_idle })
+          files.add(k.file, kmmd)
+          files.add_npc(k.file, kmmd)
+          -- its texture: this build's, with the King's own flattened picture
+          replaced[k.type] = flat.copy(big_tim, alltim:sub(k.type * TEXTURE_SIZE + 1, (k.type + 1) * TEXTURE_SIZE))
+          k.size = #kmmd
+          dwrc.log(string.format("%s: the game's own (type %d, %s) fights as itself, %d bytes (%d before; checksum %08X)",
+            b.name, k.type, k.file, #kmmd, #own, fnv(kmmd)))
+        end
         -- its chart icon: its sprite's (lib/sprites.lua), else drawn from its model
         local sprite = sprites[b.name]
         local pixels, clut
@@ -441,6 +476,11 @@ for t, b in pairs(built) do
     local f = from and string.unpack("<i2", exe, exe_off(ORIGINAL_DIGIMON_TYPES + 2 * from) + 1)
     limits.borrow[t] = { type = from and (f >= 0 and f or from), bones = b.techniques.bones or {}, fallback = b.techniques.fallback,
       points = b.techniques.points, near = b.techniques.auto }
+  end
+  -- a `boss` (the King of Sukamon) fights with this one's techniques and looks
+  if b.boss and b.boss.size then
+    limits.original_type[b.boss.type] = limits.original_type[t]
+    limits.borrow[b.boss.type] = limits.borrow[t]
   end
 end
 do
@@ -936,6 +976,13 @@ local function setup(ctx)
       local raise = tables.entry("RAISE_DATA", t)
       for i, v in ipairs(b.view) do ctx:write16(raise + 22 + 2 * (i - 1), v & 0xFFFF) end
     end
+    -- a `boss` (the King of Sukamon) has this one's techniques (its finisher
+    -- in place now) and specialties; its own size, radius and name stay
+    if b.boss and b.boss.size then
+      local to = tables.entry("DIGIMON_DATA", b.boss.type)
+      ctx:write_bytes(to + P.moves, ctx:read_bytes(data + P.moves, 16))
+      ctx:write_bytes(to + P.special, ctx:read_bytes(data + P.special, 3))
+    end
   end
   write_skeletons(ctx)
   -- the game's Digimon that change (backports.changes: the Megas)
@@ -1219,7 +1266,15 @@ do
       fit(me, {})
       fights.visitors = veemon.prepare(me, list, lba)
     end
+    -- the King of Sukamon (lib/king.lua), when his model was built
+    local boss_of, king
+    for t, b in pairs(built) do if b.boss and b.boss.size then boss_of = t end end
+    if boss_of then
+      king = require("lib.king")
+      table.insert(fights.visitors, king.prepare(built[boss_of].boss, boss_of, lba))
+    end
     fights.install(list, lba)
+    if king then king.install(built[boss_of].boss) end
     require("lib.toytown").install(by_name, lba)
     local cups_ok, cups_why = cups.check(function(_, a) return bin.u32(exe, exe_off(a)) end)
     if cups_ok then cups.install(lba) else dwrc.log("the new cups are left out: unexpected code at " .. cups_why) end

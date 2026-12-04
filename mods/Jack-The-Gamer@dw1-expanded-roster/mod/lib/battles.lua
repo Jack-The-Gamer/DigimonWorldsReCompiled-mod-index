@@ -87,6 +87,7 @@ local function move_to(ctx, e, x, y, z)
   ctx:write_bytes(p + 120, string.pack("<i4i4i4", x, y, z))
   ctx:write_bytes(e + 16, string.pack("<i4i4i4", x << 15, y << 15, z << 15))
 end
+M.move_to = move_to -- (lib/king.lua)
 
 -- The challenger in slot `slot` back at its spot after its fight, and the
 -- tamer out of its box (entityIsInEntity: squares of DigimonPara.radius).
@@ -107,6 +108,7 @@ local function home(ctx, f, slot)
   move_to(ctx, t, tx, ty, tz)
   dwrc.log(string.format("%s back at its spot; the tamer steps out of it to %d, %d", f.name, tx, tz))
 end
+M.home = home -- (lib/king.lua: f = {type, name, pos, y, rot})
 
 -- standing(ctx, map): the challenger on this map and its slot, or nil
 function M.install(standing)

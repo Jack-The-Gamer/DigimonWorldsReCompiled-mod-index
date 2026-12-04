@@ -750,6 +750,11 @@ M.list = {
     view = { -87, 361, -700 },
     source = { ["SLUS-01032"] = { type = 120, file = "SCUD.MMD" } },
     donor = 39, donor_file = "SCUM.MMD", -- Sukamon
+    -- The King of Sukamon himself can be fought on Trash Mountain (lib/king.lua):
+    -- his model becomes this one at his own size, with his own idle and scene
+    -- motion kept (main.lua); the battle idle goes at 62 and his own at 63,
+    -- past the technique slots (0x2E + 15 = 61).
+    boss = { type = 120, file = "SCUD.MMD", battle_idle = 62, own_idle = 63 },
   },
   -- --- Raremon (DW2003) ----------------------------------------------------------
   {

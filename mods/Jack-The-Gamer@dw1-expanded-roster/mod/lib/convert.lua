@@ -1165,6 +1165,47 @@ function M.npc_model(mmd, slots)
   return mmd:sub(1, anim_at) .. anims
 end
 
+-- Animation i of an MMD: its bytes up to the next one's start (or the end of
+-- the file), or nil when it has none.
+function M.anim_bytes(mmd, i)
+  local _, anim_at = string.unpack("<I4I4", mmd)
+  local anims = mmd:sub(anim_at + 1)
+  local count = string.unpack("<I4", anims) // 4
+  if i >= count then return nil end
+  local o = string.unpack("<I4", anims, 4 * i + 1)
+  if o == 0 then return nil end
+  local stop = #anims
+  for a = 0, count - 1 do
+    local p = string.unpack("<I4", anims, 4 * a + 1)
+    if p > o and p < stop then stop = p end
+  end
+  return anims:sub(o + 1, stop)
+end
+
+-- The MMD with some animations put in (`set`: index -> bytes, from
+-- anim_bytes; the table grows to the highest index). The data is laid out
+-- afresh in index order, each piece once (equal bytes are shared), so the
+-- first motion still starts right after the table, as the game's own do.
+function M.set_anims(mmd, set)
+  local _, anim_at = string.unpack("<I4I4", mmd)
+  local count = string.unpack("<I4", mmd, anim_at + 1) // 4
+  local all, top = {}, count - 1
+  for a = 0, count - 1 do all[a] = M.anim_bytes(mmd, a) end
+  for a, b in pairs(set) do all[a] = b; top = math.max(top, a) end
+  local words, parts, len, at = {}, {}, 4 * (top + 1), {}
+  for a = 0, top do
+    local b = all[a]
+    if b and not at[b] then
+      at[b] = len
+      local pad = (4 - #b % 4) % 4
+      parts[#parts + 1] = b .. string.rep("\0", pad)
+      len = len + #b + pad
+    end
+    words[#words + 1] = string.pack("<I4", b and at[b] or 0)
+  end
+  return mmd:sub(1, anim_at) .. table.concat(words) .. table.concat(parts)
+end
+
 -- The bones whose motions show nothing: no part of the mesh on or below them,
 -- and no effect starts there (`alive`: {bone = true}).
 local function dead_bones(mapping, skel, nb, alive)
