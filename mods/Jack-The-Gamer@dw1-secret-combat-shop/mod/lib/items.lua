@@ -48,7 +48,7 @@
 --   the list's loop goes on to 255 (lib/sites.lua's `extra`), as Expanded
 --   Roster does; with it, Expanded Roster's own do the same.
 -- * The shop's buy list (shopFillBuyItemList): items 0..127 by trigger 0x180 +
---   item. The Secret Combat Shop sets Large MP's trigger; at the list's end
+--   item. The combat shop sets Large MP's trigger; at the list's end
 --   (`jr ra`) Large MP's entry becomes Super MP's, with the game's rule for
 --   whether it can be bought (price, a full stack, room), and the result
 --   (whether anything can be bought) worked out again.
@@ -229,7 +229,7 @@ end
 
 local warned = {}
 local function warn(key, msg)
-  if not warned[key] then warned[key] = true dwrc.log("Secret Combat Shop: " .. msg) end
+  if not warned[key] then warned[key] = true dwrc.log("Extra Shops: " .. msg) end
 end
 
 -- The game's tables, complete in RAM, the heap set up (the game is running):
@@ -304,7 +304,7 @@ end
 -- --- hooks -------------------------------------------------------------------------
 local function at(ctx, h) return ctx:read32(h[1]) == h[2] end
 
--- in_shop(ctx): whether the buy list being made is the Secret Combat Shop's.
+-- in_shop(ctx): whether the buy list being made is the combat shop's.
 function M.install(in_shop)
   -- The picture: Large MP's cell (u = 96, v = 0) with Super MP's CLUT. The
   -- CLUT is uploaded at the first picture of each frame (something else may
