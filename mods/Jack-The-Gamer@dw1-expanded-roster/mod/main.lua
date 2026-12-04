@@ -895,6 +895,32 @@ local function mega_levels_lack(ctx)
   return false
 end
 
+-- A `boss` (the King of Sukamon) has the techniques of the Digimon it was
+-- built from (t; its finisher in place by then) and its specialties; its own
+-- size, radius and name stay.
+local function write_boss(ctx, t)
+  local to, data = tables.entry("DIGIMON_DATA", built[t].boss.type), tables.entry("DIGIMON_DATA", t)
+  ctx:write_bytes(to + P.moves, ctx:read_bytes(data + P.moves, 16))
+  ctx:write_bytes(to + P.special, ctx:read_bytes(data + P.special, 3))
+end
+-- A state made before 0.38.0: the boss's entry is still the game's own, with
+-- no techniques, so the battle's start (USA 0x800E79D0, getTechFromMove
+-- giving 0xFF) cleared all four of his moves and he never attacked.
+local function bosses_lack(ctx)
+  for t, b in pairs(built) do
+    if b.boss and b.boss.size then
+      local at = exe_off(DIGIMON_DATA + b.boss.type * P.size + P.moves)
+      if ctx:read_bytes(tables.entry("DIGIMON_DATA", b.boss.type) + P.moves, 16) == exe:sub(at + 1, at + 16) then return true end
+    end
+  end
+  return false
+end
+local function write_bosses(ctx)
+  for t, b in pairs(built) do
+    if b.boss and b.boss.size then write_boss(ctx, t) end
+  end
+end
+
 local function setup(ctx)
   -- In type order: a backport may evolve from another one (Growlmon from
   -- Guilmon), and each one's entries start as a copy of its donor's.
@@ -976,13 +1002,7 @@ local function setup(ctx)
       local raise = tables.entry("RAISE_DATA", t)
       for i, v in ipairs(b.view) do ctx:write16(raise + 22 + 2 * (i - 1), v & 0xFFFF) end
     end
-    -- a `boss` (the King of Sukamon) has this one's techniques (its finisher
-    -- in place now) and specialties; its own size, radius and name stay
-    if b.boss and b.boss.size then
-      local to = tables.entry("DIGIMON_DATA", b.boss.type)
-      ctx:write_bytes(to + P.moves, ctx:read_bytes(data + P.moves, 16))
-      ctx:write_bytes(to + P.special, ctx:read_bytes(data + P.special, 3))
-    end
+    if b.boss and b.boss.size then write_boss(ctx, t) end
   end
   write_skeletons(ctx)
   -- the game's Digimon that change (backports.changes: the Megas)
@@ -1089,10 +1109,11 @@ if next(skeleton_at) then
     return false
   end
 end
-states.lacks = function(ctx) return skeletons_lack(ctx) or mega_levels_lack(ctx) end
+states.lacks = function(ctx) return skeletons_lack(ctx) or mega_levels_lack(ctx) or bosses_lack(ctx) end
 states.restore = function(ctx)
   if skeletons_lack(ctx) then write_skeletons(ctx) end
   if mega_levels_lack(ctx) then write_mega_levels(ctx) end
+  if bosses_lack(ctx) then write_bosses(ctx) end
 end
 walls.install() -- big Digimon near walls
 room.install() -- room to draw (8 MiB)

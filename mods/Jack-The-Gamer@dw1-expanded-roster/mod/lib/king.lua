@@ -100,6 +100,17 @@ local function herald_here(ctx)
   return ctx:read16(R.map_digimon_table + SIZE * HERALD_SLOT) == SUKAMON and ctx:read8(R.npc_entities + NPC * HERALD_SLOT + 0x65) == ME
 end
 
+local function pstat(ctx, p) return ctx:read8(ctx:read32(R.trigger_base_ptr) + 345 + p) end
+
+-- His court: the map's other Sukamon (slots 1-3 on GOMI02.MAP, the same file
+-- on USA and Europe), each `fn(c, md, s)` with its entity, record and slot.
+local function court(ctx, fn)
+  for s = 1, 6 do
+    local c, md = ctx:read32(R.entity_table + 4 * (s + 2)), R.map_digimon_table + SIZE * s
+    if s ~= HERALD_SLOT and c ~= 0 and ctx:read32(c) == SUKAMON and ctx:read16(md) == SUKAMON then fn(c, md, s) end
+  end
+end
+
 local function king(ctx, boss)
   local e = ctx:read32(R.entity_table + 4 * (SLOT + 2))
   if e == 0 or ctx:read32(e) ~= boss.type then return nil end
@@ -116,6 +127,17 @@ function M.install(boss)
     ctx:write32(t, ctx:read32(t + 4 * boss.battle_idle))
     return nil
   end)
+  -- His court steps off the map as his battle starts, as the herald does
+  -- (lib/battles.lua), and is back once it's over. The battle would send
+  -- those in sight running (BTL_handleBattleIntro) and leave them off the map
+  -- (isOnMap = !isOnScreen at its end), as after the game's own scripted
+  -- fights, until the map was entered again. (startBattle; PStat 251 is his
+  -- entity by then.)
+  dwrc.on_exec(R.battle.start_battle, function(ctx)
+    if pstat(ctx, 250) ~= 1 or pstat(ctx, 251) ~= SLOT + 2 or ctx:read16(R.script.current_screen) ~= MAP or not herald_here(ctx) then return false end
+    court(ctx, function(c) ctx:write8(c + 52, 0) end)
+    return false
+  end)
   dwrc.on_exec(R.battle.battle_main_done, function(ctx)
     if ctx:read16(R.script.current_screen) ~= MAP then return false end
     local e, t = king(ctx, boss)
@@ -124,6 +146,14 @@ function M.install(boss)
     if ctx:read32(t) ~= idle or idle == own then return false end
     ctx:write32(t, own)
     battles.home(ctx, { type = boss.type, name = "The King of Sukamon", pos = WALK, y = 0, rot = THRONE_ROT }, SLOT)
+    -- His court back on the map, at their places (they stand still, follow
+    -- mode 1: MAP_DIGIMON_TABLE's +168 x, y, z, +176 rotation), and the tamer
+    -- out of their boxes should the battle have left him in one
+    court(ctx, function(c, md, s)
+      local x, y, z, _, rot = string.unpack("<i2i2i2i2i2", ctx:read_bytes(md + 168, 10))
+      ctx:write8(c + 52, 1)
+      battles.home(ctx, { type = SUKAMON, name = "A Sukamon of the court", pos = { x, z }, y = y, rot = rot & 0xFFFF }, s)
+    end)
     return false
   end)
 end
