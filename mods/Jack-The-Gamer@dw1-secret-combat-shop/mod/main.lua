@@ -1,6 +1,7 @@
 -- DW1 Secret Combat Shop: once the Arena is open (Greymon joined the city),
 -- Wizardmon (with DW1 Expanded Roster; otherwise Devimon) stands in the Drill
--- Tunnel and sells battle items with the game's own shop.
+-- Tunnel and sells battle items with the game's own shop, among them Super MP,
+-- a new item that restores all of the partner's MP (lib/items.lua).
 --
 -- Names are dw_decomp's (include/dw/script.h, src/main/script_common.c).
 --
@@ -61,14 +62,17 @@
 -- else it says is the game's own. Early on Yuramon also stands outside Jijimon's house (script 164 section
 -- 9, the tour alone): that one is left as it is.
 --
--- Items (ITEM_PARA order): 3 Super Recovery Floppy, 6 Large MP Floppy,
--- 8 Various, 9 Omnipotent, 12 Super Restore Floppy, 18 Omni Disk. Prices are
--- the game's.
+-- Items (ITEM_PARA order): 3 Super Recovery Floppy, 8 Various, 9 Omnipotent,
+-- 12 Super Restore Floppy, 18 Omni Disk, at the game's prices, and Super MP
+-- (item 207, 5,000 bits) where Large MP (6) would be: the shop lists items by
+-- trigger 0x180 + item, 0..127 only, so the script sets Large MP's and the
+-- list's Large MP becomes Super MP (lib/items.lua).
 --
 -- Nothing is remembered outside the game's RAM, so save states and resets need
 -- no care. If anything isn't as expected, nothing happens.
 
 local NAME = "Secret Combat Shop: "
+local items = require("lib.items")
 
 -- get_script_section, set_digimon (+4: after its stack frame; DW1 Wild
 -- Digimon Randomizer hooks the first word) with the words they start with;
@@ -98,7 +102,7 @@ local SLOT = 7                      -- MAP_DIGIMON_TABLE slot (the map's own Dig
 local TALK = 41                     -- his scriptId (maps use 5..12, 51.., 81..; Expanded Roster's challengers 40)
 local ARENA = 205                   -- trigger: Greymon joined the city
 local POS, ROT = { 2400, -450 }, 3072 -- x, z on the map (inside the fence's bend); facing (4096 = a full turn)
-local ITEMS = { 3, 6, 8, 9, 12, 18 }
+local ITEMS = { 3, 6, 8, 9, 12, 18 } -- (6: Large MP's trigger, listed as Super MP)
 local PLAYER = 253
 local SIZE, NPC = 0xC4, 0x68        -- MapDigimonEntity, NPCEntity
 local MARGIN = 8 * 1024             -- heap left after the model (the shop's lists come from it)
@@ -457,6 +461,16 @@ dwrc.on_exec(R.get_script_section, function(ctx)
   ctx:ret(at + AT_SHOP)
   return true
 end)
+
+-- Super MP: its tables' entries every frame; the shop's list is this shop's
+-- while it is open on map 28 with PStat 254 (the shopkeeper) his scriptId.
+if type(items) == "table" then
+  items.install(function(ctx)
+    return ctx:read16(R.current_screen) == MAP and ctx:read16(R.active_map_script) == SCRIPT
+      and ctx:read8(ctx:read32(R.trigger_base_ptr) + 345 + 254) == TALK
+  end)
+  dwrc.on_frame(function(ctx) items.frame(ctx) end)
+end
 
 -- scriptSetDigimon after its stack frame: a0 = type, a1 = slot
 dwrc.on_exec(R.set_digimon + 4, function(ctx)
