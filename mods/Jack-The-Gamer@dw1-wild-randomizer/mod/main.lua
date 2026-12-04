@@ -842,10 +842,28 @@ end
 -- (script ids 8, 10, 11, 12; 5..7 are listed standing and placed nowhere
 -- else), has script id 8 speak for them and warps to map 141. After that
 -- slot 3 is wild again.
+-- From 0.15.3, Digimon that roam but only talk. SET_DIGIMON's third argument
+-- (scriptSetDigimon 0x800B6118) goes to the NPC's +0x66, and touching an NPC
+-- (0x800AB3F4) starts its script section only when that is 1: every wild
+-- Digimon is placed with 1 (434 slots), these with 0, like Otamamon and the
+-- Drill Tunnel's Agumon above. Map 144 (OMOC01, Toy Town's entrance): the
+-- toys freed from WaruMonzaemon, placed by MAPHEAD section 144 only once
+-- trigger 350 is set; DG.SCN script 138: slot 0, ClearAgumon, script id 5,
+-- the card collector; slot 2, Tankmon, script id 7, the fishing tips (slot
+-- 1, ToyAgumon, stands). Map 40 (GCAN05, Great Canyon): slot 0, Agumon,
+-- script id 5, Ogremon's hideout's guard (script 40 section 5: "Who are
+-- you? Go away!", a fight and its scenes; placed while trigger 200 is
+-- clear). Map 81 (KODA02, Ancient Glacial Region): slot 1, Saberdramon,
+-- script id 6, tells what it saw from the sky (script 78 section 6). The
+-- three map files are the same on every release. The others placed with 0
+-- are on the debug maps 110/111 (Sukamon, "Mr. Handy").
 local STORY = {
   [25] = { [9] = true, [10] = true },
+  [40] = { [5] = true },
   [48] = { [8] = "slot", [9] = "slot" },
+  [81] = { [6] = true },
   [139] = { [9] = true, [8] = { 309 }, [10] = { 309, "gone" }, [11] = { 309, "gone" }, [12] = { 309, "gone" } },
+  [144] = { [5] = true, [7] = true },
   [162] = { [5] = "slot" },
 }
 
