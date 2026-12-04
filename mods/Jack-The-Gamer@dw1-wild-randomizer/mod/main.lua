@@ -34,7 +34,9 @@
 -- few that stand but are wild (STANDING: say a line, then fight like the
 -- others) are wild too. A type that also has a non-wild Digimon on the map
 -- stays (they share one loaded model), unless STORY keeps only that slot
--- (the Ogre Fortress's guards change, its two that fight beside Ogremon don't).
+-- (the Ogre Fortress's guards change, its two that fight beside Ogremon don't;
+-- Factorial Town's wild Guardromon change, its remodelling shop doesn't;
+-- Geko Swamp's Gekomon change, the ones in the scene after Otamamon don't).
 --
 -- The mod: after loadMapDigimon (hook at 0x800A9BD8) it marks the wild slots
 -- in typeId's padding (+2: 0x4000 | type; the game never uses it, and save
@@ -250,7 +252,7 @@ local MAX_MODEL = 0x18800       -- the partner model buffer: no Digimon's model 
 local NPC_TAG = 0x0043504E      -- "NPC\0": Expanded Roster's map copy of a model, its size after it
 local ARENA_TAG = 0x41          -- "A" at +5: Expanded Roster draws it in the Arena's bracket
 local MARGIN = 0x2000           -- heap kept free beyond what the map still needs
-local WILD, CHOSEN, LIST_SIGN = 0x4000, 0x8000, 0x5A
+local WILD, CHOSEN, GONE, LIST_SIGN = 0x4000, 0x8000, 0x2000, 0x5A
 local CHAIN_SIGN, CHAIN_LOAD, CHAIN_UNLOAD = 0x5B, 1, 2
 
 local EVERY_VISIT = dwrc.options.reroll ~= "Fixed"
@@ -827,8 +829,25 @@ end
 -- Ogremon while trigger 175 is clear; slots 0 and 1 (script ids 5 and 6)
 -- are the guards on the way in, slot 3 (script id 8, standing) and slot 4
 -- (script id 9) the two that fight beside Ogremon (slot 2, script id 7: DG.SCN
--- script 48 section 52, PStat 251-253 = 7, 8, 9).
-local STORY = { [139] = { [9] = true }, [25] = { [9] = true, [10] = true }, [48] = { [8] = "slot", [9] = "slot" } }
+-- script 48 section 52, PStat 251-253 = 7, 8, 9). Map 162 (FACT10,
+-- Factorial Town), from 0.15.2: slot 0, Guardromon, script id 5, standing, is
+-- the remodelling shop (DG.SCN script 156 section 5: 2000 bits, a chance at
+-- Giromon or MetalMamemon); slots 1 and 2 (script ids 6 and 7) are wild.
+-- "gone": a slot no script places (any more); it changes nothing (mark 0x2000
+-- | type). { trigger, after } is "slot" while that trigger is clear, then
+-- `after` (nil: an ordinary slot). Map 139 again, from 0.15.2: Gekomon (type 110). Its night set (MAPHEAD section
+-- 139: hours 7..18 load type 67 in slots 0/1, the other hours Gekomon in
+-- slots 2/3) roams like any, but once Otamamon is beaten (DG.SCN script 134
+-- section 9 sets trigger 309) the scene places Gekomon in slots 3, 5, 6 and 7
+-- (script ids 8, 10, 11, 12; 5..7 are listed standing and placed nowhere
+-- else), has script id 8 speak for them and warps to map 141. After that
+-- slot 3 is wild again.
+local STORY = {
+  [25] = { [9] = true, [10] = true },
+  [48] = { [8] = "slot", [9] = "slot" },
+  [139] = { [9] = true, [8] = { 309 }, [10] = { 309, "gone" }, [11] = { 309, "gone" }, [12] = { 309, "gone" } },
+  [162] = { [5] = "slot" },
+}
 
 -- Wild Digimon listed as standing (followMode 1, like story Digimon): map ->
 -- { [script id] = true }. Each says a line when talked to, then fights like
@@ -863,11 +882,20 @@ local STANDING = { [68] = { [6] = true }, [69] = { [5] = true }, [80] = { [7] = 
 -- the same.
 local RESPAWN = { [68] = { triggers = { 130 }, not_from = { [1] = true } } }
 
-local function clear_trigger(ctx, t)
+local function trigger_at(ctx, t)
   local base = ctx:read32(R.trigger_base_ptr)
-  if base < 0x80000000 or base >= 0x80000000 + ctx:ram_size() then return end
-  local at = base + 245 + t // 8
-  ctx:write8(at, ctx:read8(at) & ~(1 << (t % 8)) & 0xFF)
+  if base < 0x80000000 or base >= 0x80000000 + ctx:ram_size() then return nil end
+  return base + 245 + t // 8
+end
+
+local function clear_trigger(ctx, t)
+  local at = trigger_at(ctx, t)
+  if at then ctx:write8(at, ctx:read8(at) & ~(1 << (t % 8)) & 0xFF) end
+end
+
+local function trigger_set(ctx, t)
+  local at = trigger_at(ctx, t)
+  return at ~= nil and (ctx:read8(at) >> (t % 8)) & 1 == 1
 end
 
 -- Rebalance (option). The game gives a wild Digimon the map's stats
@@ -984,14 +1012,18 @@ local function mark_wild(ctx)
   end
 
   local types = read_types(ctx)
-  local wild, wild_slot = {}, {}
+  local wild, wild_slot, gone = {}, {}, {}
   for i = 0, n - 1 do
     local t = ctx:read16(slot_at(i))
     local follow = ctx:read8(slot_at(i) + FOLLOW_MODE)
     local ty = types[t]
     local script_id = ctx:read8(NPC_ENTITIES + i * NPC_SIZE + NPC_SCRIPT_ID)
     local story = STORY[map] and STORY[map][script_id]
-    local keep_slot = story == "slot"  -- stays, without keeping its type's wild ones
+    if type(story) == "table" then
+      if trigger_set(ctx, story[1]) then story = story[2] else story = "slot" end
+    end
+    local keep_slot = story == "slot" or story == "gone"  -- without keeping its type's wild ones
+    gone[i] = story == "gone"
     local standing = follow == 1 and STANDING[map] ~= nil and STANDING[map][script_id] == true  -- a boolean: nil in `wild` means "not seen yet"
     local ok = ty ~= nil and t < 128 and ty.level >= 3 and ty.level <= 6 and #ty.techs > 0
       and (follow == 2 or follow == 12 or standing) and not story
@@ -1001,7 +1033,7 @@ local function mark_wild(ctx)
   end
   for i = 0, n - 1 do
     local t = ctx:read16(slot_at(i))
-    if wild[t] and wild_slot[i] then ctx:write16(slot_at(i) + 2, WILD | t) end
+    if wild[t] and wild_slot[i] then ctx:write16(slot_at(i) + 2, WILD | t) elseif gone[i] then ctx:write16(slot_at(i) + 2, GONE | t) end
     -- a wild one that stays itself (its type shares a model with a story Digimon) is still wild
     if REBALANCE and types[t] then
       if wild_slot[i] then rebalance(ctx, i, types[t].stage) else rebalance_boss(ctx, i, types[t].stage) end
@@ -1057,7 +1089,7 @@ local function choose(ctx, t)
   for i = 0, n - 1 do
     local u, mk = ctx:read16(slot_at(i)), mark(ctx, i)
     if (mk & CHOSEN) ~= 0 then taken[u] = true end
-    if (mk & (WILD | CHOSEN)) == 0 then story[u] = true end
+    if (mk & (WILD | CHOSEN | GONE)) == 0 then story[u] = true end
   end
   for i = 0, n - 1 do
     local u, mk = ctx:read16(slot_at(i)), mark(ctx, i)
@@ -1071,7 +1103,7 @@ local function choose(ctx, t)
         else unseen, model_unseen = math.max(unseen, size), 1 end
       end
     end
-    if mk ~= (WILD | t) then others = others + bone_data(types[u] and types[u].bones or 32) end
+    if mk ~= (WILD | t) and (mk & GONE) == 0 then others = others + bone_data(types[u] and types[u].bones or 32) end
   end
   -- a Digimon of this type that stays (STORY "slot"): its model loads too
   local keeps = story[t] == true
@@ -1098,6 +1130,7 @@ local function choose(ctx, t)
     end
   end
   first = first or fallback
+  if keeps and spare < 0 then first = nil end  -- no NPC_MODELS entry for a model beside the type's own
 
   -- each further slot: a Digimon not picked yet when its model fits beside
   -- the others (the slots after it can still share the first's), else one
@@ -1159,7 +1192,8 @@ local function choose(ctx, t)
     dwrc.log(string.format("DW1 Wild Randomizer: map %d: %s -> %s (%d candidates, %d KiB free, entries for %d more models; %s)%s", map, orig.name,
       table.concat(names, ", "), #list, room // 1024, spare_at_start, table.concat(sizes, ", "), moves_note))
   else
-    dwrc.log(string.format("DW1 Wild Randomizer: map %d: %s stays (%d candidates, none fit in %d KiB)%s", map, orig.name, #list, room // 1024, moves_note))
+    dwrc.log(string.format("DW1 Wild Randomizer: map %d: %s stays (%d candidates, none fit in %d KiB%s)%s", map, orig.name, #list, room // 1024,
+      keeps and spare < 0 and " or the model entries" or "", moves_note))
   end
 end
 
@@ -1308,7 +1342,7 @@ local function only_wild(ctx, u)
   for i = 0, listed(ctx) - 1 do
     if ctx:read16(slot_at(i)) == u then
       local mk = mark(ctx, i)
-      if (mk & CHOSEN) ~= 0 then chosen = true elseif (mk & WILD) == 0 then return false end
+      if (mk & CHOSEN) ~= 0 then chosen = true elseif (mk & (WILD | GONE)) == 0 then return false end
     end
   end
   return chosen
