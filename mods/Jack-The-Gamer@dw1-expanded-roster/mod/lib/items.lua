@@ -25,6 +25,9 @@
 --   the list's loop goes on to 255 and its buffer gets twice the room.
 -- The game's own Moon Mirror (WereGarurumon) and Metal Banana (MetalEtemon)
 -- are in its data without being in the game: they name the raisable ones now.
+-- Numbers 205..207 are left for other mods (types stay under 255, so this
+-- mod's own end at 204): DW1 Secret Combat Shop puts its Super MP at 207 in
+-- these tables, and the bank keeps it (lib/states.lua takes it as an item).
 
 local R = require("lib.release")
 local tables = require("lib.tables")

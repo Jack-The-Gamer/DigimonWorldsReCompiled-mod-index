@@ -23,6 +23,7 @@ M.patched = {}
 M.anchor = {}
 -- item -> true, for the items past 127 that exist (lib/items.lua)
 M.is_item = function() return true end
+M.FREE = 205                         -- from here to the tables' end: other mods' items (lib/items.lua)
 -- What a state made before this version lacks (main.lua: skeletons): whether
 -- something is missing, looked at every frame (programs before 1.13 have no
 -- on_state), and what writes it.
@@ -61,11 +62,23 @@ function M.heal(ctx, loading)
       break
     end
   end
-  for i, n in ipairs({ string.byte(ctx:read_bytes(tables.BANK, 128), 1, -1) }) do
-    if n > 99 or (n > 0 and not M.is_item(127 + i)) then
+  -- Numbers M.FREE.. are other mods' items (DW1 Secret Combat Shop's Super MP
+  -- is 207): theirs count too, and while their mod isn't running (no function
+  -- in ITEM_FUNCTIONS) only they are taken out, as they couldn't be used.
+  local bank = { string.byte(ctx:read_bytes(tables.BANK, 128), 1, -1) }
+  for i, n in ipairs(bank) do
+    local item = 127 + i
+    if n > 99 or (n > 0 and not M.is_item(item) and not (item >= M.FREE and item < tables.ITEMS)) then
       ctx:write_bytes(tables.BANK, string.rep("\0", 128))
       dwrc.log("the item bank's counts of DV items weren't counts: cleared")
-      break
+      return
+    end
+  end
+  for item = M.FREE, tables.ITEMS - 1 do
+    local n = bank[item - 127]
+    if n > 0 and ctx:read32(tables.entry("ITEM_FUNCTIONS", item)) == 0 then
+      ctx:write8(tables.BANK + item - 128, 0)
+      dwrc.log(string.format("the item bank held %d of item %d, another mod's, which isn't running: taken out", n, item))
     end
   end
 end
