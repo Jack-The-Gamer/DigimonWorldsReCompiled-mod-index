@@ -1,0 +1,15 @@
+[mod]
+id = "dw3-better-challenges"
+name = "DW3 Better Challenges"
+version = "1.0.0"
+author = "Jack-The-Gamer"
+description = "Choose how you take on a tamer: Square for a card battle, X for a Digimon battle. Characters who only card battle take a challenge from either button."
+game = "dw3"
+script = "main.lua"
+categories = ["GAMEPLAY", "QOL"]
+tags = ["battle", "card-battle", "tamers", "controls"]
+license = "MIT"
+# dwrc.on_state arrived in Re:Compiled 1.13.
+engine = ">=1.13"
+github = "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index"
+homepage = "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw3-better-challenges"
