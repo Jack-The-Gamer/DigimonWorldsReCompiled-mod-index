@@ -52,6 +52,9 @@
 --   (FIELDSTG_leaveField: the field closes as for any exit) for the chosen
 --   Guardromon's stage and the spot of his save walk. No warp effect. That
 --   is a small event script of the mod's own, run by the game's event code.
+-- * The story's locks (see CLOSED and cut_off below): no question while a
+--   scene on the way out of a city moves the story on, and no trips to or
+--   from a place the story has closed to you.
 --
 -- Calls into the game come from hooks: each call returns to the hooked
 -- address, where the hook makes the next one (a coroutine per hook), and
@@ -74,7 +77,7 @@ local PAD_UP, PAD_DOWN, PAD_CROSS, PAD_TRIANGLE = 4, 6, 13, 14
 local RELEASES = {
   ["SLES-03936"] = {
     name = "Digimon World 2003 (Europe)",
-    GAME = 0x80048D34, MODE = 0x26C4, PREV_MODE = 0x26CC, FLAGS20 = 0x268C, LANGUAGE = 0x8005CCA8,
+    GAME = 0x80048D34, MODE = 0x26C4, PREV_MODE = 0x26CC, FLAGS1C = 0x2681, FLAGS20 = 0x268C, FLAGS40 = 0x26AA, LANGUAGE = 0x8005CCA8,
     FILE_CACHE = 0x80044B38, SOUND = 0x800519EC, PAD = 0x8004B7D0, FIELD_STATE = 0x80099D80,
     createTask = 0x80014504, createTextWindow = 0x8001AE38, createCursor = 0x8001B364,
     initSpriteDrawer = 0x8001F648, taskSetCounter = 0x800142A4,
@@ -87,7 +90,7 @@ local RELEASES = {
   },
   ["SLUS-01436"] = {
     name = "Digimon World 3 (USA)",
-    GAME = 0x800484E8, MODE = 0x26BC, PREV_MODE = 0x26C4, FLAGS20 = 0x2682,
+    GAME = 0x800484E8, MODE = 0x26BC, PREV_MODE = 0x26C4, FLAGS1C = 0x2677, FLAGS20 = 0x2682, FLAGS40 = 0x26A0,
     FILE_CACHE = 0x80044744, SOUND = 0x80051194, PAD = 0x8004AF78, FIELD_STATE = 0x800990B4,
     createTask = 0x800144DC, createTextWindow = 0x8001AAB4, createCursor = 0x8001AFE0,
     initSpriteDrawer = 0x8001F22C, taskSetCounter = 0x8001427C,
@@ -99,7 +102,7 @@ local RELEASES = {
   },
   ["SLPS-03446"] = {
     name = "Digimon World 3 (Japan)",
-    GAME = 0x80048AF0, MODE = 0x26C4, PREV_MODE = 0x26CC, FLAGS20 = 0x268C,
+    GAME = 0x80048AF0, MODE = 0x26C4, PREV_MODE = 0x26CC, FLAGS1C = 0x2681, FLAGS20 = 0x268C, FLAGS40 = 0x26AA,
     FILE_CACHE = 0x80044964, SOUND = 0x800517A8, PAD = 0x8004B58C, FIELD_STATE = 0x80099A94,
     createTask = 0x80014488, createTextWindow = 0x8001ACD4, createCursor = 0x8001B200,
     initSpriteDrawer = 0x8001F44C, taskSetCounter = 0x80014228,
@@ -374,7 +377,49 @@ local function own_pad(c)
   return true
 end
 
-local function in_extra(c) return R.extra and c:read32(game(0x263C)) == STORY_EXTRA end
+local function progress(c) return c:read32(game(0x263C)) end
+local function in_extra(c) return R.extra and progress(c) == STORY_EXTRA end
+local function flag(c, groups, id) return c:read8(game(groups) + (id >> 3)) & (1 << (id & 7)) ~= 0 end
+
+-- The story's locks. A story event waits for one exact GAME.progress, so a
+-- trip can't start one early, and the stage a trip arrives at runs its own
+-- events as usual; but a trip could skip a scene that waits on the way out
+-- of a place, or get past a place the story has closed. From the stages'
+-- scripts (dw3_decomp src/field/stages, include/engine/story.h):
+-- * The whole network is off at these points of the story, when a scene on
+--   the way out of a city moves the story on:
+local CLOSED = {
+  [0x05] = true,   -- STORY_SEIRYU_BADGE: after the Seiryu Leader (WSTAG420 event 71, which leaves you in the
+                   -- Seiryu Tower) the walk out: Nick on the Wind Prairie (WSTAG395 event 80), then the fake
+                   -- Blue Card at East Station (WSTAG410's trigger, event 90, STORY_FAKE_BLUE_CARD)
+  [0x0B] = true,   -- STORY_SUZAKU_BADGE: on the way out of Suzaku City (WSTAG500's trigger, event 270) Kail
+                   -- takes you to Asuka City's Main Lobby (event 273 there, STORY_LOOKING_FOR_TEDDY)
+}
+-- * A save point is out of the network (no trips to or from it) while its
+--   place is closed to you:
+local function cut_off(c, n)
+  local p = progress(c)
+  if n == 0x01 then                                      -- Asuka Inn (Asuka City)
+    -- STORY_BYAKKO_LEADER_FOUGHT to STORY_GAME_MASTER_CAUGHT: the way over the Asuka Bridge is shut
+    -- (WSTAG200/205's exits, SPECIAL_STORY_BYAKKO_LEADER_FOUGHT_TO_GAME_MASTER_CAUGHT), the way in is
+    -- the sewers, and at STORY_GAME_MASTER_CAUGHT, after the A.o.A Headquarters (WSTAG310 event 682),
+    -- the Main Lobby holds Knightmon's scene and battle (WSTAG210 event 685)
+    if p >= 0x14 and p <= 0x17 then return true end
+    -- STORY_FAKE_BLUE_CARD until Keith's battle on the Asuka Bridge (WSTAG205's trigger, event 100,
+    -- FLAG_KEITH_BRIDGE_WIN_SEEN = GAME.flags40 bit 6) on the way back into the city
+    if p == 0x06 and not flag(c, R.FLAGS40, 0x06) then return true end
+  elseif n == 0x06 then                                  -- Byakko City
+    -- from the Byakko Leader's first battle (WSTAG675 event 410) to STORY_KNIGHTMON_REPROGRAMMED
+    -- (WSTAG210 event 685) guards turn you away at the way in (WSTAG660's trigger, event 415):
+    -- flag 0x1C26 = GAME.flags1C bit 0x26
+    if flag(c, R.FLAGS1C, 0x26) then return true end
+  end
+  return false
+end
+local function locked(c, n)
+  if in_extra(c) then return false end                   -- the extra chapter has its own network
+  return CLOSED[progress(c)] or cut_off(c, n)
+end
 
 -- The save points of the network (a set), for the chapter the game is in.
 local function network(c)
@@ -388,7 +433,7 @@ local function network(c)
   if dwrc.options.places_visited and not in_extra(c) then
     for n, p in pairs(POINTS) do
       local id = p[1] - 0x200
-      if c:read8(game(R.FLAGS20) + (id >> 3)) & (1 << (id & 7)) ~= 0 then set[n] = true end
+      if flag(c, R.FLAGS20, id) then set[n] = true end
     end
   end
   return set
@@ -698,8 +743,12 @@ end
 -- Opens the menu from the field's main task (its update's first instruction:
 -- a0 the task, a1 its children).
 local function open_menu(field, children, n)
+  if locked(C, n) then return end                        -- no question
   local set = network(C)
   set[n] = nil
+  for k in pairs(set) do
+    if locked(C, k) then set[k] = nil end
+  end
   local mine = SERVER_OF[n]
   local list = {}
   for _, s in ipairs({ mine, 3 - mine }) do

@@ -10,6 +10,16 @@ The Guardromon who save your game now also give you a lift. After you leave a Gu
 - The extra chapter of the European and Japanese releases has a network of its own.
 - The question and list are in your game's language: English, French, Italian, German or Spanish on Digimon World 2003, English on Digimon World 3 (USA), Japanese on Digimon World 3 (Japan). The places have the names the save screen gives them.
 
+## The story comes first
+
+The network never lets you skip a story scene or get into a place the story has closed:
+
+- **After beating the Seiryu Leader** and **after beating the Suzaku Leader**, Guardromon doesn't offer the network until the scene on your way out of the city has played.
+- **Asuka Inn** is off the network while Keith is waiting for you on the Asuka Bridge, and from the Byakko Leader's battle in the rebels' hideout until Knightmon's scene in the Main Lobby, while the bridge into Asuka City is shut.
+- **Byakko City** is off the network while its guards are turning you away (from your first battle with the Byakko Leader until Knightmon is reprogrammed).
+
+A Guardromon you spoke to during those times is still remembered and comes back on the list once the way is open again.
+
 ## Option
 
 - **Count places already visited** (off by default): also lists the Guardromon of every place your game has already been to. Handy if you install the mod partway through a game. Off: only the Guardromon you talk to from now on.
