@@ -29,10 +29,12 @@
 -- Digimon and recruits stand still (followMode 1: the Beach's Coelamon,
 -- Seadramon, Palmon) and stay. So do the few that roam like wild ones but
 -- belong to the story (STORY, by map and script id: Geko Swamp's Otamamon,
--- whose talk starts the scene that opens the way to ShogunGekomon), and a
+-- whose talk starts the scene that opens the way to ShogunGekomon; the
+-- Drill Tunnel's and the Ogre Fortress's Agumon that fight beside Ogremon), and a
 -- few that stand but are wild (STANDING: say a line, then fight like the
 -- others) are wild too. A type that also has a non-wild Digimon on the map
--- stays (they share one loaded model).
+-- stays (they share one loaded model), unless STORY keeps only that slot
+-- (the Ogre Fortress's guards change, its two that fight beside Ogremon don't).
 --
 -- The mod: after loadMapDigimon (hook at 0x800A9BD8) it marks the wild slots
 -- in typeId's padding (+2: 0x4000 | type; the game never uses it, and save
@@ -58,7 +60,8 @@
 -- calls it once per replacement: it sets a0 to the first and ra to
 -- scriptLoadModel itself, so each return comes back to its first
 -- instruction for the next one, the last returning to the caller.
--- scriptUnloadModel the same way. Where the chain is (original type,
+-- scriptUnloadModel the same way. A type with a slot that stays (STORY
+-- "slot") also loads its own model, last in the chain. Where the chain is (original type,
 -- index, which function, caller's ra) is kept in the padding of slots 2..5
 -- (+194), so a save state taken during a load (loadMMD reads the disc over
 -- several frames) carries on.
@@ -810,8 +813,22 @@ end
 
 -- Story Digimon listed like wild ones (followMode 2): map -> { [script id] = true }.
 -- Map 139 (STIC02, Geko Swamp; the same file on every release): slot 4,
--- Otamamon (type 109), script id 9.
-local STORY = { [139] = { [9] = true } }
+-- Otamamon (type 109), script id 9. Map 25 (TUNN02, Drill Tunnel 2nd floor;
+-- the same file on every release), from 0.15.1: Ogremon's two Agumon (slots
+-- 4 and 5, type 3, script ids 9 and 10, beside Ogremon in slot 3), placed by
+-- MAPHEAD section 25 instead of the map's Goburimon while trigger 150 is set
+-- and 234 clear; DG.SCN script 26 section 51 has Ogremon block the way and
+-- fights the three (PStat 251-253 = 9, 10, 8), then "I give up!" / "The boss
+-- is gone." Before, they became wild replacements (a Veemon and a Gabumon).
+-- "slot" instead of true keeps only that Digimon: the others of its type
+-- are still wild, and its type's own model loads after their replacements'
+-- (see "One type, several Digimon"). Map 48 (OGRE03, Ogre Fortress; the same
+-- file on every release), from 0.15.1: MAPHEAD section 48 loads Agumon and
+-- Ogremon while trigger 175 is clear; slots 0 and 1 (script ids 5 and 6)
+-- are the guards on the way in, slot 3 (script id 8, standing) and slot 4
+-- (script id 9) the two that fight beside Ogremon (slot 2, script id 7: DG.SCN
+-- script 48 section 52, PStat 251-253 = 7, 8, 9).
+local STORY = { [139] = { [9] = true }, [25] = { [9] = true, [10] = true }, [48] = { [8] = "slot", [9] = "slot" } }
 
 -- Wild Digimon listed as standing (followMode 1, like story Digimon): map ->
 -- { [script id] = true }. Each says a line when talked to, then fights like
@@ -822,9 +839,8 @@ local STORY = { [139] = { [9] = true } }
 -- love the ocean."). Map 80 (KODA01, Ancient Glacial Region): slots 2 and 5,
 -- Vermilimon, script ids 7 and 10,
 -- one spot by the pool ("Don't stand behind me."; the map's scripts place one
--- of its two sets). Not map 48 (OGRE03): its standing Agumon (script id 8)
--- is in Ogremon's room and fights beside him, and the roaming ones are his
--- gang, so the type stays there.
+-- of its two sets). Map 48's standing Agumon (script id 8) fights beside
+-- Ogremon and stays (STORY).
 local STANDING = { [68] = { [6] = true }, [69] = { [5] = true }, [80] = { [7] = true, [10] = true } }
 
 -- Fights that come back (0.15.0): a wild Digimon the game fights only once,
@@ -975,15 +991,17 @@ local function mark_wild(ctx)
     local ty = types[t]
     local script_id = ctx:read8(NPC_ENTITIES + i * NPC_SIZE + NPC_SCRIPT_ID)
     local story = STORY[map] and STORY[map][script_id]
+    local keep_slot = story == "slot"  -- stays, without keeping its type's wild ones
     local standing = follow == 1 and STANDING[map] ~= nil and STANDING[map][script_id] == true  -- a boolean: nil in `wild` means "not seen yet"
     local ok = ty ~= nil and t < 128 and ty.level >= 3 and ty.level <= 6 and #ty.techs > 0
       and (follow == 2 or follow == 12 or standing) and not story
     wild_slot[i] = ok
-    if wild[t] == nil then wild[t] = ok else wild[t] = wild[t] and ok end
+    if keep_slot then
+    elseif wild[t] == nil then wild[t] = ok else wild[t] = wild[t] and ok end
   end
   for i = 0, n - 1 do
     local t = ctx:read16(slot_at(i))
-    if wild[t] then ctx:write16(slot_at(i) + 2, WILD | t) end
+    if wild[t] and wild_slot[i] then ctx:write16(slot_at(i) + 2, WILD | t) end
     -- a wild one that stays itself (its type shares a model with a story Digimon) is still wild
     if REBALANCE and types[t] then
       if wild_slot[i] then rebalance(ctx, i, types[t].stage) else rebalance_boss(ctx, i, types[t].stage) end
@@ -1055,6 +1073,9 @@ local function choose(ctx, t)
     end
     if mk ~= (WILD | t) then others = others + bone_data(types[u] and types[u].bones or 32) end
   end
+  -- a Digimon of this type that stays (STORY "slot"): its model loads too
+  local keeps = story[t] == true
+  if keeps then others, models_needed = others + padded(orig.size) + 8, models_needed + 1 end
   local room = largest_free(ctx) - others - unseen - MARGIN - #slots * 8
   local used, free = model_entries(ctx)
   local spare = math.min(model_slots(ctx, map) - used, free) - models_needed - model_unseen - 1  -- models beyond the first
@@ -1064,7 +1085,7 @@ local function choose(ctx, t)
   local list = candidates(types, limit, orig)
   for _, c in ipairs(list) do c.order = mix(nonce * 0x100000 + map * 0x400 + t * 0x10000000 + c.t) end
   table.sort(list, function(a, b) return a.order < b.order end)
-  local own = padded(orig.size) + #slots * bone_data(orig.bones)
+  local own = keeps and 0 or padded(orig.size) + #slots * bone_data(orig.bones)
   local function fit(bytes) return bytes <= own or bytes + 8 <= room end
   local function model(c) return padded(story[c.t] and c.size or wild_size(c)) end
 
@@ -1160,6 +1181,18 @@ local function replacements(ctx, t)
   return out
 end
 
+-- The models a load or unload of type t stands for: its replacements, and t
+-- itself last while a Digimon of type t that isn't wild stays on the map
+-- (STORY "slot"). None when nothing of t was replaced.
+local function models(ctx, t)
+  local out = replacements(ctx, t)
+  if #out == 0 then return out end
+  for i = 0, listed(ctx) - 1 do
+    if ctx:read16(slot_at(i)) == t and mark(ctx, i) == 0 then out[#out + 1] = t break end
+  end
+  return out
+end
+
 -- Model chains (see "One type, several Digimon"): `fn` (scriptLoadModel or
 -- scriptUnloadModel) is at its first instruction; call it with list[at],
 -- and come back to its first instruction for the next one.
@@ -1189,7 +1222,7 @@ end
 local function chain_next(ctx, fn, kind)
   if ctx:reg("ra") ~= fn or ctx:read8(pad16(5)) ~= CHAIN_SIGN or ctx:read8(pad16(5) + 1) ~= kind then return nil end
   local t, at = ctx:read8(pad16(4)), ctx:read8(pad16(4) + 1) + 1
-  local list = replacements(ctx, t)
+  local list = models(ctx, t)
   if at > #list then  -- nothing left (the slots changed): back to the caller
     ctx:set_reg("ra", ctx:read16(pad16(2)) | (ctx:read16(pad16(3)) << 16))
     ctx:write8(pad16(5), 0)
@@ -1234,10 +1267,10 @@ dwrc.on_exec(SCRIPT_LOAD_MODEL, function(ctx)
   if next_call ~= nil then return next_call end
   local t = ctx:reg("a0") & 0xFF
   if visiting and listed(ctx) > 0 and ctx:read8(slot_at(1) + LIST_LENGTH) == visiting.map then visiting.types[tostring(t)] = true end
-  local list = replacements(ctx, t)
+  local list = models(ctx, t)
   if #list == 0 then
     choose(ctx, t)
-    list = replacements(ctx, t)
+    list = models(ctx, t)
   end
   if #list > 0 then chain_call(ctx, SCRIPT_LOAD_MODEL, CHAIN_LOAD, t, list, 1) end
   return false
@@ -1248,7 +1281,7 @@ dwrc.on_exec(SCRIPT_UNLOAD_MODEL, function(ctx)
   local next_call = chain_next(ctx, SCRIPT_UNLOAD_MODEL, CHAIN_UNLOAD)
   if next_call ~= nil then return next_call end
   local t = ctx:reg("a0") & 0xFF
-  local list = replacements(ctx, t)
+  local list = models(ctx, t)
   if #list > 0 then chain_call(ctx, SCRIPT_UNLOAD_MODEL, CHAIN_UNLOAD, t, list, 1) end
   return false
 end)
