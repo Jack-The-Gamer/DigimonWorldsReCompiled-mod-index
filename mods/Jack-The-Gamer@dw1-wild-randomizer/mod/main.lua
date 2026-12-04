@@ -659,13 +659,17 @@ end
 
 -- The same stage, and at least two shared specialties, techniques' kinds
 -- included (the one it has when the wild Digimon has only one, with
--- techniques of no other kind).
+-- techniques of no other kind). Since 0.14.0 the same the other way round:
+-- a Digimon with one specialty and techniques of no other kind
+-- (Chrysalimon: Mech, DemiDevimon and Wizardmon: Air, Gomamon: Ice) replaces
+-- any wild Digimon with that specialty. Judged by the Digimon's (cand.spec),
+-- also when `spec` is one type's own.
 local function fits(orig, cand, spec)
   spec = spec or cand.spec
   if not cand.ready or cand.stage ~= orig.stage or cand.name == "" or not cand.size or cand.size == 0 or #cand.techs == 0 then return false end
   if cand.bones < 1 or cand.bones > 64 then return false end
   local want = orig.spec
-  local need, shared = math.min(2, count(want)), 0
+  local need, shared = math.min(2, count(want), count(cand.spec)), 0
   for s in pairs(want) do if spec[s] then shared = shared + 1 end end
   return need > 0 and shared >= need
 end
