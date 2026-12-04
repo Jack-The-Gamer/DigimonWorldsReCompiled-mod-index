@@ -2,6 +2,19 @@
 
 **Work in progress.** Digimon from Digimon World 2003 and Digimon World 2 join Digimon World, built from your own copies of those games each time the game starts (nothing of any of the games comes with the mod), along with Digimon World's own Tentomon, Goburimon, Gotsumon, Hagurumon, ToyAgumon, Tankmon, Tsukaimon, PlatinumSukamon, WaruMonzaemon, KingSukamon, WaruSeadramon and Machinedramon as Digimon you can raise, and a revised Digivolution tree with Megas.
 
+## Your first partner
+
+A new game starts with one of four other Rookies, picked by your answers to Jijimon:
+
+| Do you have a Digivice? | Then | Partner |
+|---|---|---|
+| Yes | Day | **Patamon** |
+| Yes | Night | **Renamon** |
+| No (do you have friends?) | Yes | **ToyAgumon** |
+| No (do you have friends?) | No | **DemiDevimon** |
+
+Each starts knowing one technique, as Agumon and Gabumon do: its cheapest one that does damage, of its first specialty. Without a Digimon World 2003 / Digimon World 3 disc, Night gives Gabumon as before.
+
 ## The new Digimon
 
 - **Guilmon** (Virus Rookie, Fire and Battle): raise a **Koromon** whose highest stat is **Offense or Speed** at **weight 20 to 30**. Finisher: **Pyro Sphere**.

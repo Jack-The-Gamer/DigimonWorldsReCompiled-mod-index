@@ -1282,3 +1282,17 @@ do
     dwrc.log(#list .. " optional fights ready")
   end
 end
+
+-- The new game's first partner (lib/starters.lua).
+do
+  local starters = require("lib.starters")
+  local ok, why = starters.check(function(a) return bin.u32(exe, exe_off(a)) end)
+  if not ok then
+    dwrc.log("the new starters are left out: unexpected code at " .. why)
+  else
+    starters.install(function(name)
+      for t, b in pairs(built) do if b.name == name then return t end end
+      for t = 0, 65 do if game_name(t) == name then return t end end
+    end)
+  end
+end

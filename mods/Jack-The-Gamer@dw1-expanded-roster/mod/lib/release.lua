@@ -87,6 +87,11 @@ local US = {
   has_digimon_raised = 0x800FF824,
   set_digimon_raised = 0x800FF7F8,
   new_game_scene = 0x800EF1E0,
+  -- lib/starters.lua: main's new game, where both partner types meet in s0
+  -- (sw zero,16(sp) ... addu a0,s0,zero), right after initializePartner
+  -- returns (jal setDigimonRaised), and newGameStateMachine's next state
+  starter = { at = 0x800EE9DC, words = { 0xAFA00010, 0xAFA00014, 0xAFA00018, 0x02002021 },
+    after = 0x800EE9FC, after_word = 0x0C03FDFE, next_state = 0x80135014 },
   get_original_type = 0x800D9A3C,
   get_efedat_entry = 0x800AEFF4,
   -- initializeDigimonObject: both paths meet here; where the type and the
@@ -360,6 +365,8 @@ local EU = {
   has_digimon_raised = 0x800FC610,
   set_digimon_raised = 0x800FC5D0,
   new_game_scene = 0x801154EC,
+  starter = { at = 0x80114B9C, words = { 0xAFA00010, 0xAFA00014, 0xAFA00018, 0x02002021 },
+    after = 0x80114BC0, after_word = 0x3204FFFF, next_state = 0x8013BF76 },
   get_original_type = 0x80118800,
   get_efedat_entry = 0x800B1F20,
   -- the type is a local (sp + 56) here, the root in s0
