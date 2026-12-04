@@ -92,6 +92,9 @@
 -- tables and starts the heap after them: its hook runs first, whatever the
 -- load order, and its tables stay where it put them. The room checks below
 -- stay (the NPC_MODELS entries still count: see model_slots), they just pass.
+-- DW1 Expanded Roster 0.39.0 and up moves the heap too, at the same
+-- instruction and to the same place, with the same mark for the room to draw:
+-- whichever mod loads first moves it, and this hook then only renews the seed.
 --
 -- Fixed (option) draws from a seed kept in the console's RAM above the
 -- heap (SEED_AT: "RSD1", then the seed), so save states carry it, and kept
@@ -303,7 +306,10 @@ dwrc.on_exec(INIT_HEAP3_ARGS_READ, function(ctx)
     return false
   end
   local start, size = ctx:reg("a0"), ctx:reg("a1")
-  if start >= BIG_HEAP then return false end  -- moved already
+  if start >= BIG_HEAP then                   -- moved already: DW1 Expanded Roster 0.39.0 and up, loaded first,
+    set_seed(ctx, math.random(1, 0x7FFFFFFF)) -- moves it the same way (and writes the room's mark)
+    return false
+  end
   ctx:set_reg("a0", BIG_HEAP)
   ctx:set_reg("a1", BIG_HEAP_END - BIG_HEAP)
   set_seed(ctx, math.random(1, 0x7FFFFFFF))  -- a New Game's own, until a save is loaded
