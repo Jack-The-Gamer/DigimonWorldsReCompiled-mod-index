@@ -29,9 +29,10 @@
 -- Digimon and recruits stand still (followMode 1: the Beach's Coelamon,
 -- Seadramon, Palmon) and stay. So do the few that roam like wild ones but
 -- belong to the story (STORY, by map and script id: Geko Swamp's Otamamon,
--- whose talk starts the scene that opens the way to ShogunGekomon). A type
--- that also has a non-wild Digimon on the map stays (they share one loaded
--- model).
+-- whose talk starts the scene that opens the way to ShogunGekomon), and a
+-- few that stand but are wild (STANDING: say a line, then fight like the
+-- others) are wild too. A type that also has a non-wild Digimon on the map
+-- stays (they share one loaded model).
 --
 -- The mod: after loadMapDigimon (hook at 0x800A9BD8) it marks the wild slots
 -- in typeId's padding (+2: 0x4000 | type; the game never uses it, and save
@@ -165,6 +166,8 @@ local RELEASES = {
     call_std = 0x800E6C14, call_std_words = { [0x800E6C14] = 0x0C015E76, [0x800E6C18] = 0x27A4003C },  -- jal STD_tournamentMain; addiu a0, sp, 60
     std_arg = 60,
     game_state = 0x80134F0A,
+    trigger_base_ptr = 0x80134FB8,  -- see "Fights that come back": trigger t = bit t % 8 of [ptr] + 245 + t // 8
+    current_exit = 0x80134DAA,      -- CURRENT_EXIT (u8): the exit the tamer arrives by
     -- see "Walls": checkMapCollisionX, checkMapCollisionZ (one spot per side), entityCheckCombatArea
     walls = { { 0x800C0BF0, 0x00603021, "v1" }, { 0x800C0DAC, 0x8C440000, "v1" }, { 0x800C0DC4, 0x8C440000, "v1" }, { 0x800D36D8, 0x1000004F, "v0" } },
     partner_type = 0x801557A8,  -- PARTNER_ENTITY: Entity.type (s32) first
@@ -206,6 +209,7 @@ local RELEASES = {
     call_std = 0x801027CC, call_std_words = { [0x801027C8] = 0x27A40038, [0x801027CC] = 0x0C015F1C },  -- addiu a0, sp, 56; jal STD_tournamentMain
     std_arg = 56,
     game_state = 0x8013C0DA,
+    trigger_base_ptr = 0x8013BF28, current_exit = 0x8013BE83,
     walls = { { 0x800C7780, 0xA7A20016, "v0" }, { 0x800C79D4, 0xA7A20016, "v0" }, { 0x800DB490, 0xA7A20036, "v0" } },
     partner_type = 0x8016C7F8,
     set_work_base = { 0x8009788C, 0x3C018014, 0x03E00008, 0xAC24DFC4 }, work_bases = 0x80174C38, old_heap_end = 0x801EFF00,
@@ -809,6 +813,47 @@ end
 -- Otamamon (type 109), script id 9.
 local STORY = { [139] = { [9] = true } }
 
+-- Wild Digimon listed as standing (followMode 1, like story Digimon): map ->
+-- { [script id] = true }. Each says a line when talked to, then fights like
+-- the map's roaming ones of its type (same stats, bits and techniques), and
+-- kept the whole type as it was before 0.15.0. Map 68 (SAIB02, Underground
+-- Lab): slot 1, Darkrizamon, script id 6, beside four roaming ones. Map 69
+-- (GIAS00, Gear Savanna): slot 0, ShimaUnimon, script id 5, by the water ("I
+-- love the ocean."). Map 80 (KODA01, Ancient Glacial Region): slots 2 and 5,
+-- Vermilimon, script ids 7 and 10,
+-- one spot by the pool ("Don't stand behind me."; the map's scripts place one
+-- of its two sets). Not map 48 (OGRE03): its standing Agumon (script id 8)
+-- is in Ogremon's room and fights beside him, and the roaming ones are his
+-- gang, so the type stays there.
+local STANDING = { [68] = { [6] = true }, [69] = { [5] = true }, [80] = { [7] = true, [10] = true } }
+
+-- Fights that come back (0.15.0): a wild Digimon the game fights only once,
+-- by a trigger its map sets after the battle, comes back when you enter the
+-- map, like the others. map -> { triggers cleared as the map loads (before
+-- its MAPHEAD section, which places the map's Digimon), exits arriving by
+-- which leave them as they are }. Map 68 (SAIB02, Underground Lab): Tekkamon
+-- (slot 0, script id 5, at (-1895, 3543)) waits in the dark doorway at the
+-- top (exit 1, to map 67; you arrive at (-1917, 3134)). MAPHEAD section 68
+-- places it only `IF !trigger 130`; bumping into it or talking to it (DG.SCN
+-- script 65 section 5: JUMP_TO section 51's code) has it shout "I'll get
+-- you!" and starts a fight without fleeing (trigger 1, PStat 250-253: it
+-- alone), then sets 130 and 290. 290 is the "fought here" flag ordinary
+-- battles set too (script 186), cleared by map 60's head; 130 is read
+-- nowhere else. Coming back through that doorway it stays gone: a big
+-- replacement there (SkullGreymon) stands against the arrival spot, so one
+-- step back up started the fight and you couldn't leave the way you came
+-- without beating it again. Entering by exit 0 brings it back. The same in
+-- every European language's MAPHEAD0-4.SCN / DG0-4.SCN, and the map file is
+-- the same.
+local RESPAWN = { [68] = { triggers = { 130 }, not_from = { [1] = true } } }
+
+local function clear_trigger(ctx, t)
+  local base = ctx:read32(R.trigger_base_ptr)
+  if base < 0x80000000 or base >= 0x80000000 + ctx:ram_size() then return end
+  local at = base + 245 + t // 8
+  ctx:write8(at, ctx:read8(at) & ~(1 << (t % 8)) & 0xFF)
+end
+
 -- Rebalance (option). The game gives a wild Digimon the map's stats
 -- (loadMapDigimon: NPC_ENTITIES[i].digimonEntity.stats, base at +0x38: off,
 -- def, speed, brain, movesPrio[4], moves[4], hp +16, mp +18; current HP/MP at
@@ -917,6 +962,10 @@ local function mark_wild(ctx)
   ctx:write8(slot_at(0) + LIST_LENGTH, n)
   ctx:write8(slot_at(0) + LIST_LENGTH + 1, LIST_SIGN)
   ctx:write8(slot_at(1) + LIST_LENGTH, map)
+  local respawn = RESPAWN[map]
+  if respawn and not respawn.not_from[ctx:read8(R.current_exit)] then
+    for _, t in ipairs(respawn.triggers) do clear_trigger(ctx, t) end
+  end
 
   local types = read_types(ctx)
   local wild, wild_slot = {}, {}
@@ -924,9 +973,11 @@ local function mark_wild(ctx)
     local t = ctx:read16(slot_at(i))
     local follow = ctx:read8(slot_at(i) + FOLLOW_MODE)
     local ty = types[t]
-    local story = STORY[map] and STORY[map][ctx:read8(NPC_ENTITIES + i * NPC_SIZE + NPC_SCRIPT_ID)]
+    local script_id = ctx:read8(NPC_ENTITIES + i * NPC_SIZE + NPC_SCRIPT_ID)
+    local story = STORY[map] and STORY[map][script_id]
+    local standing = follow == 1 and STANDING[map] ~= nil and STANDING[map][script_id] == true  -- a boolean: nil in `wild` means "not seen yet"
     local ok = ty ~= nil and t < 128 and ty.level >= 3 and ty.level <= 6 and #ty.techs > 0
-      and (follow == 2 or follow == 12) and not story
+      and (follow == 2 or follow == 12 or standing) and not story
     wild_slot[i] = ok
     if wild[t] == nil then wild[t] = ok else wild[t] = wild[t] and ok end
   end

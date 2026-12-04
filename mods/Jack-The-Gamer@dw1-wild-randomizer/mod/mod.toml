@@ -1,7 +1,7 @@
 [mod]
 id = "dw1-wild-randomizer"
 name = "DW1 Wild Digimon Randomizer"
-version = "0.14.0"
+version = "0.15.0"
 author = "Jack-The-Gamer"
 description = "Each wild Digimon you meet on the field becomes another Digimon of the same stage that shares at least two of its specialties, fighting with techniques drawn at random from its own. Story Digimon and recruits stay as they are. Works with DW1 Expanded Roster, whose new Digimon can turn up too."
 game = "dw1"
