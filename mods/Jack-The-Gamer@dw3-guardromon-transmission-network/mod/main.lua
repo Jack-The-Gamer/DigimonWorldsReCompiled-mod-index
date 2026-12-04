@@ -1,4 +1,4 @@
--- DW3 Guardromon Transmission Network: once the save screen of a
+-- Guardromon Transmission Network: once the save screen of a
 -- Guardromon closes, Guardromon asks whether you would like to use the
 -- Transmission Network, and on yes transports you to any other Guardromon
 -- you have spoken to (opened the save screen with).
@@ -198,7 +198,7 @@ local P_NEW, P_ASK_OPEN, P_ASK, P_ASK_CLOSE, P_OPEN, P_CHOOSE, P_CLOSE, P_DONE =
 
 local R = RELEASES[dwrc.serial]
 local enabled = R ~= nil
-local function say(s) dwrc.log("DW3 Guardromon Transmission Network: " .. s) end
+local function say(s) dwrc.log("Guardromon Transmission Network: " .. s) end
 if not R then
   say("made for Digimon World 2003 (SLES-03936) and Digimon World 3 (SLUS-01436, SLPS-03446); this disc is " .. tostring(dwrc.serial) .. ", so it does nothing")
 end

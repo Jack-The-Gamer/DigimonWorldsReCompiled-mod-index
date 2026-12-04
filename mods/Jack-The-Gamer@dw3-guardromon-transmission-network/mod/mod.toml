@@ -1,7 +1,7 @@
 [mod]
 id = "dw3-guardromon-transmission-network"
-name = "DW3 Guardromon Transmission Network"
-version = "1.0.0"
+name = "Guardromon Transmission Network"
+version = "1.0.1"
 author = "Jack-The-Gamer"
 description = "After offering to save your game, Guardromon also offers the Transmission Network: a trip to any other Guardromon you have spoken to."
 game = "dw3"

@@ -1,4 +1,4 @@
-# DW3 Guardromon Transmission Network
+# Guardromon Transmission Network
 
 The Guardromon who save your game now also give you a lift. After you leave a Guardromon's save screen (whether you saved or not), he asks **"Would you like to use the Transmission Network?"**, the way the game asks its own yes/no questions.
 
