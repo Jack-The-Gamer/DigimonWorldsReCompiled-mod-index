@@ -25,7 +25,28 @@
 --   same place, once its 144 KB are seen empty (looked at every 300 calls),
 --   and the mark is written.
 -- * Otherwise the extra 6 MB are unused: ROOM_HIGH (0x80200000, 192 KB).
+--   Since 0.39.0 that is only so in a save state made before: the mod moves
+--   the heap itself (below), so the first of the cases above holds.
 -- GPU DMA reads RAM with the console's RAM mask, so packets past 2 MiB draw.
+--
+-- The heap (0.39.0, as DW1 Wild Digimon Randomizer 0.9.2 and up does): the
+-- game's is 192 KB (initializeHeap: InitHeap3(_end + 16, up to 64 KiB below
+-- the stack top), USA 0x801BFB70, Europe 0x801C8CD0, to 0x801EFF00), and
+-- every model a map script loads comes from it, with its bone data. The new
+-- Digimon's map models are bigger than the game's own (Ikkakumon's 72 KB),
+-- and some maps leave less than that: Freezeland's FRZL15 (map 134) loads
+-- the raisable Penguinmon's 86 KB model and the trading Mojyamon's, leaving
+-- 65 KB, so DW1 Extra Shops' Ikkakumon had no room there. So the heap moves
+-- to 0x80200000..0x807FFFF0 (6 MiB; nothing else of the game's is there;
+-- 0x807FFFF0..0x80800000 holds Wild Randomizer's seed and the mark above),
+-- and the second packet buffer to the old heap's last 0x24000 bytes, with the
+-- mark written, as Wild Randomizer does, word for word: hooked at InitHeap3's
+-- third instruction (a0 and a1 untouched so far; lib/tables.lua's hook at its
+-- first one has placed the tables and started the heap after them by then).
+-- Wild Randomizer hooks the same instruction; hooks on one address run in
+-- the mods' load order, so whichever comes first moves the heap and the
+-- other sees it moved (start >= BIG_HEAP) and leaves it. Only when InitHeap3
+-- runs (power on, reset): a save state made before keeps the old heap.
 
 local R = require("lib.release")
 
@@ -35,6 +56,8 @@ local BIG_HEAP = 0x80200000         -- where Wild Randomizer moves the heap
 local MARK_AT, MARK = 0x807FFFF8, 0x314D4F52 -- "ROM1", then the buffer (Wild Randomizer's)
 local OLD_ROOM, OLD_ROOM_SIZE = 0x801EFF00 - 0x24000, 0x24000
 local ROOM_HIGH = 0x80200000
+local BIG_HEAP_END = 0x807FFFF0     -- Wild Randomizer's seed above it ("RSD1", then the seed), then MARK
+local INIT_HEAP3_WORDS = { 0x10800015, 0x00000000, 0x10A00013 } -- beq a0, zero; nop; beq a1, zero (both releases)
 
 local function empty(ctx, at, len)
   for off = 0, len - 1, 0x1000 do
@@ -44,6 +67,26 @@ local function empty(ctx, at, len)
 end
 
 function M.install()
+  local H = R.init_heap3
+  dwrc.on_exec(H + 8, function(ctx)
+    for k = 1, 3 do
+      if ctx:read32(H + 4 * (k - 1)) ~= INIT_HEAP3_WORDS[k] then return false end
+    end
+    if 0x80000000 + ctx:ram_size() < BIG_HEAP_END then return false end
+    local start, size = ctx:reg("a0"), ctx:reg("a1")
+    if start >= BIG_HEAP then return false end -- moved already (Wild Randomizer's hook ran first)
+    ctx:set_reg("a0", BIG_HEAP)
+    ctx:set_reg("a1", BIG_HEAP_END - BIG_HEAP)
+    if start <= OLD_ROOM then
+      ctx:write32(MARK_AT, MARK)
+      ctx:write32(MARK_AT + 4, OLD_ROOM)
+    else
+      ctx:write32(MARK_AT, 0)
+    end
+    dwrc.log(string.format("the heap moves from %08X (%d KB) to %08X (%d KB)", start, size // 1024, BIG_HEAP, (BIG_HEAP_END - BIG_HEAP) // 1024))
+    return false
+  end)
+
   local W = R.set_work_base
   local at, second = W[1], R.work_bases + 0x14000
   local wait = 0

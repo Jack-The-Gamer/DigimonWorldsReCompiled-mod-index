@@ -148,6 +148,8 @@ On narrow ground (Freezeland's ice floes, the Ice Sanctuary) a big partner such 
 
 The game has room for about 80 KB of drawing a frame and never checks it. The new Digimon are far bigger than the game's own, and a battle's first moments draw the whole field and the BATTLE sign at once: with a big partner such as Armageddemon beside a challenger and a few wild Digimon, that came within a few KB of the end, and one Digimon more would have frozen the game. From 0.33.0 the mod gives the console the 8 MB of memory Sony's development consoles had (as DW1 Wild Digimon Randomizer already does) and draws in the extra memory, with about twice the room. The game itself runs exactly as before.
 
+The Digimon on a map have more room now too. The game keeps every Digimon model of a map in about 190 KB (160 KB on the European disc), and the new Digimon are bigger than its own, so on a crowded map one could find no room: in Freezeland, where Penguinmon waits by its cave, DW1 Extra Shops' Ikkakumon didn't fit. The mod now moves that space into the extra memory, as DW1 Wild Digimon Randomizer does (with both installed, either one moves it, in any load order), so every model fits. It takes effect when the game starts; a save state made before keeps the old space until you reset.
+
 **Save states made with 0.32.1 or older without DW1 Wild Digimon Randomizer don't load with this version** (the console has more memory now; turn this mod off to load them). Your memory card saves are not affected, and save states made together with DW1 Wild Digimon Randomizer still load.
 
 ## The revised Digivolution tree
