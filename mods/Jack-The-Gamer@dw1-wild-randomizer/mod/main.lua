@@ -49,7 +49,8 @@
 -- techniques (option), every wild Digimon's regular slots, also those of one
 -- that stays itself, then get techniques drawn from all its own that its
 -- model can play, per Digimon and visit (per area with Fixed). Stats (unless
--- Rebalance is on, see "Rebalance"), bits and behaviour stay the map's. LOAD_DIGIMON and UNLOAD_DIGIMON with the
+-- Rebalance is on, see "Rebalance"), bits and behaviour stay the map's, drops the
+-- original's (plus a rare DV item: see "Drops"). LOAD_DIGIMON and UNLOAD_DIGIMON with the
 -- original type then get every replacement of it, SET_DIGIMON the slot's.
 --
 -- One type, several Digimon: a map's scripts load a type's model once
@@ -185,6 +186,13 @@ local RELEASES = {
     textbox = { entry = 0x80101688, ret = 0x80101DE0,
       words = { [0x80101688] = 0x27BDFFC8, [0x8010168C] = 0xAFBF0030, [0x80101DE0] = 0x03E00008, [0x80101DE4] = 0x27BD0038 },
       data = 0x801BE80C, lines = 0x80134FBC, line = 64, glyphs = { 0x801307E0, 0x80130880, 79 } },
+    -- see "Drops": handleBattleEndBox after `jal battleStatsGainsAndDrops` (`addiu a0, sp, 36` in its
+    -- delay slot), `lw a0, 0(v0)` + `jal BTL_appendItemDroppedText`, the word after them; the game's variables
+    drops = { after = 0x800ED794, list = 36, text = 0x800ED808, text_done = 0x800ED810,
+      words = { [0x800ED78C] = 0x0C03B3BA, [0x800ED790] = 0x27A40024, [0x800ED794] = 0x2402FFB2,
+        [0x800ED804] = 0x8C440000, [0x800ED808] = 0x0C018A47, [0x800ED810] = 0x22100001 },
+      enemy_count = 0x80134D6C, combat = 0x80134D4C, screen = 0x80134DA8, entities = 0x8012F344,
+      evo_targets = 0x80127C5C, functions = { 0x800DE1D8, 0x800DE1DC, 0x80127C88 }, handle_evo = 0x800C3860 },
   },
   ["SLES-02914"] = {
     name = "Europe",
@@ -225,6 +233,12 @@ local RELEASES = {
     textbox = { entry = 0x800F1794, ret = 0x800F2184,
       words = { [0x800F1794] = 0x27BDFFD0, [0x800F1798] = 0xAFBF001C, [0x800F2180] = 0x27BD0030, [0x800F2184] = 0x03E00008 },
       data = 0x8016554C, lines = 0x8013BF34, line = 80 },
+    -- `addiu a0, sp, 36` before the jal, a nop after it
+    drops = { after = 0x801134B4, list = 36, text = 0x80113534, text_done = 0x8011353C,
+      words = { [0x801134A8] = 0x27A40024, [0x801134AC] = 0x0C044A7B, [0x801134B4] = 0x2402FFB2,
+        [0x80113530] = 0x8C440000, [0x80113534] = 0x0C019703, [0x8011353C] = 0x22100001 },
+      enemy_count = 0x8013BE3C, combat = 0x8013BE1C, screen = 0x8013BE85, entities = 0x8013A4AC,
+      evo_targets = 0x801310D8, functions = { 0x800E7B58, 0x800E7B5C, 0x80131104 }, handle_evo = 0x800CB464 },
   },
 }
 local R = RELEASES[dwrc.serial]
@@ -1805,6 +1819,142 @@ if ARENA then
     return false
   end)
 end
+
+-- Drops ------------------------------------------------------------------------------
+--
+-- After a won battle, handleBattleEndBox (USA 0x800ED710, Europe
+-- 0x80113414) calls battleStatsGainsAndDrops(droppedItems), droppedItems
+-- being u8[3] at its sp+36, one per enemy: 0xFF, or
+-- DIGIMON_DATA[type].dropItem when DIGIMON_DATA[type].dropChance >
+-- randomLimit(100) (none on CURRENT_SCREEN 0x8F), the type being the
+-- enemy's Entity.type (ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[i +
+-- 1]], NPC_ENTITIES[id - 2]: map slot id - 2), so the replacement's. For each
+-- enemy listed, BTL_appendItemDroppedText(entity) writes "<name> dropped
+-- <item>" from DIGIMON_DATA[entity's type].dropItem again, and at the end
+-- spawnDroppedItems(entity, droppedItems[i]) puts the list's item on the
+-- ground. dropItem and dropChance are the bytes 4 and 5 after level.
+--
+-- A wild Digimon the mod picked for (CHOSEN) drops what the original would:
+-- the original's dropChance and dropItem, rolled again here. Before
+-- that, one time in 100 it drops the DV item of the Digimon it became, when
+-- that Digimon has one (in place of the original's drop: the game has one
+-- item per enemy). Its DV item: an item with handleEvoItems in ITEM_FUNCTIONS
+-- whose target has its name (the game's: EVOLUTION_ITEM_TARGET for items
+-- 71..114, 125 -> 64, 126 -> 63, 127 -> 65; Expanded Roster's, past 127:
+-- type 180 + item - 128, Numemon 203, Sukamon 204, Moon Mirror's target
+-- written into the game's table), Champion or more (the game's Moon Mirror
+-- names a WereGarurumon of level 0). By name, so the game's partner copies
+-- and Expanded Roster's own versions of a Digimon get its item. The text is
+-- told the item at its call (`lw a0, 0(v0)`, `jal`, a nop: at the jal a0's
+-- load is still in its delay slot, so the entity is read through v0):
+-- DIGIMON_DATA[type].dropItem holds it during the call and gets its own byte
+-- back right after. Not in the Arena or Vs mode (GAME_STATE
+-- 4 and up), and only for enemies in map slots marked CHOSEN.
+
+local DV_CHANCE = 100           -- one in this many
+local DROPS = R.drops
+local NAME_ALIAS = { hkabuterimon = "herculeskabuterimon" }  -- the game's name for it
+
+local function name_key(s)
+  local k = s:lower():gsub("[^%a]", "")
+  return NAME_ALIAS[k] or k
+end
+
+-- Digimon name -> its DV item, read from the game's tables (Expanded Roster
+-- changes them while the game starts).
+local function dv_items(ctx)
+  local data = ref(ctx, REFS.data)
+  local shown = REFS.shown and ref(ctx, REFS.shown)
+  local functions = ref(ctx, DROPS.functions)
+  local slti = ctx:read32(LIMIT_SLTI)
+  local limit = (slti >> 16) == LIMIT_SLTI_HIGH and math.max(VANILLA_TYPES, math.min(slti & 0xFFFF, 400)) or VANILLA_TYPES
+  local targets = {}
+  for k = 0, 43 do targets[#targets + 1] = { 71 + k, ctx:read8(DROPS.evo_targets + k) } end
+  targets[#targets + 1] = { 125, 64 }
+  targets[#targets + 1] = { 126, 63 }
+  targets[#targets + 1] = { 127, 65 }
+  if functions ~= DROPS.functions[3] then  -- moved: Expanded Roster's items too
+    for item = 128, 254 do
+      local t = item == 203 and 11 or item == 204 and 39 or 180 + item - 128
+      if t < limit then targets[#targets + 1] = { item, t } end
+    end
+  end
+  local items = {}
+  for _, e in ipairs(targets) do
+    local item, t = e[1], e[2]
+    local raw = ctx:read_bytes(data + t * PARA.size, PARA.size)
+    if ctx:read32(functions + 4 * item) == DROPS.handle_evo and raw:byte(PARA.level + 1) >= 4 then
+      local key = name_key(digimon_name(ctx, raw, 0, t, shown))
+      if key ~= "" and not items[key] then items[key] = item end
+    end
+  end
+  return items, data, shown
+end
+
+local drops_words = function(ctx)
+  for a, w in pairs(DROPS.words) do
+    if ctx:read32(a) ~= w then return false end
+  end
+  return true
+end
+
+local dropped = {}     -- entity -> the item it drops (this battle's end)
+local text_byte = nil  -- {address, the game's byte} while the text is written
+
+dwrc.on_exec(DROPS.after, function(ctx)
+  dropped = {}
+  if not drops_words(ctx) or ctx:read8(R.game_state) >= 4 or ctx:read8(DROPS.screen) == 0x8F then return false end
+  local n, combat = ctx:read_s16(DROPS.enemy_count), ctx:read32(DROPS.combat)
+  if n < 1 or n > 3 or combat < 0x80000000 or combat >= 0x80000000 + ctx:ram_size() then return false end
+  local list = ctx:reg("sp") + DROPS.list
+  local items, data, shown
+  local said = {}
+  for i = 0, n - 1 do
+    local id = ctx:read8(combat + 0x66D + i)
+    local slot, entity = id - 2, ctx:read32(DROPS.entities + 4 * id)
+    local mk = slot >= 0 and slot < 8 and mark(ctx, slot) or 0
+    if (mk & CHOSEN) ~= 0 and entity == NPC_ENTITIES + slot * NPC_SIZE then
+      if not items then items, data, shown = dv_items(ctx) end
+      local t, o = ctx:read32(entity), mk & 0x1FFF
+      local raw = ctx:read_bytes(data + t * PARA.size, PARA.size)
+      local name = digimon_name(ctx, raw, 0, t, shown)
+      local dv = items[name_key(name)]
+      local item = 0xFF
+      if dv and math.random(1, DV_CHANCE) == 1 then
+        item = dv
+      else
+        local orig = data + o * PARA.size + PARA.level
+        if ctx:read8(orig + 5) > math.random(0, 99) then item = ctx:read8(orig + 4) end
+      end
+      ctx:write8(list + i, item)
+      dropped[entity] = item
+      said[#said + 1] = string.format("%s (for %s): %s%s", name, digimon_name(ctx, ctx:read_bytes(data + o * PARA.size, PARA.size), 0, o, shown),
+        item == 0xFF and "nothing" or ("item " .. item), item ~= 0xFF and item == dv and " (its DV item)" or "")
+    end
+  end
+  if #said > 0 then dwrc.log("DW1 Wild Randomizer: drops: " .. table.concat(said, "; ")) end
+  return false
+end)
+
+dwrc.on_exec(DROPS.text, function(ctx)
+  local from = ctx:reg("v0")  -- &ENTITY_TABLE[id]: a0's load from it is still in its delay slot here
+  if from < DROPS.entities or from >= DROPS.entities + 40 then return false end
+  local entity = ctx:read32(from)
+  local item = dropped[entity]
+  if not item or item == 0xFF or not drops_words(ctx) then return false end
+  local at = ref(ctx, REFS.data) + ctx:read32(entity) * PARA.size + PARA.level + 4
+  text_byte = { at, ctx:read8(at) }
+  ctx:write8(at, item)
+  return false
+end)
+
+dwrc.on_exec(DROPS.text_done, function(ctx)
+  if text_byte then
+    ctx:write8(text_byte[1], text_byte[2])
+    text_byte = nil
+  end
+  return false
+end)
 
 -- Walls ------------------------------------------------------------------------------
 --
