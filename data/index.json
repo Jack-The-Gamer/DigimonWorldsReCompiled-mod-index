@@ -1,0 +1,949 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-11T21:00:42Z",
+  "count": 21,
+  "categories": [
+    "GAMEPLAY",
+    "CONTENT",
+    "BALANCE",
+    "ART",
+    "AUDIO",
+    "UI",
+    "QOL",
+    "TRANSLATION",
+    "TOTAL_CONVERSION",
+    "LIBRARY",
+    "TOOL",
+    "OTHER"
+  ],
+  "games": [
+    "dw1",
+    "dw2",
+    "dw3"
+  ],
+  "mods": [
+    {
+      "folder": "Jack-The-Gamer@dw1-better-exp",
+      "version": "1.4.0",
+      "id": "dw1-better-exp",
+      "title": "DW1 Better EXP",
+      "author": "Jack-The-Gamer",
+      "summary": "Three times the stat gains from training at any gym, and battles that raise every stat by the stage of the Digimon you beat.",
+      "categories": [
+        "GAMEPLAY",
+        "BALANCE"
+      ],
+      "tags": [
+        "training",
+        "stats",
+        "battle",
+        "gym",
+        "drill tunnel"
+      ],
+      "games": [
+        "dw1"
+      ],
+      "license": "MIT",
+      "engine": ">=0.2.6",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw1-better-exp",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw1-better-exp/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw1-better-exp/thumbnail.png",
+      "latest": {
+        "version": "1.4.0",
+        "tag": "dw1-better-exp-v1.4.0",
+        "prerelease": false,
+        "published_at": "2026-12-03T21:55:57Z",
+        "zip": {
+          "name": "dw1-better-exp-1.4.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw1-better-exp-v1.4.0/dw1-better-exp-1.4.0.zip",
+          "size": 7596
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 58,
+        "recent": 49,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:31Z"
+      },
+      "first_release": "2026-11-28",
+      "last_release": "2026-12-03"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw1-continuous-music",
+      "version": "1.0.0",
+      "id": "dw1-continuous-music",
+      "title": "DW1 Continuous Music",
+      "author": "Jack-The-Gamer",
+      "summary": "The music plays on when you walk to a screen with the same track, instead of stopping and starting over on every screen.",
+      "categories": [
+        "AUDIO",
+        "QOL"
+      ],
+      "tags": [
+        "music",
+        "bgm",
+        "maps"
+      ],
+      "games": [
+        "dw1"
+      ],
+      "license": "MIT",
+      "engine": ">=0.2.6",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw1-continuous-music",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw1-continuous-music/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw1-continuous-music/thumbnail.png",
+      "latest": {
+        "version": "1.0.0",
+        "tag": "dw1-continuous-music-v1.0.0",
+        "prerelease": false,
+        "published_at": "2026-12-01T15:45:12Z",
+        "zip": {
+          "name": "dw1-continuous-music-1.0.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw1-continuous-music-v1.0.0/dw1-continuous-music-1.0.0.zip",
+          "size": 4236
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 10,
+        "recent": 6,
+        "window_days": 10,
+        "as_of": "2026-12-11T21:00:31Z"
+      },
+      "first_release": "2026-12-01",
+      "last_release": "2026-12-01"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw1-digivolution-menu",
+      "version": "0.2.0",
+      "id": "dw1-digivolution-menu",
+      "title": "DW1 Digivolution Menu",
+      "author": "Jack-The-Gamer",
+      "summary": "Press O in the field for a list of every Digimon your partner can be. Pick one and it digivolves into it. For testing and debugging.",
+      "categories": [
+        "TOOL"
+      ],
+      "tags": [
+        "digivolution",
+        "debug",
+        "testing",
+        "keyboard",
+        "menu"
+      ],
+      "games": [
+        "dw1"
+      ],
+      "license": "MIT",
+      "engine": ">=1.3",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw1-digivolution-menu",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw1-digivolution-menu/description.md",
+      "latest": {
+        "version": "0.2.0",
+        "tag": "dw1-digivolution-menu-v0.2.0",
+        "prerelease": false,
+        "published_at": "2026-12-03T21:56:00Z",
+        "zip": {
+          "name": "dw1-digivolution-menu-0.2.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw1-digivolution-menu-v0.2.0/dw1-digivolution-menu-0.2.0.zip",
+          "size": 10892
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 18,
+        "recent": 13,
+        "window_days": 12,
+        "as_of": "2026-12-11T21:00:32Z"
+      },
+      "first_release": "2026-11-29",
+      "last_release": "2026-12-03"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw1-expanded-roster",
+      "version": "0.39.0",
+      "id": "dw1-expanded-roster",
+      "title": "DW1 Expanded Roster",
+      "author": "Jack-The-Gamer",
+      "summary": "Digimon from Digimon World 2003 and Digimon World 2 come to Digimon World, built from your own copies: Guilmon, Growlmon and WarGrowlmon; Veemon, ExVeemon, Veedramon, Paildramon and AeroVeedramon…",
+      "categories": [
+        "CONTENT",
+        "GAMEPLAY"
+      ],
+      "tags": [
+        "digivolution",
+        "new digimon",
+        "guilmon",
+        "growlmon",
+        "wargrowlmon",
+        "veemon",
+        "veedramon",
+        "paildramon"
+      ],
+      "games": [
+        "dw1"
+      ],
+      "license": "MIT",
+      "engine": ">=1.10",
+      "experimental": true,
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw1-expanded-roster",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw1-expanded-roster/description.md",
+      "latest": {
+        "version": "0.39.0",
+        "tag": "dw1-expanded-roster-v0.39.0",
+        "prerelease": false,
+        "published_at": "2026-12-04T16:51:09Z",
+        "zip": {
+          "name": "dw1-expanded-roster-0.39.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw1-expanded-roster-v0.39.0/dw1-expanded-roster-0.39.0.zip",
+          "size": 249698
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 133,
+        "recent": 104,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:33Z"
+      },
+      "first_release": "2026-11-04",
+      "last_release": "2026-12-04"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw1-expanded-stats",
+      "version": "1.3.0",
+      "id": "dw1-expanded-stats",
+      "title": "DW1 Expanded Stats",
+      "author": "Jack-The-Gamer",
+      "summary": "Adds a tiredness meter, care mistakes and battles to your Digimon's status screen, and lets boosts in battle raise stats past 999.",
+      "categories": [
+        "QOL",
+        "UI",
+        "GAMEPLAY"
+      ],
+      "tags": [
+        "status",
+        "tiredness",
+        "care mistakes",
+        "battles",
+        "menu"
+      ],
+      "games": [
+        "dw1"
+      ],
+      "license": "MIT",
+      "engine": ">=0.2.6",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw1-expanded-stats",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw1-expanded-stats/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw1-expanded-stats/thumbnail.png",
+      "latest": {
+        "version": "1.3.0",
+        "tag": "dw1-expanded-stats-v1.3.0",
+        "prerelease": false,
+        "published_at": "2026-12-01T21:53:59Z",
+        "zip": {
+          "name": "dw1-expanded-stats-1.3.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw1-expanded-stats-v1.3.0/dw1-expanded-stats-1.3.0.zip",
+          "size": 10131
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 55,
+        "recent": 43,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:33Z"
+      },
+      "first_release": "2026-11-03",
+      "last_release": "2026-12-01"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw1-secret-combat-shop",
+      "version": "1.3.0",
+      "id": "dw1-secret-combat-shop",
+      "title": "DW1 Extra Shops",
+      "author": "Jack-The-Gamer",
+      "summary": "New shops on File Island, run with Digimon World's own shop. Once Greymon has opened the Arena in File City, a shady Digimon sets up a secret shop in the Drill Tunnel, selling the battle items the…",
+      "categories": [
+        "GAMEPLAY"
+      ],
+      "tags": [
+        "shop",
+        "items",
+        "new item",
+        "fish",
+        "wizardmon",
+        "ikkakumon",
+        "drill tunnel",
+        "freezeland"
+      ],
+      "games": [
+        "dw1"
+      ],
+      "license": "MIT",
+      "engine": ">=1.10",
+      "conflicts": [
+        "dw1-expanded-roster@<0.38.1"
+      ],
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw1-secret-combat-shop",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw1-secret-combat-shop/description.md",
+      "latest": {
+        "version": "1.3.0",
+        "tag": "dw1-secret-combat-shop-v1.3.0",
+        "prerelease": false,
+        "published_at": "2026-12-04T17:07:09Z",
+        "zip": {
+          "name": "dw1-secret-combat-shop-1.3.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw1-secret-combat-shop-v1.3.0/dw1-secret-combat-shop-1.3.0.zip",
+          "size": 21520
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 21,
+        "recent": 15,
+        "window_days": 9,
+        "as_of": "2026-12-11T21:00:35Z"
+      },
+      "first_release": "2026-12-02",
+      "last_release": "2026-12-04"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw1-reusable-monzaemon-suit",
+      "version": "1.0.0",
+      "id": "dw1-reusable-monzaemon-suit",
+      "title": "DW1 Re-Usable Monzaemon Suit",
+      "author": "Jack-The-Gamer",
+      "summary": "The Monzaemon suit that stands in Jijimon's House once Monzaemon joins the city can be used again: examine it with Numemon as your partner and Numemon climbs in and digivolves into Monzaemon, as in…",
+      "categories": [
+        "GAMEPLAY"
+      ],
+      "tags": [
+        "digivolution",
+        "monzaemon",
+        "numemon",
+        "jijimon"
+      ],
+      "games": [
+        "dw1"
+      ],
+      "license": "MIT",
+      "engine": ">=1.6",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw1-reusable-monzaemon-suit",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw1-reusable-monzaemon-suit/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw1-reusable-monzaemon-suit/thumbnail.png",
+      "latest": {
+        "version": "1.0.0",
+        "tag": "dw1-reusable-monzaemon-suit-v1.0.0",
+        "prerelease": false,
+        "published_at": "2026-11-05T17:00:46Z",
+        "zip": {
+          "name": "dw1-reusable-monzaemon-suit-1.0.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw1-reusable-monzaemon-suit-v1.0.0/dw1-reusable-monzaemon-suit-1.0.0.zip",
+          "size": 6490
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 15,
+        "recent": 11,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:34Z"
+      },
+      "first_release": "2026-11-05",
+      "last_release": "2026-11-05"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw1-save-at-jijimons-house",
+      "version": "1.0.0",
+      "id": "dw1-save-at-jijimons-house",
+      "title": "DW1 Save at Jijimon's House",
+      "author": "Jack-The-Gamer",
+      "summary": "The keychain in Jijimon's House, where you save your partner for Memory Card battles, first offers to save your game as well.",
+      "categories": [
+        "QOL"
+      ],
+      "tags": [
+        "save",
+        "memory card",
+        "jijimon"
+      ],
+      "games": [
+        "dw1"
+      ],
+      "license": "MIT",
+      "engine": ">=1.6",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw1-save-at-jijimons-house",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw1-save-at-jijimons-house/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw1-save-at-jijimons-house/thumbnail.png",
+      "latest": {
+        "version": "1.0.0",
+        "tag": "dw1-save-at-jijimons-house-v1.0.0",
+        "prerelease": false,
+        "published_at": "2026-12-01T23:52:41Z",
+        "zip": {
+          "name": "dw1-save-at-jijimons-house-1.0.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw1-save-at-jijimons-house-v1.0.0/dw1-save-at-jijimons-house-1.0.0.zip",
+          "size": 6116
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 7,
+        "recent": 7,
+        "window_days": 10,
+        "as_of": "2026-12-11T21:00:34Z"
+      },
+      "first_release": "2026-12-01",
+      "last_release": "2026-12-01"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw1-unrigged-bonus-try",
+      "version": "1.1.0",
+      "id": "dw1-unrigged-bonus-try",
+      "title": "DW1 Un-Rigged Bonus Try",
+      "author": "Jack-The-Gamer",
+      "summary": "The Bonus Try slot machine at the gyms no longer decides before you play that a round can't be won. Choose between the original slot machine without that rigging, or a fully fair one where only your…",
+      "categories": [
+        "GAMEPLAY"
+      ],
+      "tags": [
+        "training",
+        "gym",
+        "bonus try",
+        "slot machine"
+      ],
+      "games": [
+        "dw1"
+      ],
+      "license": "MIT",
+      "engine": ">=0.2.6",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw1-unrigged-bonus-try",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw1-unrigged-bonus-try/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw1-unrigged-bonus-try/thumbnail.png",
+      "latest": {
+        "version": "1.1.0",
+        "tag": "dw1-unrigged-bonus-try-v1.1.0",
+        "prerelease": false,
+        "published_at": "2026-11-28T18:35:13Z",
+        "zip": {
+          "name": "dw1-unrigged-bonus-try-1.1.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw1-unrigged-bonus-try-v1.1.0/dw1-unrigged-bonus-try-1.1.0.zip",
+          "size": 3623
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 27,
+        "recent": 21,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:35Z"
+      },
+      "first_release": "2026-11-28",
+      "last_release": "2026-11-28"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw1-wild-randomizer",
+      "version": "0.16.0",
+      "id": "dw1-wild-randomizer",
+      "title": "DW1 Wild Digimon Randomizer",
+      "author": "Jack-The-Gamer",
+      "summary": "Each wild Digimon you meet on the field becomes another Digimon of the same stage that shares at least two of its specialties, fighting with techniques drawn at random from its own. Story Digimon…",
+      "categories": [
+        "GAMEPLAY"
+      ],
+      "tags": [
+        "randomizer",
+        "wild digimon",
+        "enemies",
+        "battle"
+      ],
+      "games": [
+        "dw1"
+      ],
+      "license": "MIT",
+      "engine": ">=1.10",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw1-wild-randomizer",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw1-wild-randomizer/description.md",
+      "latest": {
+        "version": "0.16.0",
+        "tag": "dw1-wild-randomizer-v0.16.0",
+        "prerelease": false,
+        "published_at": "2026-12-04T17:49:58Z",
+        "zip": {
+          "name": "dw1-wild-randomizer-0.16.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw1-wild-randomizer-v0.16.0/dw1-wild-randomizer-0.16.0.zip",
+          "size": 35672
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 68,
+        "recent": 62,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:36Z"
+      },
+      "first_release": "2026-11-05",
+      "last_release": "2026-12-04"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw3-auction-notifications",
+      "version": "1.0.0",
+      "id": "dw3-auction-notifications",
+      "title": "DW3 Auction Notifications",
+      "author": "Jack-The-Gamer",
+      "summary": "Never miss an auction: a notice slides in when one opens in Asuka City, and a yellow \"!\" marks Asuka City on the world map while it is open.",
+      "categories": [
+        "QOL",
+        "UI"
+      ],
+      "tags": [
+        "auction",
+        "map",
+        "notification"
+      ],
+      "games": [
+        "dw3"
+      ],
+      "license": "MIT",
+      "engine": ">=1.4",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw3-auction-notifications",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw3-auction-notifications/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw3-auction-notifications/thumbnail.png",
+      "latest": null,
+      "update_check": "no installable release",
+      "downloads": {
+        "total": 18,
+        "recent": 9,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:36Z"
+      },
+      "first_release": null,
+      "last_release": null
+    },
+    {
+      "folder": "Jack-The-Gamer@dw3-better-burst-gauge",
+      "version": "1.0.0",
+      "id": "dw3-better-burst-gauge",
+      "title": "DW3 Better Burst Gauge",
+      "author": "Jack-The-Gamer",
+      "summary": "Your Digimon's burst gauges keep their progress when you load a save, even after switching the game off.",
+      "categories": [
+        "GAMEPLAY",
+        "QOL"
+      ],
+      "tags": [
+        "burst",
+        "digivolution",
+        "battle",
+        "save"
+      ],
+      "games": [
+        "dw3"
+      ],
+      "license": "MIT",
+      "engine": ">=0.2.6",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw3-better-burst-gauge",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw3-better-burst-gauge/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw3-better-burst-gauge/thumbnail.png",
+      "latest": null,
+      "update_check": "no installable release",
+      "downloads": {
+        "total": 18,
+        "recent": 9,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:37Z"
+      },
+      "first_release": null,
+      "last_release": null
+    },
+    {
+      "folder": "Jack-The-Gamer@dw3-better-challenges",
+      "version": "1.0.0",
+      "id": "dw3-better-challenges",
+      "title": "DW3 Better Challenges",
+      "author": "Jack-The-Gamer",
+      "summary": "Choose how you take on a tamer: Square for a card battle, X for a Digimon battle. Characters who only card battle take a challenge from either button.",
+      "categories": [
+        "GAMEPLAY",
+        "QOL"
+      ],
+      "tags": [
+        "battle",
+        "card-battle",
+        "tamers",
+        "controls"
+      ],
+      "games": [
+        "dw3"
+      ],
+      "license": "MIT",
+      "engine": ">=1.13",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw3-better-challenges",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw3-better-challenges/description.md",
+      "latest": {
+        "version": "1.0.0",
+        "tag": "dw3-better-challenges-v1.0.0",
+        "prerelease": false,
+        "published_at": "2026-12-04T16:22:59Z",
+        "zip": {
+          "name": "dw3-better-challenges-1.0.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw3-better-challenges-v1.0.0/dw3-better-challenges-1.0.0.zip",
+          "size": 5789
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 5,
+        "recent": 4,
+        "window_days": 7,
+        "as_of": "2026-12-11T21:00:38Z"
+      },
+      "first_release": "2026-12-04",
+      "last_release": "2026-12-04"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw3-better-exp",
+      "version": "1.0.1",
+      "id": "dw3-better-exp",
+      "title": "DW3 Better DV EXP",
+      "author": "Jack-The-Gamer",
+      "summary": "Every won battle gives 5 DV EXP to each digivolution that earns DV EXP, instead of anywhere from 1 to 10. Normal EXP is unchanged.",
+      "categories": [
+        "GAMEPLAY",
+        "BALANCE"
+      ],
+      "tags": [
+        "dv",
+        "exp",
+        "digivolution",
+        "battle"
+      ],
+      "games": [
+        "dw3"
+      ],
+      "license": "MIT",
+      "engine": ">=0.2.6",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw3-better-exp",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw3-better-exp/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw3-better-exp/thumbnail.png",
+      "latest": null,
+      "update_check": "no installable release",
+      "downloads": {
+        "total": 21,
+        "recent": 9,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:38Z"
+      },
+      "first_release": null,
+      "last_release": null
+    },
+    {
+      "folder": "Jack-The-Gamer@dw3-better-training",
+      "version": "1.0.0",
+      "id": "dw3-better-training",
+      "title": "DW3 Better Training",
+      "author": "Jack-The-Gamer",
+      "summary": "Training at Leomon's gym always succeeds: every round passes, so you always reach the bonus round, and it passes too.",
+      "categories": [
+        "GAMEPLAY",
+        "QOL"
+      ],
+      "tags": [
+        "training",
+        "gym",
+        "stats"
+      ],
+      "games": [
+        "dw3"
+      ],
+      "license": "MIT",
+      "engine": ">=0.2.6",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw3-better-training",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw3-better-training/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw3-better-training/thumbnail.png",
+      "latest": null,
+      "update_check": "no installable release",
+      "downloads": {
+        "total": 20,
+        "recent": 10,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:39Z"
+      },
+      "first_release": null,
+      "last_release": null
+    },
+    {
+      "folder": "Jack-The-Gamer@dw3-composite-digivolutions",
+      "version": "0.2.0",
+      "id": "dw3-composite-digivolutions",
+      "title": "DW3 Composite Digivolutions",
+      "author": "Jack-The-Gamer",
+      "summary": "Deltamon, Kimeramon and Machinedramon become digivolutions every partner can learn: ExVeemon with a high Dark tolerance leads to Deltamon, Deltamon to Kimeramon, Kimeramon to Machinedramon.",
+      "categories": [
+        "CONTENT",
+        "GAMEPLAY"
+      ],
+      "tags": [
+        "digivolution",
+        "deltamon",
+        "kimeramon",
+        "machinedramon"
+      ],
+      "games": [
+        "dw3"
+      ],
+      "license": "MIT",
+      "engine": ">=1.10",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw3-composite-digivolutions",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw3-composite-digivolutions/description.md",
+      "latest": {
+        "version": "0.2.0",
+        "tag": "dw3-composite-digivolutions-v0.2.0",
+        "prerelease": false,
+        "published_at": "2026-12-01T07:21:25Z",
+        "zip": {
+          "name": "dw3-composite-digivolutions-0.2.0.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw3-composite-digivolutions-v0.2.0/dw3-composite-digivolutions-0.2.0.zip",
+          "size": 26459
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 13,
+        "recent": 12,
+        "window_days": 11,
+        "as_of": "2026-12-11T21:00:39Z"
+      },
+      "first_release": "2026-11-30",
+      "last_release": "2026-12-01"
+    },
+    {
+      "folder": "Jack-The-Gamer@dw3-disable-random-encounters",
+      "version": "1.0.1",
+      "id": "dw3-disable-random-encounters",
+      "title": "DW3 Disable Random Encounters",
+      "author": "Jack-The-Gamer",
+      "summary": "Press R to switch random battles off, and R again to switch them back on. A red sign in the top right corner shows while they are off.",
+      "categories": [
+        "GAMEPLAY",
+        "QOL"
+      ],
+      "tags": [
+        "encounters",
+        "battle",
+        "keyboard"
+      ],
+      "games": [
+        "dw3"
+      ],
+      "license": "MIT",
+      "engine": ">=1.4",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw3-disable-random-encounters",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw3-disable-random-encounters/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw3-disable-random-encounters/thumbnail.png",
+      "latest": null,
+      "update_check": "no installable release",
+      "downloads": {
+        "total": 17,
+        "recent": 7,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:40Z"
+      },
+      "first_release": null,
+      "last_release": null
+    },
+    {
+      "folder": "Jack-The-Gamer@fast-forward",
+      "version": "1.1.0",
+      "id": "fast-forward",
+      "title": "Fast-Forward",
+      "author": "Jack-The-Gamer",
+      "summary": "Press L2 and R2 together to play at double speed, again for triple speed, and a third time for normal speed. The music keeps playing at its normal speed.",
+      "categories": [
+        "QOL"
+      ],
+      "tags": [
+        "speed",
+        "fast-forward",
+        "audio"
+      ],
+      "games": [
+        "any"
+      ],
+      "license": "MIT",
+      "engine": ">=0.2.6",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@fast-forward",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@fast-forward/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@fast-forward/thumbnail.png",
+      "latest": null,
+      "update_check": "no installable release",
+      "downloads": {
+        "total": 32,
+        "recent": 15,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:41Z"
+      },
+      "first_release": null,
+      "last_release": null
+    },
+    {
+      "folder": "Jack-The-Gamer@dw3-guardromon-transmission-network",
+      "version": "1.0.2",
+      "id": "dw3-guardromon-transmission-network",
+      "title": "Guardromon Transmission Network",
+      "author": "Jack-The-Gamer",
+      "summary": "After offering to save your game, Guardromon also offers the Transmission Network: a trip to any other Guardromon you have spoken to.",
+      "categories": [
+        "QOL",
+        "GAMEPLAY"
+      ],
+      "tags": [
+        "travel",
+        "warp",
+        "save point",
+        "guardromon"
+      ],
+      "games": [
+        "dw3"
+      ],
+      "license": "MIT",
+      "engine": ">=1.6",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@dw3-guardromon-transmission-network",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@dw3-guardromon-transmission-network/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@dw3-guardromon-transmission-network/thumbnail.png",
+      "latest": {
+        "version": "1.0.2",
+        "tag": "dw3-guardromon-transmission-network-v1.0.2",
+        "prerelease": false,
+        "published_at": "2026-12-04T17:32:03Z",
+        "zip": {
+          "name": "dw3-guardromon-transmission-network-1.0.2.zip",
+          "url": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/releases/download/dw3-guardromon-transmission-network-v1.0.2/dw3-guardromon-transmission-network-1.0.2.zip",
+          "size": 13758
+        }
+      },
+      "update_check": "ok",
+      "downloads": {
+        "total": 11,
+        "recent": 6,
+        "window_days": 7,
+        "as_of": "2026-12-11T21:00:41Z"
+      },
+      "first_release": "2026-12-04",
+      "last_release": "2026-12-04"
+    },
+    {
+      "folder": "Jack-The-Gamer@save-states",
+      "version": "1.0.0",
+      "id": "save-states",
+      "title": "Save States",
+      "author": "Jack-The-Gamer",
+      "summary": "Press 1 to 5 to save the game exactly where you are, into one of five slots; Shift + 1 to 5 brings it back. Works in all three games.",
+      "categories": [
+        "QOL"
+      ],
+      "tags": [
+        "save states",
+        "keyboard"
+      ],
+      "games": [
+        "any"
+      ],
+      "license": "MIT",
+      "engine": ">=1.3",
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@save-states",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@save-states/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@save-states/thumbnail.png",
+      "latest": null,
+      "update_check": "no installable release",
+      "downloads": {
+        "total": 28,
+        "recent": 17,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:42Z"
+      },
+      "first_release": null,
+      "last_release": null
+    },
+    {
+      "folder": "Jack-The-Gamer@turbo",
+      "version": "1.1.0",
+      "id": "turbo",
+      "title": "Turbo",
+      "author": "Jack-The-Gamer",
+      "summary": "Hold the turbo button (R2), then hold one or two other buttons: they are pressed and released rapidly for as long as you hold them. The game never sees the turbo button.",
+      "categories": [
+        "QOL"
+      ],
+      "tags": [
+        "turbo",
+        "input",
+        "dialogue"
+      ],
+      "games": [
+        "any"
+      ],
+      "license": "MIT",
+      "engine": ">=0.2",
+      "conflicts": [
+        "turbo-text"
+      ],
+      "github": "Jack-The-Gamer/DigimonWorldsReCompiled-mod-index",
+      "repo": "https://github.com/Jack-The-Gamer/DigimonWorldsReCompiled-mod-index/tree/HEAD/mods/Jack-The-Gamer@turbo",
+      "hosted": true,
+      "description_url": "data/mods/Jack-The-Gamer@turbo/description.md",
+      "thumbnail": "data/mods/Jack-The-Gamer@turbo/thumbnail.png",
+      "latest": null,
+      "update_check": "no installable release",
+      "downloads": {
+        "total": 24,
+        "recent": 10,
+        "window_days": 30,
+        "as_of": "2026-12-11T21:00:42Z"
+      },
+      "first_release": null,
+      "last_release": null
+    }
+  ]
+}
